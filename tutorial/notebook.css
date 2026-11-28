@@ -19,8 +19,8 @@
   figure.example .out th, figure.example .out td { padding: 6px 12px; border-bottom: 1px solid var(--rule); text-align: left; white-space: nowrap; }
   figure.example .out th { position: sticky; top: 0; background: var(--paper-2); color: var(--ink-2); font-weight: 600; }
   figure.example .out .more { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
-  figure.example .out img, .fig { max-width: 100%; }
-  .fig { border: 1px solid var(--rule); border-radius: 8px; }
+  figure.example .out img { max-width: 100%; }
+  .fig { display: block; width: 100%; height: auto; }
   .plotgrid { display: grid; gap: 24px; }
   details.solution { margin: 24px 0; padding: 16px 20px; border: 1px solid var(--rule); border-radius: 8px; }
   details.solution summary { color: var(--accent); cursor: pointer; font-weight: 600; }
