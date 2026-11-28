@@ -1,7 +1,5 @@
 # autk-plot
 
-> Version: `5.0.0`
-
 ## Enumerations
 
 - [PlotEvent](enumerations/PlotEvent.md)
@@ -105,6 +103,8 @@
 - [Row](type-aliases/Row.md)
 - [RowShape](type-aliases/RowShape.md)
 - [SegregatedPart](type-aliases/SegregatedPart.md)
+- [SelectionShares](type-aliases/SelectionShares.md)
+- [SeriesShare](type-aliases/SeriesShare.md)
 - [ShapeExtras](type-aliases/ShapeExtras.md)
 - [SortTransformConfig](type-aliases/SortTransformConfig.md)
 - [SubsetChannel](type-aliases/SubsetChannel.md)

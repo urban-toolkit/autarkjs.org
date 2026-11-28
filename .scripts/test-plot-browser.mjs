@@ -26,10 +26,9 @@ try {
   assert.ok(barsHeight <= mountHeight + 64, 'plot area fits the chart and its label without a fixed-height blank area')
   await bars.locator('[data-annotation-id="mean"] line').waitFor({ state: 'attached' })
   await bars.getByText('East', { exact: true }).waitFor()
-  await bars.locator('rect.autkMark').first().click()
-  await bars.locator('.code-playground__console-lines').getByText('Array(1)', { exact: true }).waitFor()
-  for (const [index, count] of [[1, 2], [0, 1], [1, 0]]) {
+  for (const [index, count] of [[0, 1], [1, 2], [0, 1], [1, 0]]) {
     await bars.locator('rect.autkMark').nth(index).click()
+    await bars.locator('.code-playground__console-entries > details > summary').click()
     await bars.locator('.code-playground__console-lines').getByText(`Array(${count})`, { exact: true }).waitFor()
     assert.equal(await bars.locator('.code-playground__console-entries > *').count(), 1, 'only the latest interaction result remains')
     assert.equal(await bars.locator('rect.autkMark').count(), 4, 'clearing interaction output preserves the chart')
@@ -42,6 +41,14 @@ try {
   const proposalPath = await lines.locator('[data-series="Proposal"] > path').first().getAttribute('d')
   assert.equal((proposalPath.match(/M/g) ?? []).length, 2, 'the missing month breaks the path')
   await lines.locator('[data-annotation-id="proposal"] circle').waitFor()
+  // D3's brush overlay receives the pointer and hit-tests the mark underneath.
+  await lines.locator('[data-series="Proposal"] circle.autkMark').first().click({ force: true })
+  await lines.locator('[data-series="Proposal"] circle.autkSeriesSelected').waitFor()
+  assert.equal(await lines.locator('[data-series="Baseline"] circle.autkSeriesSelected').count(), 0)
+  const lineConsole = lines.locator('.code-playground__console-entries')
+  await lineConsole.locator(':scope > details > summary').click()
+  await lineConsole.locator('summary').filter({ hasText: '"shares"' }).click()
+  await lineConsole.locator('summary').filter({ hasText: '"1":' }).waitFor()
 
   await page.goto(`${base}/autk-plot/interactivity.html`)
   const clickExample = page.locator('.code-playground').first()
@@ -79,8 +86,7 @@ try {
       await registered.locator('.cm-content').fill(source.replace('import * as d3', 'import * as chartD3').replaceAll('d3.', 'chartD3.'))
     }
     await registered.getByRole('button', { name: 'Run', exact: true }).click()
-    await registered.locator('.playground-card__state').getByText(/Done in|Run failed/).waitFor()
-    assert.equal(await registered.locator('.code-playground__error').count(), 0, 'registered D3 example runs and reruns')
+    await registered.locator('.playground-card__state').getByText(/Done in/).waitFor()
     assert.ok(await registered.locator('circle.autkMark').count() > 20)
     assert.equal(await registered.locator('.code-playground__named-mount > svg').count(), 1)
   }
@@ -107,6 +113,11 @@ try {
     assert.equal(await frame.locator('.site-header').isVisible(), false)
     assert.equal(await frame.locator('.introduction').isVisible(), true)
     assert.ok(await frame.locator('.autkMark').count() > 10, `${id} draws data`)
+    if (id === 'p10') {
+      await frame.locator('#noiseTimeline [data-series="Weekends"] circle.autkMark').nth(1).click({ force: true })
+      await frame.locator('#noiseTimeline [data-series="Weekends"] circle.autkSeriesSelected').waitFor()
+      assert.equal(await frame.locator('#noiseTimeline [data-series="Weekdays"] circle.autkSeriesSelected').count(), 0)
+    }
     if (id === 'p11') {
       const select = frame.locator('#taxi-destination')
       const before = await frame.locator('#taxi-route-status').innerText()
@@ -116,6 +127,9 @@ try {
         return doc.querySelector(selector).textContent !== before
       }, { selector: '#taxi-route-status', before })
       assert.notEqual(await frame.locator('#taxi-route-status').innerText(), before)
+      await frame.locator('#taxi-timeline [data-series="JFK"] circle.autkMark').nth(1).click({ force: true })
+      const hoursStatus = frame.locator('#taxi-hours-status')
+      assert.match(await hoursStatus.innerText(), /· [1-9][\d,]* JFK · 0 LaGuardia$/)
       const overlay = frame.locator('#taxi-timeline rect.overlay').first()
       await overlay.scrollIntoViewIfNeeded()
       const box = await overlay.boundingBox()
@@ -123,7 +137,8 @@ try {
       await page.mouse.down()
       await page.mouse.move(box.x + box.width * 0.45, box.y + box.height / 2, { steps: 8 })
       await page.mouse.up()
-      await frame.locator('#taxi-hours-status').getByText(/07:00|08:00|09:00/).waitFor()
+      await hoursStatus.getByText(/07:00|08:00|09:00/).waitFor()
+      assert.match(await hoursStatus.innerText(), /· [1-9][\d,]* JFK · [1-9][\d,]* LaGuardia$/)
     }
     if (id === 'p12') {
       await page.waitForFunction(() => {

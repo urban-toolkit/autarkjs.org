@@ -133,6 +133,8 @@ Only `name` and `draw` are required. Optional fields declare the transforms and 
 
 Registered Cartesian plots can opt in with `series: true` or `annotations: 'reference'` in their definition. In series mode, `draw` receives `seriesGroups` containing `{ key, color, rows }` for every source group, including empty groups; `color(row)` uses the series encoding. Bind the original draw-context rows to selectable marks. Use `visibleRows?.(includes)` with a row predicate when a categorical display domain omits rows so the legend can omit invisible groups too.
 
+A custom highlight receives the selected `parts` and can use `colorOf(row)` to preserve the series color. For linked subset paths, return one path descriptor per input series.
+
 The annotation preset uses the scales passed to `axisX` and `axisY`. When tick positions differ from mark positions, call `setAnnotationAxis?.(side, mapping)` with a plot-local position mapping; categorical bands also require category bounds. Use `setAnnotationSeriesPoint?.(lookup)` to resolve a grouped line callout by series and raw X key.
 
 To support statistics, call `setAnnotationObservations?.({ axes: ['x', 'y'], rows })` with observations containing optional numeric `x` and `y` coordinates. Omit missing values and declare supported axes even for empty data. An axis scale alone does not opt in to statistics. See [`PlotDrawContext`](/api/autk-plot/type-aliases/PlotDrawContext) for hook signatures.

@@ -153,7 +153,7 @@ chart.events.on(PlotEvent.CLICK, ({ selection }) => {
 ```
 
 ::: tip Same indices everywhere
-Because [`autk-map`](../autk-map/) also refers to features by their position in the loaded collection, a selection produced by a plot can be passed directly to `map.setSelection(..., selection)` and vice-versa. An aggregated mark carries the **shares** of the features it covers, so a bar that represents 40% of a feature sends that fraction on, not an all-or-nothing id.
+Because [`autk-map`](../autk-map/) also refers to features by their position in the loaded collection, a selection produced by a plot can be passed directly to `map.setSelection(..., selection)` and vice-versa. Maps highlight whole features; linked plots can also use series and coverage information.
 :::
 
 ## Supported events
@@ -163,12 +163,12 @@ Because [`autk-map`](../autk-map/) also refers to features by their position in 
 | `PlotEvent.CLICK` | Click a mark | Bar chart, table, box plot, heat matrix, timeline |
 | `PlotEvent.HOVER` | Point at a mark | Every plot |
 | `PlotEvent.BRUSH` | Drag a 2D brush | Scatter plot, heat matrix |
-| `PlotEvent.BRUSH_X` | Brush horizontally | Bar chart (binned), parallel coordinates |
+| `PlotEvent.BRUSH_X` | Brush horizontally | Bar chart (binned), line chart, parallel coordinates |
 | `PlotEvent.BRUSH_Y` | Brush vertically | Parallel coordinates |
 
 The examples call `console.clear()` before logging each interaction so the output shows only the latest result, without removing the chart.
 
-Every event payload contains a `selection` array with the source feature indices (positions in the input `collection.features`). Brush events also carry an `extent`, and aggregated marks include `shares` with the fraction of each feature they cover.
+Every event payload contains a `selection` array with distinct source feature indices (positions in the input `collection.features`). Brush events also carry an `extent`. Click and brush events can include `shares` for [linked selection](#programmatic-selection).
 
 ::: warning Enable the event you need
 Events are only emitted if they are requested through the `events` array in the plot config. Some plots also emit them by default depending on type, but it is safest to declare them explicitly.
@@ -246,8 +246,13 @@ You can highlight features from code with `setSelection`. This is the main mecha
 
 ```typescript
 plot.setSelection([0, 3, 7]);
-// Optional second argument: the share of each feature covered in the emitting view.
-plot.setSelection([0, 3, 7], [0.5, 1, 0.25]);
+// Feature 7 contributes one selected unit out of four, in the “After” series.
+plot.setSelection([7], {
+  7: {
+    feature: { selectedUnits: 1, totalUnits: 4 },
+    series: [{ id: 'After', selectedUnits: 1, totalUnits: 4 }],
+  },
+});
 ```
 
 To clear the selection, pass an empty array:
@@ -256,8 +261,19 @@ To clear the selection, pass an empty array:
 plot.setSelection([]);
 ```
 
-::: tip Inspect the current selection
-`plot.selection` returns the active selection as an array of source feature indices, and `plot.provenance` exposes the relation graph of the current draw, from source features to marks. In an aggregated view, an aggregated mark highlights only the part produced by the selected features, and a mark selected there sends each covered feature's share.
+The optional [`SelectionShares`](/api/autk-plot/type-aliases/SelectionShares) object is keyed by feature index. `shares[id].feature` reports coverage across the feature's contributions in the emitting view. A `series` entry can include its own coverage or just a key such as `{ id: 'After' }` to select a whole mark. Ungrouped plots ignore incoming series restrictions. Aggregating receivers recompute the selected subset from their own contributors; one-to-one receivers can draw partial marks using incoming coverage.
+
+```ts
+source.events.on(PlotEvent.CLICK, ({ selection, shares }) => {
+  target.setSelection(selection, shares); // Same feature indices and compatible series keys
+  map.setSelection('neighborhoods', selection); // Whole features only
+});
+```
+
+If the plots group the same features differently, pass only `selection` for whole-feature linking, or strip `series` from each entry to preserve feature-level coverage. Series keys are local group values, not cross-collection IDs.
+
+::: tip Migrating from array-based shares
+Plot event shares, the optional `setSelection` argument, and `plot.provenance.featureShares()` now use the keyed object. Replace `shares.find(item => item.feature === id)` with `shares?.[id]?.feature`. Callers that forward `shares` unchanged or only use `selection` need no call-site changes when rebuilt against the same version.
 :::
 
 A mark can show a selection from another view in three modes: `boolean` (the whole mark), `subset` (the default: the mark redrawn with the value of the selected subset through its own encoding), or a custom preset (`glyph`, `trace`, `members`, or a function). For a plain D3 chart, the channel of the subset render is inferred from the geometry of its marks; when no channel is proven, a preset stands in. `provenance: { highlight: 'boolean' }` gives any plot the whole-mark highlight.

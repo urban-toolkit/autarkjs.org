@@ -2,7 +2,7 @@
 
 > **compose**(`first`, `second`): [`ProvenancePair`](../type-aliases/ProvenancePair.md)[]
 
-Defined in: [provenance/relations.ts:38](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/provenance/relations.ts#L38)
+Defined in: [provenance/relations.ts:38](https://github.com/urban-toolkit/autark/blob/c26f005fa68f8cec9052aed3038afc04eac36e09/autk-plot/src/provenance/relations.ts#L38)
 
 Composes two relations, returning `second ∘ first`.
 
