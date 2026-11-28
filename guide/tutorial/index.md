@@ -11,8 +11,8 @@ A short course, not a reference. You start with the data a city publishes and fi
 
 The notebooks run on the current version of Autark. Edit a cell and press **Run** to see the result. Cells share state within a chapter; use **Run all above** when an example needs earlier cells. Expect to spend 20–30 minutes per chapter.
 
-::: info Original Observable tutorial
-The [original Urban Computing with Autark notebooks on Observable](https://observablehq.com/@autarkjs/-/collection/urban-computing-with-autark) are outdated and may not work with current Autark versions. Follow the chapters on this site for the updated tutorial.
+::: info Original SIBGRAPI tutorial
+This tutorial is based on *Urban Computing with Autark*, presented at SIBGRAPI. The [original notebooks are available on Observable](https://observablehq.com/@autarkjs/-/collection/urban-computing-with-autark), but they are no longer updated and may not work with current versions of Autark. Use the chapters on this site for the updated tutorial.
 :::
 
 ## What you need
