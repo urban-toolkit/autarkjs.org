@@ -11,6 +11,10 @@ A short course, not a reference. You start with the data a city publishes and fi
 
 The notebooks run on the site’s pinned Autark 5.0.0 candidate. Edit a cell and press **Run** to see the result. Cells share state within a chapter; use **Run all above** when an example needs earlier cells. Expect to spend 20–30 minutes per chapter.
 
+::: info Original Observable tutorial
+The [original Urban Computing with Autark notebooks on Observable](https://observablehq.com/@autarkjs/-/collection/urban-computing-with-autark) are outdated and may not work with current Autark versions. Follow the chapters on this site for the updated tutorial.
+:::
+
 ## What you need
 
 A recent **Chrome**, **Edge**, or **Safari**. The Map and Compute chapters need WebGPU and a supported GPU adapter. There’s nothing to install, but DuckDB may fetch its spatial extension on first use. Add `?overpass=offline` to a chapter URL to use the bundled OpenStreetMap recordings instead of the live service.
@@ -29,6 +33,6 @@ When you finish, try [Urbane in Demo Apps](/demo-apps/): it applies the same ide
 
 ## Credits
 
-Tutorial authors: João Rulff, Lucas Alexandre, Talisson Souza, Gustavo Moreira, Daniel Oliveira, Harish Doraiswamy, Fabio Miranda, Claudio Silva, and Marcos Lage. Original notebooks: [Urban computing with Autark](https://observablehq.com/@autarkjs/-/collection/urban-computing-with-autark).
+Tutorial authors: João Rulff, Lucas Alexandre, Talisson Souza, Gustavo Moreira, Daniel Oliveira, Harish Doraiswamy, Fabio Miranda, Claudio Silva, and Marcos Lage.
 
 OpenStreetMap data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/).
