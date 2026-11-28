@@ -29,7 +29,7 @@ const props = withDefaults(defineProps<{
   files?: PlaygroundFile[]
   /** Optional named DOM mounts exposed to user code. */
   mounts?: PlaygroundMount[]
-  /** Which output panels to show. Defaults to 'both'. */
+  /** Which output panels to show. Run errors always appear in Console. Defaults to 'both'. */
   out?: 'dom' | 'console' | 'both'
   /** Run the example automatically after the editor is ready. */
   autoRun?: boolean
@@ -407,7 +407,6 @@ onBeforeUnmount(() => {
       aria-label="Playground output"
       aria-live="polite"
     >
-      <pre v-if="error && out === 'dom'" class="code-playground__error">{{ error }}</pre>
       <section v-if="arrangesViews && out !== 'console'" class="code-playground__views-area playground-card__area" aria-label="Views output">
         <div class="playground-card__area-label">Views</div>
         <div ref="viewsEl" class="code-playground__views playground-card__visual" />
@@ -435,7 +434,7 @@ onBeforeUnmount(() => {
         />
       </section>
 
-      <section v-if="out !== 'dom'" v-show="hasConsoleOutput" class="code-playground__console-lines playground-card__area" aria-label="Console output">
+      <section v-show="hasConsoleOutput && (out !== 'dom' || error !== null)" class="code-playground__console-lines playground-card__area" aria-label="Console output">
         <div class="playground-card__area-label">Console</div>
         <div ref="consoleEl" class="code-playground__console-entries playground-card__console" />
       </section>
@@ -517,14 +516,5 @@ onBeforeUnmount(() => {
   color: var(--vp-c-text-1);
   word-break: break-word;
   white-space: pre-wrap;
-}
-
-.code-playground__error {
-  margin: 0 0 12px;
-  color: var(--vp-c-danger-1);
-  font-family: var(--vp-font-family-mono);
-  font-size: 0.875rem;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 </style>
