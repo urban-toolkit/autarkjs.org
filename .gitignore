@@ -61,7 +61,7 @@ web_modules/
 
 # Output of 'npm pack' (except the site's pinned, installable Autark candidate)
 *.tgz
-!vendor/autark-5.0.0/*.tgz
+!vendor/autark-5.0.0-rc.1/*.tgz
 
 # Yarn Integrity file
 .yarn-integrity

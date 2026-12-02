@@ -61,22 +61,25 @@ npm run preview  # preview the built site locally
 
 ## Local Autark packages (temporary)
 
-Until Autark 5.0.0 is published to npm, the site depends on the six tarballs in
-`vendor/autark-5.0.0/`:
+Until the coordinated release is published, the site uses six local `5.0.0-rc.1`
+archives in `vendor/autark-5.0.0-rc.1/`, built from the exact committed upstream
+`main` SHA in its manifest (uncommitted upstream edits are excluded):
 
 ```json
-"@urban-toolkit/autk": "file:vendor/autark-5.0.0/urban-toolkit-autk-5.0.0.tgz"
+"@urban-toolkit/autk": "file:vendor/autark-5.0.0-rc.1/urban-toolkit-autk-5.0.0-rc.1.tgz"
 ```
 
-They were packed from the reviewed candidate commit recorded in
-`vendor/autark-5.0.0/manifest.json`. `npm ci` installs them like any other
-dependency, so a fresh clone and CI need no sibling checkout.
+`vendor/autark-5.0.0-rc.1/README.md` records the isolated build procedure.
+`npm ci` installs the committed archives without a sibling checkout. Run
+`npm run test:packages` to verify package versions, archives, and public exports.
+Grammar 5.6.0 intentionally keeps its separate 4.1.1 dependencies until an upstream
+Grammar port exists; do not force it onto the RC's removed/changed APIs.
 
 When 5.0.0 is published, switch back to the registry and remove the vendored files:
 
 ```bash
 npm run release:prepare -- --version 5.0.0
-rm -rf vendor/autark-5.0.0
+rm -rf vendor/autark-5.0.0-rc.1
 ```
 
 Replace the `file:` entries with exact registry versions if `release:prepare`
