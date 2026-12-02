@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readFile, readdir, stat } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { test } from 'node:test'
@@ -12,6 +13,21 @@ const dist = resolve('guide/.vitepress/dist')
 const apps = `${dist}/gallery/apps`
 const catalog = await readFile('gallery/catalog.ts', 'utf8')
 const entries = [...catalog.matchAll(/path: '([^']+\.html)'/g)].map((match) => match[1])
+
+test('the gallery mirrors the same committed source as the RC packages', async () => {
+  const manifest = JSON.parse(await readFile('gallery/manifest.json', 'utf8'))
+  const candidate = JSON.parse(await readFile('vendor/autark-5.0.0-rc.1/manifest.json', 'utf8'))
+  assert.equal(manifest.commit, candidate.commit)
+  const files = []
+  for (const path of await readdir('gallery', { recursive: true })) {
+    if (path.split('/').some(part => part.startsWith('.') || part === 'node_modules' || part === 'dist')) continue
+    if (path === 'package.json' || manifest.modified.includes(path)) continue
+    if ((await stat(`gallery/${path}`)).isFile()) files.push(path)
+  }
+  const hash = createHash('sha256')
+  for (const path of files.sort()) hash.update(path).update('\0').update(await readFile(`gallery/${path}`)).update('\0')
+  assert.equal(hash.digest('hex'), manifest.filesSha256)
+})
 
 test('the catalog is not empty and every page is unique', () => {
   assert.ok(entries.length >= 30, `expected the full catalog, found ${entries.length}`)

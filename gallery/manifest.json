@@ -1,13 +1,13 @@
 {
-  "source": "https://github.com/urban-toolkit/autark/tree/8707a52c73dc32825e702f3a61de13def68d327e/gallery",
-  "commit": "8707a52c73dc32825e702f3a61de13def68d327e",
-  "syncedAt": "2026-11-27",
+  "source": "https://github.com/urban-toolkit/autark/tree/a69ae598ffd6e2abeeeb839eaa687bba946fbbf6/gallery",
+  "commit": "a69ae598ffd6e2abeeeb839eaa687bba946fbbf6",
+  "syncedAt": "2026-12-02",
   "modified": [
     "vite.config.ts",
     "src/example.ts",
     "example.css",
     "manifest.json"
   ],
-  "filesSha256": "cb83c83f8246e10af1a48b75fd09c6bda260f6f17a71fe131f3a33d027649a67",
+  "filesSha256": "e0052da159725717b80104f45229026017ff946390c4b1e3c7e214619a975108",
   "filesSha256Algorithm": "SHA-256 of sorted upstream relative paths + NUL + file bytes + NUL, excluding modified files and package.json"
 }

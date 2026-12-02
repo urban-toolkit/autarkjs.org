@@ -576,6 +576,47 @@ const samples = result.features.reduce((count, feature) =>
   count + Object.keys(feature.properties?.compute?.render?.objects ?? {}).length, 0);
 console.log(samples, 'building samples from', result.features.length, 'road viewpoints');
 map.draw();`;
+        case 'A09': return `import { NamedSelection, SelectionEvent, pointInRing } from '@urban-toolkit/autk-core';
+import type { Ring } from '@urban-toolkit/autk-core';
+import { AutkDb, selectionSql } from '@urban-toolkit/autk-db';
+import type { TableLayout } from '@urban-toolkit/autk-db';
+import { AutkMap, RegionDrawer, RegionDrawerEvent } from '@urban-toolkit/autk-map';
+import { AutkPlot } from '@urban-toolkit/autk-plot';
+
+const db = new AutkDb();
+await db.init();
+await db.loadCsv({ csvFileUrl: '/data/manhattan-taxi-trips.csv', outputTableName: 'trips' });
+const trips: TableLayout = {
+  pickup: { location: ['pickup_lon', 'pickup_lat'] },
+  dropoff: { location: ['dropoff_lon', 'dropoff_lat'] },
+};
+
+const canvas = document.querySelector('canvas')!;
+const map = new AutkMap(canvas, { crs: 'EPSG:3857' });
+await map.init();
+const manhattan = await fetch('/data/mnt_neighs.geojson').then(response => response.json());
+map.loadCollection('manhattan', { collection: manhattan, sourceCrs: 'EPSG:4326' });
+map.fitBounds();
+map.draw();
+
+const selection = new NamedSelection('Manhattan flows', '#2563eb');
+const drawer = new RegionDrawer(map, canvas.parentElement!);
+const regions: Ring[] = [];
+
+drawer.events.on(RegionDrawerEvent.REGION, ({ ring }) => regions.push(ring));
+drawer.events.on(RegionDrawerEvent.ARROW, ({ from, to }) => {
+  const origin = regions.find(ring => pointInRing(from, ring));
+  const dest = regions.find(ring => pointInRing(to, ring));
+  if (origin && dest) selection.addFlow({ from: { kind: 'region', ring: origin }, to: { kind: 'region', ring: dest }, a: from, b: to });
+});
+selection.events.on(SelectionEvent.CHANGE, async () => {
+  const where = selectionSql(selection, trips, { flow: ['pickup', 'dropoff'] });
+  const hourly = await db.rawQuery({
+    query: \`SELECT hour, count(*) AS trips FROM trips WHERE \${where} GROUP BY hour ORDER BY hour\`,
+    output: { type: 'RETURN_OBJECT' },
+  });
+  console.log('Hourly flow counts:', hourly);
+});`;
         default: throw new Error(`Missing source excerpt for ${id}`);
     }
 }

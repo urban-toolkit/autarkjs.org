@@ -1,7 +1,7 @@
-import { runExample } from '../example';
+import { onExampleDispose, runExample } from '../example';
 import { Feature, FeatureCollection, GeoJsonProperties, Point } from 'geojson';
 
-import { AutkDb } from '@urban-toolkit/autk-db';
+import { AutkDb, isVectorFeatureCollection } from '@urban-toolkit/autk-db';
 import { ComputeRender } from '@urban-toolkit/autk-compute';
 import { AutkMap, MapEvent } from '@urban-toolkit/autk-map';
 import { ColorMapDomainStrategy } from '@urban-toolkit/autk-core';
@@ -23,7 +23,9 @@ export class ComputeRenderOsmVisibility {
     }
 
     protected async loadDb(): Promise<void> {
-        this.db = new AutkDb();
+        const db = new AutkDb();
+        this.db = db;
+        onExampleDispose(() => { void db.destroy(); });
         await this.db.init();
 
         await this.db.loadOsm({
@@ -37,7 +39,9 @@ export class ComputeRenderOsmVisibility {
             },
         });
 
-        this.buildings = await this.db.getLayer('table_osm_buildings');
+        const buildings = await this.db.getLayer('table_osm_buildings');
+        if (!isVectorFeatureCollection(buildings)) throw new Error('Expected vector buildings layer.');
+        this.buildings = buildings;
         this.buildingsForCompute = {
             ...this.buildings,
             features: this.buildings.features.map((feature, index) => ({
