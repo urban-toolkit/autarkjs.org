@@ -48,6 +48,7 @@ export default defineConfig({
   plugins: [duckdbRuntime],
   base: '/gallery/apps/',
   optimizeDeps: {
+    include: ['@turf/turf', 'fast-deep-equal'],
     exclude: ['@urban-toolkit/autk-core', '@urban-toolkit/autk-map', '@urban-toolkit/autk-db', '@urban-toolkit/autk-plot', '@urban-toolkit/autk-compute', '@duckdb/duckdb-wasm'],
   },
   server: {

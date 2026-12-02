@@ -108,6 +108,8 @@ gtag('config', 'G-P6EVSF42L8');`],
 
     vite: {
         optimizeDeps: {
+            // External RC modules reach this CommonJS dependency through Turf.
+            include: ['@turf/turf', 'fast-deep-equal'],
             exclude: ['@urban-toolkit/autk-db', '@urban-toolkit/autk-grammar', '@duckdb/duckdb-wasm'],
         },
         server: {
