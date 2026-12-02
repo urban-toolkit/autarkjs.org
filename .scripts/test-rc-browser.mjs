@@ -53,7 +53,13 @@ try {
   const frame = page.frameLocator('.gallery-example-frame')
   await page.locator('.gallery-example-frame').scrollIntoViewIfNeeded()
   await frame.locator('#trip-summary').getByText(/trips.*1 flow/).waitFor({ timeout: 60000 })
-  await frame.locator('[data-selection-tool="rectangle"]').waitFor()
+  const rectangle = frame.locator('[data-selection-tool="rectangle"]')
+  await rectangle.waitFor()
+  await rectangle.click()
+  assert.deepEqual(await rectangle.evaluate(button => ({
+    background: getComputedStyle(button).backgroundColor, color: getComputedStyle(button).color, pressed: button.getAttribute('aria-pressed'),
+  })), { background: 'rgb(18, 106, 130)', color: 'rgb(255, 255, 255)', pressed: 'true' }, 'active map tool keeps its accent background and white icon')
+  await rectangle.click()
   assert.ok(await frame.locator('#duration-plot .autkMark').count() > 0)
   const overlay = frame.locator('#hourly-plot rect.overlay').first()
   await overlay.scrollIntoViewIfNeeded()
