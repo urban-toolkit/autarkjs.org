@@ -25,6 +25,7 @@
     "gallery:pages": "node .scripts/generate-gallery-pages.mjs",
     "gallery:assets": "node .scripts/sync-gallery-assets.mjs",
     "api:polish": "node .scripts/polish-api-docs.mjs",
+    "test:api": "node --test .scripts/test-api-docs.mjs",
     "tutorial:build": "vite build --config tutorial/vite.config.ts",
     "tutorial:dev": "vite --config tutorial/vite.config.ts",
     "test:tutorial": "node --test .scripts/test-tutorial.mjs",

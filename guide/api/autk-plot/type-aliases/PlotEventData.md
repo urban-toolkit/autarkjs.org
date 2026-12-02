@@ -2,7 +2,7 @@
 
 > **PlotEventData** = `SelectionData` & `object`
 
-Defined in: [types-events.ts:39](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/types-events.ts#L39)
+Defined in: types-events.ts:39
 
 Payload emitted by all plot interaction events.
 
@@ -19,8 +19,8 @@ Present on brush events; `null` means the emitting brush was cleared.
 
 ### shares?
 
-> `optional` **shares?**: [`FeatureShare`](FeatureShare.md)[]
+> `optional` **shares?**: [`SelectionShares`](SelectionShares.md)
 
-Share of each selected feature covered by the selected marks. Present when
-the plot aggregates rows, so a receiving one-to-one plot can draw only
-that part of each feature's mark.
+Selected series and/or coverage of each selected feature, keyed by source
+feature index. A receiving plot can restrict matches to selected series
+and draw partial marks when coverage is available.

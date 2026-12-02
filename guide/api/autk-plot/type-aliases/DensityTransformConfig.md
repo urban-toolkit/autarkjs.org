@@ -2,7 +2,7 @@
 
 > **DensityTransformConfig** = `object`
 
-Defined in: [api.ts:348](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/api.ts#L348)
+Defined in: api.ts:352
 
 Density preset config (kernel density estimate).
 
@@ -18,7 +18,7 @@ Use `'@transform'` after the columns to mark the output slot.
 
 > `optional` **options?**: `object`
 
-Defined in: [api.ts:350](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/api.ts#L350)
+Defined in: api.ts:354
 
 #### bandwidth?
 
@@ -38,4 +38,4 @@ Grid points per curve. Defaults to `48`.
 
 > **preset**: `"density"`
 
-Defined in: [api.ts:349](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/api.ts#L349)
+Defined in: api.ts:353

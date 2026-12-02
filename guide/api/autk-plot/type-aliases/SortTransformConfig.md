@@ -2,7 +2,7 @@
 
 > **SortTransformConfig** = `object`
 
-Defined in: [api.ts:297](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/api.ts#L297)
+Defined in: api.ts:301
 
 Sort preset config.
 
@@ -16,7 +16,7 @@ Using `'@transform'` in `PlotConfig.attributes` with sort throws an error.
 
 > `optional` **options?**: `object`
 
-Defined in: [api.ts:299](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/api.ts#L299)
+Defined in: api.ts:303
 
 #### column?
 
@@ -36,4 +36,4 @@ Sort direction. Defaults to `'asc'`.
 
 > **preset**: `"sort"`
 
-Defined in: [api.ts:298](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/api.ts#L298)
+Defined in: api.ts:302

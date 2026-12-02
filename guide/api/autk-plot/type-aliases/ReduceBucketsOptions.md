@@ -1,0 +1,67 @@
+# Type Alias: ReduceBucketsOptions
+
+> **ReduceBucketsOptions** = `object`
+
+Defined in: transforms/kernel.ts:37
+
+Aggregation options shared by `reduceBuckets` and `collectBuckets`.
+
+## Properties
+
+### bucketOf
+
+> **bucketOf**: (`row`) => `string` \| `null`
+
+Defined in: transforms/kernel.ts:41
+
+Assigns a bucket key to each row; return `null` to skip the row.
+
+#### Parameters
+
+##### row
+
+[`Row`](Row.md)
+
+#### Returns
+
+`string` \| `null`
+
+***
+
+### reducer
+
+> **reducer**: [`TransformReducer`](TransformReducer.md)
+
+Defined in: transforms/kernel.ts:45
+
+Aggregation strategy applied within each bucket.
+
+***
+
+### rows
+
+> **rows**: [`Row`](Row.md)[]
+
+Defined in: transforms/kernel.ts:39
+
+Input rows to aggregate.
+
+***
+
+### valueOf?
+
+> `optional` **valueOf?**: (`row`) => `number` \| `null`
+
+Defined in: transforms/kernel.ts:43
+
+Optional numeric extractor used for non-count reducers.
+
+#### Parameters
+
+##### row
+
+[`Row`](Row.md)
+
+#### Returns
+
+`number` \| `null`

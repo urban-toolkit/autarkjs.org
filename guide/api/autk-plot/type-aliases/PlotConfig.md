@@ -2,7 +2,7 @@
 
 > **PlotConfig** = `object`
 
-Defined in: [api.ts:51](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/api.ts#L51)
+Defined in: api.ts:51
 
 Base configuration accepted by every plot.
 
@@ -12,7 +12,7 @@ Base configuration accepted by every plot.
 
 > `optional` **attributes?**: `object`
 
-Defined in: [api.ts:83](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/api.ts#L83)
+Defined in: api.ts:83
 
 Feature property names to map to visual channels. With a transform that
 computes a value, `'@transform'` marks where that value goes: after the
@@ -41,9 +41,9 @@ Source feature property grouping rows on shared scales. Mutually exclusive with 
 
 ### collection
 
-> **collection**: `FeatureCollection`\<`Geometry`, `GeoJsonProperties`\>
+> **collection**: `FeatureCollection`\<`Geometry` \| `null`, `GeoJsonProperties`\>
 
-Defined in: [api.ts:55](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/api.ts#L55)
+Defined in: api.ts:55
 
 GeoJSON feature collection used as the plot data source.
 
@@ -53,7 +53,7 @@ GeoJSON feature collection used as the plot data source.
 
 > **div**: `HTMLElement`
 
-Defined in: [api.ts:53](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/api.ts#L53)
+Defined in: api.ts:53
 
 Host HTML element where the plot renders.
 
@@ -63,7 +63,7 @@ Host HTML element where the plot renders.
 
 > `optional` **events?**: [`PlotEvent`](../enumerations/PlotEvent.md)[]
 
-Defined in: [api.ts:57](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/api.ts#L57)
+Defined in: api.ts:57
 
 Interaction events the plot should emit (click, brush, etc).
 
@@ -73,7 +73,7 @@ Interaction events the plot should emit (click, brush, etc).
 
 > `optional` **filter?**: [`FilterCondition`](FilterCondition.md) \| [`FilterCondition`](FilterCondition.md)[]
 
-Defined in: [api.ts:131](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/api.ts#L131)
+Defined in: api.ts:135
 
 Keeps only source features matching every condition, before the
 transform runs. Excluded features have no image in the provenance graph.
@@ -84,7 +84,7 @@ transform runs. Excluded features have no image in the provenance graph.
 
 > `optional` **height?**: `number`
 
-Defined in: [api.ts:67](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/api.ts#L67)
+Defined in: api.ts:67
 
 Plot height in pixels. Defaults to `500`.
 
@@ -94,7 +94,7 @@ Plot height in pixels. Defaults to `500`.
 
 > `optional` **labels?**: `object`
 
-Defined in: [api.ts:69](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/api.ts#L69)
+Defined in: api.ts:69
 
 Display labels for axes, title, and color legend.
 
@@ -122,7 +122,7 @@ Plot title.
 
 > `optional` **margins?**: [`PlotMargins`](PlotMargins.md)
 
-Defined in: [api.ts:59](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/api.ts#L59)
+Defined in: api.ts:59
 
 Pixel margins around the plot drawing area.
 
@@ -132,7 +132,7 @@ Pixel margins around the plot drawing area.
 
 > `optional` **plot?**: `string`
 
-Defined in: [api.ts:92](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/api.ts#L92)
+Defined in: api.ts:92
 
 Name of a plot registered with `registerPlot`, used with `type: 'registered'`.
 
@@ -142,7 +142,7 @@ Name of a plot registered with `registerPlot`, used with `type: 'registered'`.
 
 > `optional` **provenance?**: [`PlotProvenanceConfig`](PlotProvenanceConfig.md)
 
-Defined in: [api.ts:126](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/api.ts#L126)
+Defined in: api.ts:130
 
 Provenance options.
 
@@ -152,7 +152,7 @@ Provenance options.
 
 > `optional` **scales?**: `object`
 
-Defined in: [api.ts:106](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/api.ts#L106)
+Defined in: api.ts:106
 
 Optional display domains. Omitted channels keep the plot's automatic scales.
 
@@ -194,7 +194,7 @@ Numeric domain for bubble sizes.
 
 > `optional` **style?**: `object`
 
-Defined in: [api.ts:115](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/api.ts#L115)
+Defined in: api.ts:115
 
 Appearance overrides for this plot.
 
@@ -220,7 +220,9 @@ D3 number formats keyed by table column field.
 
 > `optional` **radius?**: `number`
 
-Fixed scatterplot point radius in pixels; defaults to 5.
+Point radius in pixels for scatterplots, line charts and area charts; defaults to 5. `0` hides the point
+marks: brushing and programmatic selection still reach their data, but individual marks are no longer
+hit-testable. A negative or nonfinite value keeps the default.
 
 ***
 
@@ -228,7 +230,7 @@ Fixed scatterplot point radius in pixels; defaults to 5.
 
 > `optional` **ticks?**: `object`
 
-Defined in: [api.ts:96](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/api.ts#L96)
+Defined in: api.ts:96
 
 Tick options for Cartesian axes and parallel-coordinate dimensions.
 
@@ -240,7 +242,7 @@ D3 tick formats keyed by field name for parallel coordinates.
 
 #### x?
 
-> `optional` **x?**: `AxisTickOptions` & `object`
+> `optional` **x?**: [`AxisTickOptions`](AxisTickOptions.md) & `object`
 
 ##### Type Declaration
 
@@ -262,7 +264,7 @@ Custom label for a bar, line, or area chart's raw category or bucket key. Return
 
 #### y?
 
-> `optional` **y?**: `AxisTickOptions`
+> `optional` **y?**: [`AxisTickOptions`](AxisTickOptions.md)
 
 ***
 
@@ -270,7 +272,7 @@ Custom label for a bar, line, or area chart's raw category or bucket key. Return
 
 > `optional` **topK?**: [`TopKConfig`](TopKConfig.md)
 
-Defined in: [api.ts:137](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/api.ts#L137)
+Defined in: api.ts:141
 
 Keeps only the `k` rendered rows with the highest value (`attributes.axis[1]`),
 after the transform runs. Supported by the bar, pie, and donut charts and by user plots
@@ -282,7 +284,7 @@ whose rows have a label and a value (`attributes.axis[0]` and `[1]`).
 
 > `optional` **transform?**: [`PlotTransformConfig`](PlotTransformConfig.md)
 
-Defined in: [api.ts:94](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/api.ts#L94)
+Defined in: api.ts:94
 
 Optional data transform applied before rendering.
 
@@ -292,7 +294,7 @@ Optional data transform applied before rendering.
 
 > `optional` **width?**: `number` \| `"auto"`
 
-Defined in: [api.ts:65](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/api.ts#L65)
+Defined in: api.ts:65
 
 Plot width in pixels, or `'auto'` to fill the content width of `div` and
 redraw when it changes (the selection is kept). Defaults to `800`, which

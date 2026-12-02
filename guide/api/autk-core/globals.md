@@ -1,11 +1,12 @@
 # autk-core
 
-> Version: `5.0.0`
+> Version: `5.0.0-rc.1`
 
 ## Enumerations
 
 - [ColorMapDomainStrategy](enumerations/ColorMapDomainStrategy.md)
 - [ColorMapInterpolator](enumerations/ColorMapInterpolator.md)
+- [SelectionEvent](enumerations/SelectionEvent.md)
 
 ## Classes
 
@@ -13,6 +14,7 @@
 - [CameraMotion](classes/CameraMotion.md)
 - [ColorMap](classes/ColorMap.md)
 - [EventEmitter](classes/EventEmitter.md)
+- [NamedSelection](classes/NamedSelection.md)
 - [PolylineBuilder](classes/PolylineBuilder.md)
 - [TriangulatorBuildings](classes/TriangulatorBuildings.md)
 - [TriangulatorBuildingWithWindows](classes/TriangulatorBuildingWithWindows.md)
@@ -32,11 +34,13 @@
 - [ElevationAssessment](interfaces/ElevationAssessment.md)
 - [ElevationValidationOptions](interfaces/ElevationValidationOptions.md)
 - [ElevationValidationStats](interfaces/ElevationValidationStats.md)
+- [Flow](interfaces/Flow.md)
 - [Heightfield](interfaces/Heightfield.md)
 - [LayerBorder](interfaces/LayerBorder.md)
 - [LayerBorderComponent](interfaces/LayerBorderComponent.md)
 - [LayerComponent](interfaces/LayerComponent.md)
 - [LayerGeometry](interfaces/LayerGeometry.md)
+- [NamedSelectionEvents](interfaces/NamedSelectionEvents.md)
 - [PointInstancesData](interfaces/PointInstancesData.md)
 - [PolylineData](interfaces/PolylineData.md)
 - [SelectionData](interfaces/SelectionData.md)
@@ -53,14 +57,19 @@
 - [ColorMapDomainSpec](type-aliases/ColorMapDomainSpec.md)
 - [ColorMapOptions](type-aliases/ColorMapOptions.md)
 - [ColorRGB](type-aliases/ColorRGB.md)
+- [ColorScale](type-aliases/ColorScale.md)
 - [ColorTEX](type-aliases/ColorTEX.md)
 - [CustomColorPalette](type-aliases/CustomColorPalette.md)
 - [DivergingDomain](type-aliases/DivergingDomain.md)
 - [EventListener](type-aliases/EventListener.md)
 - [LayerType](type-aliases/LayerType.md)
+- [LonLat](type-aliases/LonLat.md)
+- [Place](type-aliases/Place.md)
 - [RequiredTransferFunction](type-aliases/RequiredTransferFunction.md)
 - [ResolvedDomain](type-aliases/ResolvedDomain.md)
 - [ResolvedElevationValidation](type-aliases/ResolvedElevationValidation.md)
+- [Ring](type-aliases/Ring.md)
+- [SamplingDomain](type-aliases/SamplingDomain.md)
 - [SequentialDomain](type-aliases/SequentialDomain.md)
 - [TypedArray](type-aliases/TypedArray.md)
 - [TypedArrayConstructor](type-aliases/TypedArrayConstructor.md)
@@ -105,6 +114,9 @@
 - [nextPowerOfTwo](functions/nextPowerOfTwo.md)
 - [normalizeBuildingFeature](functions/normalizeBuildingFeature.md)
 - [offsetPolyline](functions/offsetPolyline.md)
+- [placeKey](functions/placeKey.md)
+- [pointInGeometry](functions/pointInGeometry.md)
+- [pointInRing](functions/pointInRing.md)
 - [registerCrs](functions/registerCrs.md)
 - [replaceElevationDiscontinuity](functions/replaceElevationDiscontinuity.md)
 - [replaceElevationOutlier](functions/replaceElevationOutlier.md)
@@ -113,5 +125,7 @@
 - [reprojectPosition](functions/reprojectPosition.md)
 - [resolveCollectionBounds](functions/resolveCollectionBounds.md)
 - [resolveElevationValidation](functions/resolveElevationValidation.md)
+- [ringKey](functions/ringKey.md)
+- [samePlace](functions/samePlace.md)
 - [validateElevationGrid](functions/validateElevationGrid.md)
 - [valueAtPath](functions/valueAtPath.md)

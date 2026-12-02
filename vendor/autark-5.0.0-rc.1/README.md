@@ -21,7 +21,7 @@ that temporary checkout. The application/library source remains the recorded
 commit. The archives are committed so a clean `npm ci` requires no sibling repo.
 
 API references are generated from the same checkout with
-`npm run doc -- --skipErrorChecking` in each of the five module directories,
+`npm run doc -- --entryPoints src/index.ts --skipErrorChecking` in each of the five module directories,
 then imported and polished with the site's `npm run api:polish`.
 
 Grammar remains on its separately isolated 4.1.1 runtime: the published

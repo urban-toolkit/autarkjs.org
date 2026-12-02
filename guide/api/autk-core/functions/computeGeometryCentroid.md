@@ -2,7 +2,7 @@
 
 > **computeGeometryCentroid**(`geometry`): \[`number`, `number`, `number`\] \| `null`
 
-Defined in: [utils-geojson.ts:147](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-core/src/utils-geojson.ts#L147)
+Defined in: utils-geojson.ts:147
 
 Computes a geometry-aware weighted centroid for any GeoJSON geometry type.
 

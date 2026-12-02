@@ -2,7 +2,7 @@
 
 > **validateElevationGrid**(`data`, `width`, `height`, `spacing`, `options`): `object`
 
-Defined in: [elevation-validation.ts:93](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-core/src/elevation-validation.ts#L93)
+Defined in: elevation-validation.ts:93
 
 Validates a standalone normalized grid without modifying the caller's data.
 

@@ -1,6 +1,6 @@
 # Class: AutkPlot
 
-Defined in: [plot.ts:45](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/plot.ts#L45)
+Defined in: plot.ts:45
 
 Unified public entrypoint for autk-plot plot creation and interaction.
 
@@ -36,7 +36,7 @@ plot.events.on(PlotEvent.CLICK, ({ selection }) => {
 
 > **new AutkPlot**(`div`, `config`): `AutkPlot`
 
-Defined in: [plot.ts:60](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/plot.ts#L60)
+Defined in: plot.ts:60
 
 Creates a plot wrapper for the requested plot type.
 
@@ -76,7 +76,7 @@ const plot = new AutkPlot(plotDiv, { type: 'scatterplot', collection, attributes
 
 > **get** **events**(): `EventEmitter`\<[`PlotEventRecord`](../type-aliases/PlotEventRecord.md)\>
 
-Defined in: [plot.ts:109](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/plot.ts#L109)
+Defined in: plot.ts:109
 
 Gets the plot event dispatcher.
 
@@ -94,7 +94,7 @@ Typed event dispatcher of the plot.
 
 > **get** **instance**(): [`PlotBaseInteractive`](PlotBaseInteractive.md)
 
-Defined in: [plot.ts:81](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/plot.ts#L81)
+Defined in: plot.ts:81
 
 Gets the underlying plot instance.
 
@@ -115,7 +115,7 @@ The plot instance that draws the plot.
 
 > **get** **provenance**(): [`ProvenanceModel`](ProvenanceModel.md)
 
-Defined in: [plot.ts:101](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/plot.ts#L101)
+Defined in: plot.ts:101
 
 Gets the provenance graph of the current draw, from source features to marks.
 
@@ -140,7 +140,7 @@ Provenance graph answering direct and inverse queries.
 
 > **get** **selection**(): `number`[]
 
-Defined in: [plot.ts:89](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/plot.ts#L89)
+Defined in: plot.ts:89
 
 Gets the active selection as source feature ids.
 
@@ -158,7 +158,7 @@ Selected source feature ids.
 
 > **get** **type**(): [`PlotType`](../type-aliases/PlotType.md)
 
-Defined in: [plot.ts:69](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/plot.ts#L69)
+Defined in: plot.ts:69
 
 Gets the active plot type handled by this wrapper.
 
@@ -174,7 +174,7 @@ Active plot type discriminator.
 
 > **destroy**(): `void`
 
-Defined in: [plot.ts:180](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/plot.ts#L180)
+Defined in: plot.ts:183
 
 Stops following the host size (`width: 'auto'`) and removes the plot
 from its host element.
@@ -199,7 +199,7 @@ plot.destroy();
 
 > **draw**(): `void`
 
-Defined in: [plot.ts:168](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/plot.ts#L168)
+Defined in: plot.ts:171
 
 Triggers a synchronous redraw of the plot.
 
@@ -223,7 +223,7 @@ plot.draw();
 
 > **setAnnotations**(`list`): `void`
 
-Defined in: [plot.ts:145](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/plot.ts#L145)
+Defined in: plot.ts:145
 
 Replaces reference marks without changing the data, domains, or selection.
 Pass an empty list to clear the overlay.
@@ -248,7 +248,7 @@ If any annotation is invalid or unsupported by the plot.
 
 > **setHover**(`selection`): `void`
 
-Defined in: [plot.ts:135](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/plot.ts#L135)
+Defined in: plot.ts:135
 
 Temporarily highlights marks for these source features without changing the selection.
 
@@ -276,7 +276,7 @@ map.events.on(MapEvent.HOVER, ({ selection }) => plot.setHover(selection));
 
 > **setSelection**(`selection`, `shares?`): `void`
 
-Defined in: [plot.ts:124](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/plot.ts#L124)
+Defined in: plot.ts:124
 
 Applies a new selection to the plot as source feature ids.
 
@@ -290,10 +290,10 @@ Source feature ids to highlight/select.
 
 ##### shares?
 
-[`FeatureShare`](../type-aliases/FeatureShare.md)[]
+`Partial`\<`Record`\<`number`, \{ `feature?`: [`FeatureShare`](../type-aliases/FeatureShare.md); `series?`: [`SeriesShare`](../type-aliases/SeriesShare.md)[]; \}\>\>
 
-Optional share of each feature covered by the selection in
-the emitting view, as sent in `PlotEventData.shares`.
+Optional series membership and coverage keyed by source
+feature index, as sent in `PlotEventData.shares`.
 
 #### Returns
 
@@ -301,7 +301,7 @@ the emitting view, as sent in `PlotEventData.shares`.
 
 #### Throws
 
-Never throws.
+TypeError if shares are passed as an array instead of a keyed object.
 
 #### Example
 
@@ -316,15 +316,18 @@ other.events.on('click', ({ selection, shares }) => plot.setSelection(selection,
 
 > **updateCollection**(`collection`): `void`
 
-Defined in: [plot.ts:157](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/plot.ts#L157)
+Defined in: plot.ts:160
 
 Replaces the plot's data collection and redraws in place.
+
+Clears selection and hover state on a valid replacement. If validation or drawing fails,
+restores the previous collection, selection, and drawing before rethrowing.
 
 #### Parameters
 
 ##### collection
 
-`FeatureCollection`\<`Geometry`, `GeoJsonProperties`\>
+`FeatureCollection`\<`Geometry` \| `null`, `GeoJsonProperties`\>
 
 New GeoJSON feature collection to render.
 
@@ -334,7 +337,7 @@ New GeoJSON feature collection to render.
 
 #### Throws
 
-Never throws.
+If the replacement collection is invalid for the plot's configured attributes or fails to draw.
 
 #### Example
 

@@ -2,7 +2,7 @@
 
 > **collectBuckets**(`options`): [`CollectedBucket`](../type-aliases/CollectedBucket.md)[]
 
-Defined in: [transforms/kernel.ts:81](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/transforms/kernel.ts#L81)
+Defined in: transforms/kernel.ts:81
 
 Same aggregation as `reduceBuckets`, also returning the counted rows of each
 bucket so presets can record unit-level provenance.
@@ -15,7 +15,7 @@ as the option. At runtime only an own `valueOf` is used.
 
 ### options
 
-`ReduceBucketsOptions`
+[`ReduceBucketsOptions`](../type-aliases/ReduceBucketsOptions.md)
 
 Aggregation configuration with `rows`, `bucketOf`, `valueOf`, and `reducer`.
 

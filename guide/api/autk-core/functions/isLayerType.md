@@ -2,7 +2,7 @@
 
 > **isLayerType**(`value`): `value is LayerType`
 
-Defined in: [utils-layer.ts:25](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-core/src/utils-layer.ts#L25)
+Defined in: utils-layer.ts:25
 
 Type guard checking whether a string is a supported shared layer type.
 

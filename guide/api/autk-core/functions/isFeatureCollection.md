@@ -2,7 +2,7 @@
 
 > **isFeatureCollection**(`data`): `data is FeatureCollection<Geometry, GeoJsonProperties>`
 
-Defined in: [utils-geojson.ts:31](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-core/src/utils-geojson.ts#L31)
+Defined in: utils-geojson.ts:31
 
 Type guard that checks whether a value is a GeoJSON FeatureCollection.
 

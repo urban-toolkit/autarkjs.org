@@ -2,7 +2,7 @@
 
 > **hasRegisteredPlot**(`name`): `boolean`
 
-Defined in: [plots/registered.ts:442](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/plots/registered.ts#L442)
+Defined in: plots/registered.ts:444
 
 Whether a plot is registered under a name.
 

@@ -1,6 +1,6 @@
 # Interface: GpgpuPipelineParams\<G\>
 
-Defined in: [api.ts:132](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-compute/src/api.ts#L132)
+Defined in: api.ts:138
 
 Parameters for the GPGPU pipeline.
 
@@ -16,9 +16,9 @@ Parameters for the GPGPU pipeline.
 
 > `optional` **attributeArrays?**: `Record`\<`string`, `number`\>
 
-Defined in: [api.ts:140](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-compute/src/api.ts#L140)
+Defined in: api.ts:146
 
-Per-feature fixed-length arrays keyed by WGSL variable name.
+Per-feature fixed-length arrays keyed by WGSL variable name; lengths must be nonnegative integers.
 
 ***
 
@@ -26,9 +26,9 @@ Per-feature fixed-length arrays keyed by WGSL variable name.
 
 > `optional` **attributeMatrices?**: `Record`\<`string`, \{ `cols`: `number`; `rows`: `number` \| `"auto"`; \}\>
 
-Defined in: [api.ts:143](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-compute/src/api.ts#L143)
+Defined in: api.ts:149
 
-Per-feature matrices keyed by WGSL variable name.
+Per-feature matrices; dimensions must be positive integers, or rows: 'auto' (empty matrices report zero rows).
 
 ***
 
@@ -36,7 +36,7 @@ Per-feature matrices keyed by WGSL variable name.
 
 > **collection**: `FeatureCollection`\<`G`\>
 
-Defined in: [api.ts:134](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-compute/src/api.ts#L134)
+Defined in: api.ts:140
 
 GeoJSON FeatureCollection to process.
 
@@ -46,7 +46,7 @@ GeoJSON FeatureCollection to process.
 
 > `optional` **outputColumns?**: `string`[]
 
-Defined in: [api.ts:161](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-compute/src/api.ts#L161)
+Defined in: api.ts:167
 
 Output column names for array or vector results.
 
@@ -56,7 +56,7 @@ Output column names for array or vector results.
 
 > `optional` **resultField?**: `string`
 
-Defined in: [api.ts:158](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-compute/src/api.ts#L158)
+Defined in: api.ts:164
 
 Name of the single output field written when the shader returns one value.
 
@@ -66,7 +66,7 @@ Name of the single output field written when the shader returns one value.
 
 > `optional` **uniformArrays?**: `Record`\<`string`, `number`[]\>
 
-Defined in: [api.ts:149](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-compute/src/api.ts#L149)
+Defined in: api.ts:155
 
 Global read-only arrays backed by storage buffers; WGSL accesses name[index] and name_length (u32).
 
@@ -76,7 +76,7 @@ Global read-only arrays backed by storage buffers; WGSL accesses name[index] and
 
 > `optional` **uniformMatrices?**: `Record`\<`string`, \{ `cols`: `number`; `data`: `number`[][]; \}\>
 
-Defined in: [api.ts:152](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-compute/src/api.ts#L152)
+Defined in: api.ts:158
 
 Global read-only, row-major storage matrices; WGSL accesses name[row * name_cols + col], name_rows/name_cols (u32).
 
@@ -86,7 +86,7 @@ Global read-only, row-major storage matrices; WGSL accesses name[row * name_cols
 
 > `optional` **uniforms?**: `Record`\<`string`, `number`\>
 
-Defined in: [api.ts:146](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-compute/src/api.ts#L146)
+Defined in: api.ts:152
 
 Global scalar constants shared across the dispatch, backed by uniform buffers.
 
@@ -96,7 +96,7 @@ Global scalar constants shared across the dispatch, backed by uniform buffers.
 
 > **variableMapping**: `Record`\<`string`, `string`\>
 
-Defined in: [api.ts:137](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-compute/src/api.ts#L137)
+Defined in: api.ts:143
 
 Maps WGSL names to feature paths. Use `geometry` to bind GeoJSON positions and topology automatically.
 
@@ -106,6 +106,6 @@ Maps WGSL names to feature paths. Use `geometry` to bind GeoJSON positions and t
 
 > **wgslBody**: `string`
 
-Defined in: [api.ts:155](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-compute/src/api.ts#L155)
+Defined in: api.ts:161
 
 WGSL function body inserted into the generated `compute_value` function.

@@ -2,7 +2,7 @@
 
 > **Binning1dTransformConfig** = `object`
 
-Defined in: [api.ts:217](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/api.ts#L217)
+Defined in: api.ts:221
 
 Binning-1d preset config.
 
@@ -15,7 +15,7 @@ Use `'@transform'` in `axis[1]` to mark the output slot.
 
 > `optional` **options?**: `object`
 
-Defined in: [api.ts:219](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/api.ts#L219)
+Defined in: api.ts:223
 
 #### bins?
 
@@ -41,4 +41,4 @@ Feature property to aggregate for non-count reducers. Required when `reducer` is
 
 > **preset**: `"binning-1d"`
 
-Defined in: [api.ts:218](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/api.ts#L218)
+Defined in: api.ts:222

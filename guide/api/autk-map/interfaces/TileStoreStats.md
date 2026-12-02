@@ -1,0 +1,95 @@
+# Interface: TileStoreStats
+
+Defined in: autk-map/src/tile-store.ts:53
+
+Counters and queue state of a TileStore.
+
+## Properties
+
+### cachedTiles
+
+> **cachedTiles**: `number`
+
+Defined in: autk-map/src/tile-store.ts:61
+
+Tiles holding a loaded value.
+
+***
+
+### cacheLimit
+
+> **cacheLimit**: `number`
+
+Defined in: autk-map/src/tile-store.ts:63
+
+Soft limit on the number of tiles held.
+
+***
+
+### cacheReuses
+
+> **cacheReuses**: `number`
+
+Defined in: autk-map/src/tile-store.ts:57
+
+Times a tile became wanted again while its value was still held, so no request was needed.
+
+***
+
+### evictions
+
+> **evictions**: `number`
+
+Defined in: autk-map/src/tile-store.ts:59
+
+Values dropped because the cache needed room. Teardown is not counted.
+
+***
+
+### inFlight
+
+> **inFlight**: `number`
+
+Defined in: autk-map/src/tile-store.ts:67
+
+Requests loading right now.
+
+***
+
+### queued
+
+> **queued**: `number`
+
+Defined in: autk-map/src/tile-store.ts:69
+
+Requests ready to start, waiting for a free slot.
+
+***
+
+### readyBytes
+
+> **readyBytes**: `number`
+
+Defined in: autk-map/src/tile-store.ts:65
+
+Sum of `sizeOf` over the held values.
+
+***
+
+### requests
+
+> **requests**: `number`
+
+Defined in: autk-map/src/tile-store.ts:55
+
+Load attempts started over the store's lifetime, retries included. Says nothing about network transfers: the browser may answer from its HTTP cache.
+
+***
+
+### waitingRetries
+
+> **waitingRetries**: `number`
+
+Defined in: autk-map/src/tile-store.ts:71
+
+Tiles waiting out a retry delay, in the loader or in the store's cooldown.

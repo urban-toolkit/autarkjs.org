@@ -2,7 +2,7 @@
 
 > **BinningHexTransformConfig** = `object`
 
-Defined in: [api.ts:429](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/api.ts#L429)
+Defined in: api.ts:433
 
 Binning-hex preset config.
 
@@ -18,7 +18,7 @@ Use `'@transform'` in `PlotConfig.attributes.color` to mark the output slot.
 
 > `optional` **options?**: `object`
 
-Defined in: [api.ts:431](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/api.ts#L431)
+Defined in: api.ts:435
 
 #### height?
 
@@ -56,4 +56,4 @@ Width of the binned area in pixels. Defaults to `800`.
 
 > **preset**: `"binning-hex"`
 
-Defined in: [api.ts:430](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/api.ts#L430)
+Defined in: api.ts:434

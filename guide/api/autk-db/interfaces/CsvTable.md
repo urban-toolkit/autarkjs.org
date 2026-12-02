@@ -1,6 +1,6 @@
 # Interface: CsvTable
 
-Defined in: [autk-db/src/interfaces.ts:105](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-db/src/interfaces.ts#L105)
+Defined in: autk-db/src/interfaces.ts:143
 
 CSV table that may remain tabular or expose renderable geometry.
 
@@ -16,7 +16,7 @@ Represents comma-separated data and can become a point, polyline, or polygon lay
 
 > `optional` **bands?**: [`RasterBandMetadata`](RasterBandMetadata.md)[]
 
-Defined in: [autk-db/src/interfaces.ts:61](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-db/src/interfaces.ts#L61)
+Defined in: autk-db/src/interfaces.ts:99
 
 Optional raster band metadata when the table stores raster data.
 
@@ -30,7 +30,7 @@ Optional raster band metadata when the table stores raster data.
 
 > `optional` **boundingBox?**: `BoundingBox`
 
-Defined in: [autk-db/src/interfaces.ts:59](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-db/src/interfaces.ts#L59)
+Defined in: autk-db/src/interfaces.ts:97
 
 Cached layer extent when the table contains geometry data.
 
@@ -44,7 +44,7 @@ Cached layer extent when the table contains geometry data.
 
 > **columns**: [`Column`](Column.md)[]
 
-Defined in: [autk-db/src/interfaces.ts:57](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-db/src/interfaces.ts#L57)
+Defined in: autk-db/src/interfaces.ts:95
 
 Flat schema information returned by DuckDB.
 
@@ -58,7 +58,7 @@ Flat schema information returned by DuckDB.
 
 > **name**: `string`
 
-Defined in: [autk-db/src/interfaces.ts:55](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-db/src/interfaces.ts#L55)
+Defined in: autk-db/src/interfaces.ts:93
 
 Unique table name within the active workspace.
 
@@ -72,7 +72,7 @@ Unique table name within the active workspace.
 
 > **source**: `"csv"`
 
-Defined in: [autk-db/src/interfaces.ts:107](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-db/src/interfaces.ts#L107)
+Defined in: autk-db/src/interfaces.ts:145
 
 Marks the table as originating from the CSV loader.
 
@@ -86,6 +86,6 @@ Marks the table as originating from the CSV loader.
 
 > `optional` **type?**: `"background"` \| `"surface"` \| `"parks"` \| `"water"` \| `"roads"` \| `"buildings"` \| `"points"` \| `"polygons"` \| `"polylines"` \| `"tiles"`
 
-Defined in: [autk-db/src/interfaces.ts:109](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-db/src/interfaces.ts#L109)
+Defined in: autk-db/src/interfaces.ts:147
 
 Optional renderable layer type when geometry columns were materialized during CSV loading.

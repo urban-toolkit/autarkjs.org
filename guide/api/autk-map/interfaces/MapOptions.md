@@ -1,6 +1,6 @@
 # Interface: MapOptions
 
-Defined in: [autk-map/src/api.ts:37](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-map/src/api.ts#L37)
+Defined in: autk-map/src/api.ts:47
 
 Construction options for a map instance.
 
@@ -10,7 +10,7 @@ Construction options for a map instance.
 
 > `optional` **crs?**: `string`
 
-Defined in: [autk-map/src/api.ts:39](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-map/src/api.ts#L39)
+Defined in: autk-map/src/api.ts:49
 
 Workspace CRS understood by Proj4js; defaults to the same EPSG:3395 CRS as AutkDb.
 
@@ -18,8 +18,11 @@ Workspace CRS understood by Proj4js; defaults to the same EPSG:3395 CRS as AutkD
 
 ### showUi?
 
-> `optional` **showUi?**: `boolean`
+> `optional` **showUi?**: `boolean` \| [`MapUiConfig`](MapUiConfig.md)
 
-Defined in: [autk-map/src/api.ts:41](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-map/src/api.ts#L41)
+Defined in: autk-map/src/api.ts:56
 
-Whether floating UI controls are drawn. Defaults to `true`; the credit strip always remains.
+Floating UI controls to display.
+- `true` (default): shows `{ menu: true, legend: true, selection: false }`.
+- `false`: hides all optional controls (the credit strip always remains).
+- `MapUiConfig`: enables only keys explicitly set to `true` (omitted keys default to `false`).

@@ -2,7 +2,7 @@
 
 > **Row** = `object`
 
-Defined in: [transforms/kernel.ts:12](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/transforms/kernel.ts#L12)
+Defined in: transforms/kernel.ts:12
 
 Minimum row shape expected by `reduceBuckets`.
 
@@ -19,4 +19,4 @@ temporal and timeseries presets.
 
 > `optional` **autkIds?**: `number`[]
 
-Defined in: [transforms/kernel.ts:12](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/transforms/kernel.ts#L12)
+Defined in: transforms/kernel.ts:12

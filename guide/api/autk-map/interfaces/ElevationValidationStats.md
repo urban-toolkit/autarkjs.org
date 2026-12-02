@@ -1,6 +1,6 @@
 # Interface: ElevationValidationStats
 
-Defined in: autk-core/dist/elevation-validation.d.ts:10
+Defined in: autk-core/dist/elevation-validation.d.cts:10
 
 ## Properties
 
@@ -8,7 +8,7 @@ Defined in: autk-core/dist/elevation-validation.d.ts:10
 
 > **checked**: `number`
 
-Defined in: autk-core/dist/elevation-validation.d.ts:11
+Defined in: autk-core/dist/elevation-validation.d.cts:11
 
 ***
 
@@ -16,7 +16,7 @@ Defined in: autk-core/dist/elevation-validation.d.ts:11
 
 > **corrected**: `number`
 
-Defined in: autk-core/dist/elevation-validation.d.ts:13
+Defined in: autk-core/dist/elevation-validation.d.cts:13
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: autk-core/dist/elevation-validation.d.ts:13
 
 > **rejected**: `number`
 
-Defined in: autk-core/dist/elevation-validation.d.ts:12
+Defined in: autk-core/dist/elevation-validation.d.cts:12
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: autk-core/dist/elevation-validation.d.ts:12
 
 > **unresolved**: `number`
 
-Defined in: autk-core/dist/elevation-validation.d.ts:14
+Defined in: autk-core/dist/elevation-validation.d.cts:14

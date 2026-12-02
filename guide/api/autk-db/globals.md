@@ -1,6 +1,6 @@
 # autk-db
 
-> Version: `5.0.0`
+> Version: `5.0.0-rc.1`
 
 Public entry point for the `@urban-toolkit/autk-db` package.
 
@@ -22,12 +22,15 @@ console.log(isVectorTable({ source: 'geojson', name: 'roads', columns: [], type:
 
 ## Interfaces
 
+- [AutkDbInitOptions](interfaces/AutkDbInitOptions.md)
 - [BaseTable](interfaces/BaseTable.md)
 - [BuildHeatmapParams](interfaces/BuildHeatmapParams.md)
 - [Column](interfaces/Column.md)
 - [CsvLatLngGeometryColumns](interfaces/CsvLatLngGeometryColumns.md)
 - [CsvTable](interfaces/CsvTable.md)
 - [CsvWktGeometryColumns](interfaces/CsvWktGeometryColumns.md)
+- [DuckDbBundle](interfaces/DuckDbBundle.md)
+- [DuckDbBundles](interfaces/DuckDbBundles.md)
 - [GeojsonTable](interfaces/GeojsonTable.md)
 - [GeotiffTable](interfaces/GeotiffTable.md)
 - [GetLayerOptions](interfaces/GetLayerOptions.md)
@@ -44,8 +47,10 @@ console.log(isVectorTable({ source: 'geojson', name: 'roads', columns: [], type:
 - [OsmLayerTable](interfaces/OsmLayerTable.md)
 - [OsmLoadTimings](interfaces/OsmLoadTimings.md)
 - [OsmTable](interfaces/OsmTable.md)
+- [PlaceColumns](interfaces/PlaceColumns.md)
 - [RasterBandMetadata](interfaces/RasterBandMetadata.md)
 - [RawQueryParams](interfaces/RawQueryParams.md)
+- [SelectionSqlOptions](interfaces/SelectionSqlOptions.md)
 - [SpatialQueryParams](interfaces/SpatialQueryParams.md)
 - [UpdateTableParams](interfaces/UpdateTableParams.md)
 - [UserTable](interfaces/UserTable.md)
@@ -54,6 +59,7 @@ console.log(isVectorTable({ source: 'geojson', name: 'roads', columns: [], type:
 ## Type Aliases
 
 - [AggregateFunction](type-aliases/AggregateFunction.md)
+- [CategoricalRgbPalette](type-aliases/CategoricalRgbPalette.md)
 - [CsvDefaultLatLngGeometryColumns](type-aliases/CsvDefaultLatLngGeometryColumns.md)
 - [CsvGeometryColumns](type-aliases/CsvGeometryColumns.md)
 - [CsvGeometryLayerType](type-aliases/CsvGeometryLayerType.md)
@@ -72,6 +78,7 @@ console.log(isVectorTable({ source: 'geojson', name: 'roads', columns: [], type:
 - [OsmTagSet](type-aliases/OsmTagSet.md)
 - [RawQueryOutput](type-aliases/RawQueryOutput.md)
 - [Table](type-aliases/Table.md)
+- [TableLayout](type-aliases/TableLayout.md)
 - [TableSource](type-aliases/TableSource.md)
 - [UpdateStrategy](type-aliases/UpdateStrategy.md)
 
@@ -94,4 +101,7 @@ console.log(isVectorTable({ source: 'geojson', name: 'roads', columns: [], type:
 - [isBoundingBoxArea](functions/isBoundingBoxArea.md)
 - [isRasterTable](functions/isRasterTable.md)
 - [isRenderableTable](functions/isRenderableTable.md)
+- [isVectorFeatureCollection](functions/isVectorFeatureCollection.md)
 - [isVectorTable](functions/isVectorTable.md)
+- [regionPredicate](functions/regionPredicate.md)
+- [selectionSql](functions/selectionSql.md)

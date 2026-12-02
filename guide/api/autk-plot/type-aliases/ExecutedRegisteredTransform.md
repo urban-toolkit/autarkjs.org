@@ -2,7 +2,7 @@
 
 > **ExecutedRegisteredTransform** = [`TransformOutput`](TransformOutput.md) & `object`
 
-Defined in: [transforms/registry.ts:111](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/transforms/registry.ts#L111)
+Defined in: transforms/registry.ts:111
 
 Result of running a user transform (`preset: 'registered'`), tagged with its name and shape.
 

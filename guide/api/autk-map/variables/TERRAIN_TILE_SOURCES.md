@@ -2,7 +2,7 @@
 
 > `const` **TERRAIN\_TILE\_SOURCES**: `object`
 
-Defined in: [autk-map/src/terrain-tile-source.ts:47](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-map/src/terrain-tile-source.ts#L47)
+Defined in: autk-map/src/terrain-tile-source.ts:47
 
 Ready-made elevation tile sources.
 

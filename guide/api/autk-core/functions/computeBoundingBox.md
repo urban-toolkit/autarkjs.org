@@ -2,7 +2,7 @@
 
 > **computeBoundingBox**(`source`): [`BoundingBox`](../interfaces/BoundingBox.md) \| `null`
 
-Defined in: [utils-geojson.ts:102](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-core/src/utils-geojson.ts#L102)
+Defined in: utils-geojson.ts:102
 
 Computes the geographic bounding box of a GeoJSON collection or geometry.
 

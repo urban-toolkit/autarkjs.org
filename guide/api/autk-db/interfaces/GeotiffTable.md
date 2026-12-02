@@ -1,6 +1,6 @@
 # Interface: GeotiffTable
 
-Defined in: [autk-db/src/interfaces.ts:129](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-db/src/interfaces.ts#L129)
+Defined in: autk-db/src/interfaces.ts:167
 
 GeoTIFF-backed raster table.
 
@@ -16,7 +16,7 @@ Identifies tables whose data should be treated as raster imagery rather than vec
 
 > `optional` **bands?**: [`RasterBandMetadata`](RasterBandMetadata.md)[]
 
-Defined in: [autk-db/src/interfaces.ts:61](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-db/src/interfaces.ts#L61)
+Defined in: autk-db/src/interfaces.ts:99
 
 Optional raster band metadata when the table stores raster data.
 
@@ -30,7 +30,7 @@ Optional raster band metadata when the table stores raster data.
 
 > `optional` **boundingBox?**: `BoundingBox`
 
-Defined in: [autk-db/src/interfaces.ts:59](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-db/src/interfaces.ts#L59)
+Defined in: autk-db/src/interfaces.ts:97
 
 Cached layer extent when the table contains geometry data.
 
@@ -44,7 +44,7 @@ Cached layer extent when the table contains geometry data.
 
 > **columns**: [`Column`](Column.md)[]
 
-Defined in: [autk-db/src/interfaces.ts:57](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-db/src/interfaces.ts#L57)
+Defined in: autk-db/src/interfaces.ts:95
 
 Flat schema information returned by DuckDB.
 
@@ -58,7 +58,7 @@ Flat schema information returned by DuckDB.
 
 > **name**: `string`
 
-Defined in: [autk-db/src/interfaces.ts:55](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-db/src/interfaces.ts#L55)
+Defined in: autk-db/src/interfaces.ts:93
 
 Unique table name within the active workspace.
 
@@ -72,7 +72,7 @@ Unique table name within the active workspace.
 
 > **source**: `"geotiff"`
 
-Defined in: [autk-db/src/interfaces.ts:131](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-db/src/interfaces.ts#L131)
+Defined in: autk-db/src/interfaces.ts:169
 
 Marks the table as originating from the GeoTIFF loader.
 
@@ -86,6 +86,6 @@ Marks the table as originating from the GeoTIFF loader.
 
 > **type**: `"raster"`
 
-Defined in: [autk-db/src/interfaces.ts:133](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-db/src/interfaces.ts#L133)
+Defined in: autk-db/src/interfaces.ts:171
 
 Fixed raster layer kind used by raster-specific rendering paths.

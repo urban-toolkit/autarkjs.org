@@ -1,6 +1,6 @@
 # autk-plot
 
-> Version: `5.0.0`
+> Version: `5.0.0-rc.1`
 
 ## Enumerations
 
@@ -19,6 +19,7 @@
 - [AnnotationCoordinate](type-aliases/AnnotationCoordinate.md)
 - [AnnotationStatistic](type-aliases/AnnotationStatistic.md)
 - [AutkDatum](type-aliases/AutkDatum.md)
+- [AxisTickOptions](type-aliases/AxisTickOptions.md)
 - [Binning1dBinRow](type-aliases/Binning1dBinRow.md)
 - [Binning1dTransformConfig](type-aliases/Binning1dTransformConfig.md)
 - [Binning2dCellRow](type-aliases/Binning2dCellRow.md)
@@ -66,9 +67,11 @@
 - [HighlightDesign](type-aliases/HighlightDesign.md)
 - [HighlightMode](type-aliases/HighlightMode.md)
 - [HighlightRule](type-aliases/HighlightRule.md)
+- [Interval](type-aliases/Interval.md)
 - [MarkContribution](type-aliases/MarkContribution.md)
 - [MarkKind](type-aliases/MarkKind.md)
 - [NumericPlotDomain](type-aliases/NumericPlotDomain.md)
+- [OnAxis](type-aliases/OnAxis.md)
 - [PlotAnnotation](type-aliases/PlotAnnotation.md)
 - [PlotAnnotationAxis](type-aliases/PlotAnnotationAxis.md)
 - [PlotAnnotationObservation](type-aliases/PlotAnnotationObservation.md)
@@ -97,14 +100,19 @@
 - [ProvenancePath](type-aliases/ProvenancePath.md)
 - [ProvenanceRelation](type-aliases/ProvenanceRelation.md)
 - [ProvenanceStage](type-aliases/ProvenanceStage.md)
+- [ReduceBucketsOptions](type-aliases/ReduceBucketsOptions.md)
 - [ReducedBucket](type-aliases/ReducedBucket.md)
 - [ReduceSeriesBucketRow](type-aliases/ReduceSeriesBucketRow.md)
 - [ReduceSeriesTransformConfig](type-aliases/ReduceSeriesTransformConfig.md)
 - [RegisteredTransformConfig](type-aliases/RegisteredTransformConfig.md)
 - [ResolvedPlotTransform](type-aliases/ResolvedPlotTransform.md)
+- [ResolvePlotDomain](type-aliases/ResolvePlotDomain.md)
 - [Row](type-aliases/Row.md)
 - [RowShape](type-aliases/RowShape.md)
+- [ScaleChannel](type-aliases/ScaleChannel.md)
 - [SegregatedPart](type-aliases/SegregatedPart.md)
+- [SelectionShares](type-aliases/SelectionShares.md)
+- [SeriesShare](type-aliases/SeriesShare.md)
 - [ShapeExtras](type-aliases/ShapeExtras.md)
 - [SortTransformConfig](type-aliases/SortTransformConfig.md)
 - [SubsetChannel](type-aliases/SubsetChannel.md)

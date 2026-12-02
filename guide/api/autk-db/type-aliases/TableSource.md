@@ -2,7 +2,7 @@
 
 > **TableSource** = `"osm"` \| `"geojson"` \| `"csv"` \| `"json"` \| `"geotiff"` \| `"user"`
 
-Defined in: [autk-db/src/interfaces.ts:18](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-db/src/interfaces.ts#L18)
+Defined in: autk-db/src/interfaces.ts:56
 
 Supported origins for tables registered in the database workspace.
 

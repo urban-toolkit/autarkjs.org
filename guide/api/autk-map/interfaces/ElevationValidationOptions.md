@@ -1,6 +1,6 @@
 # Interface: ElevationValidationOptions
 
-Defined in: autk-core/dist/elevation-validation.d.ts:2
+Defined in: autk-core/dist/elevation-validation.d.cts:2
 
 Region-independent, conservative validation of isolated raster elevation errors.
 
@@ -10,7 +10,7 @@ Region-independent, conservative validation of isolated raster elevation errors.
 
 > `optional` **madMultiplier?**: `number`
 
-Defined in: autk-core/dist/elevation-validation.d.ts:8
+Defined in: autk-core/dist/elevation-validation.d.cts:8
 
 Multiplier for the neighborhood's scaled median absolute deviation. Default: 8.
 
@@ -20,7 +20,7 @@ Multiplier for the neighborhood's scaled median absolute deviation. Default: 8.
 
 > `optional` **maxSlope?**: `number`
 
-Defined in: autk-core/dist/elevation-validation.d.ts:6
+Defined in: autk-core/dist/elevation-validation.d.cts:6
 
 Allowed vertical departure per meter of sample spacing. Default: 8.
 
@@ -30,6 +30,6 @@ Allowed vertical departure per meter of sample spacing. Default: 8.
 
 > `optional` **minDeviation?**: `number`
 
-Defined in: autk-core/dist/elevation-validation.d.ts:4
+Defined in: autk-core/dist/elevation-validation.d.cts:4
 
 Smallest suspicious vertical departure, in meters. Default: 100.

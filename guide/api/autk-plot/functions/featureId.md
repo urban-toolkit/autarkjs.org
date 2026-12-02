@@ -2,7 +2,7 @@
 
 > **featureId**(`index`): `string`
 
-Defined in: [provenance/model.ts:28](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/provenance/model.ts#L28)
+Defined in: provenance/model.ts:30
 
 Provenance id of a source feature.
 

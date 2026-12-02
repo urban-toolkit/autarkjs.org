@@ -2,7 +2,7 @@
 
 > **AutkDatum** = `GeoJsonProperties` & `object`
 
-Defined in: [types-plot.ts:9](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/types-plot.ts#L9)
+Defined in: types-plot.ts:9
 
 Datum contract bound to interactive marks.
 

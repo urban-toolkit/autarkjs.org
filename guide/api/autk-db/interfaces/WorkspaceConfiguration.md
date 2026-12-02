@@ -1,6 +1,6 @@
 # Interface: WorkspaceConfiguration
 
-Defined in: [autk-db/src/interfaces.ts:156](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-db/src/interfaces.ts#L156)
+Defined in: autk-db/src/interfaces.ts:194
 
 Paired target CRS and coordinate precision for a workspace's vector geometries.
 
@@ -10,7 +10,7 @@ Paired target CRS and coordinate precision for a workspace's vector geometries.
 
 > **crs**: `string`
 
-Defined in: [autk-db/src/interfaces.ts:158](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-db/src/interfaces.ts#L158)
+Defined in: autk-db/src/interfaces.ts:196
 
 Target coordinate reference system used for stored geometries.
 
@@ -20,6 +20,6 @@ Target coordinate reference system used for stored geometries.
 
 > **precisionGrid**: `number`
 
-Defined in: [autk-db/src/interfaces.ts:160](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-db/src/interfaces.ts#L160)
+Defined in: autk-db/src/interfaces.ts:198
 
 Coordinate grid in workspace CRS units for stored vectors and spatial operation results.

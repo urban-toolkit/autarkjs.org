@@ -2,7 +2,7 @@
 
 > **checkProvenance**(`featureCount`, `rows`, `provenance`, `valueField?`): `string`[]
 
-Defined in: [provenance/validate.ts:167](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-plot/src/provenance/validate.ts#L167)
+Defined in: provenance/validate.ts:167
 
 Checks the provenance of a transform output against the contract invariants.
 

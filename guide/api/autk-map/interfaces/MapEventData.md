@@ -1,6 +1,6 @@
 # Interface: MapEventData
 
-Defined in: [autk-map/src/types-events.ts:39](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-map/src/types-events.ts#L39)
+Defined in: autk-map/src/types-events.ts:41
 
 Payload emitted for feature picking and hover events.
 
@@ -17,7 +17,7 @@ the layer that produced the hit results.
 
 > **layerId**: `string`
 
-Defined in: [autk-map/src/types-events.ts:41](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-map/src/types-events.ts#L41)
+Defined in: autk-map/src/types-events.ts:43
 
 Identifier of the layer that emitted the event.
 
@@ -27,7 +27,7 @@ Identifier of the layer that emitted the event.
 
 > **selection**: `number`[]
 
-Defined in: autk-core/dist/event-emitter.d.ts:20
+Defined in: autk-core/dist/event-emitter.d.cts:20
 
 Source feature indices included in the current selection.
 
@@ -41,7 +41,7 @@ Source feature indices included in the current selection.
 
 > `optional` **source?**: `"pointer"` \| `"api"`
 
-Defined in: [autk-map/src/types-events.ts:46](https://github.com/urban-toolkit/autark/blob/8707a52c73dc32825e702f3a61de13def68d327e/autk-map/src/types-events.ts#L46)
+Defined in: autk-map/src/types-events.ts:48
 
 Where a HOVER event came from: pointer movement or `setHover`.
 Consumers that mirror pointer hover should ignore `api` echoes.
