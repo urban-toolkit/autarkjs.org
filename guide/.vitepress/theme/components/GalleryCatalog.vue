@@ -160,6 +160,10 @@ function hideImage(event: Event) {
 }
 
 .gallery-catalog-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   color: var(--vp-c-text-2);
   font-size: 0.9rem;
   line-height: 1.5;

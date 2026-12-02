@@ -370,7 +370,7 @@ html.gallery-embed main.example-main { max-width: none; margin: 0; padding: 32px
 html.gallery-embed .introduction { margin: 0 0 28px; }
 html.gallery-embed .eyebrow { margin: 0 0 12px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
 html.gallery-embed h1 { margin: 0 0 16px; font-size: 38px; line-height: 1.18; }
-html.gallery-embed .description { max-width: none; margin: 0; font-size: 16px; line-height: 1.7; }
+html.gallery-embed .description { max-width: none; margin: 0; font-size: 16px; line-height: 1.7; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 html.gallery-embed body.gallery-example { background: var(--vp-c-bg, #fff); }
 html.gallery-embed .workspace { margin: 0; }
 html.gallery-embed main.example-main { padding-bottom: 0; }
