@@ -36,9 +36,9 @@ chart.setAnnotations([
   { id: 'target', type: 'band', y: [110, 135], label: 'Target range' },
   { id: 'mean', type: 'line', y: 'mean', label: 'Mean trips' },
 ])
-chart.events.on(PlotEvent.CLICK, ({ selection }) => {
+chart.events.on(PlotEvent.CLICK, ({ selection, shares }) => {
   console.clear()
-  console.log(selection)
+  console.log({ selection, shares })
 })
 `
 const linesCode = `
@@ -71,6 +71,12 @@ chart.setAnnotations([
   { id: 'review', type: 'line', x: '2025-02', label: 'Review' },
   { id: 'proposal', type: 'point', series: 'Proposal', x: '2025-03', label: 'Proposal' },
 ])
+for (const event of [PlotEvent.CLICK, PlotEvent.BRUSH_X]) {
+  chart.events.on(event, ({ selection, shares }) => {
+    console.clear()
+    console.log({ selection, shares })
+  })
+}
 `
 </script>
 
@@ -99,10 +105,10 @@ Do not combine `attributes.series` with `attributes.color` or `topK`. In series 
 Use `attributes.series` with `transform: { preset: 'reduce-series' }` to reduce each group's arrays independently and draw one path per group. All groups share the union of observed bucket keys in line-chart order. `scales.x.domain` can specify their exact order and reserve entirely absent buckets.
 
 <ClientOnly>
-  <CodePlayground :code="linesCode" out="dom" :auto-run="true" :render-canvas="false" :mounts="[{ name: 'plot', height: 420 }]" />
+  <CodePlayground :code="linesCode" out="both" :auto-run="true" :render-canvas="false" :mounts="[{ name: 'plot', height: 420 }]" />
 </ClientOnly>
 
-A missing bucket breaks the path and its linked highlight: it is neither a zero nor a selectable row. Clicks and brushes on bucket points still emit original feature indices. In this example the Proposal path has a gap in February.
+A missing bucket breaks the path and its linked highlight: it is neither a zero nor a selectable row. In this example the Proposal path has a gap in February. Click a point to select its series and bucket, or brush horizontally to select points across both series. The console shows the original feature indices and their series membership or coverage in [`shares`](./interactivity#programmatic-selection).
 
 ## Fixed reference marks
 

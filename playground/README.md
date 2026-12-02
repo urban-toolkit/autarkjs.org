@@ -6,10 +6,11 @@ shares the Tutorial’s card, output areas, and bottom status row with the
 User Guide. Maps, plots, and console results have separate labeled areas stacked
 vertically; the outer output never clips them into one shared scrolling viewport.
 Visual areas fit their content, preserving the configured map and plot sizes.
-Long console/text results scroll within their own area. Grammar views keep the
-layout declared by the spec. The initial “Run this example to see the result.”
-message lives in the footer, with no blank output before execution. An example
-can also supply Run all above. `runtime.js` executes JavaScript with host-supplied
+Long console/text results scroll within their own area. Run errors appear in the
+Console panel, even for examples that normally show only visual output. The
+footer shows “Run failed.” Grammar views keep the layout declared by the spec.
+The initial “Run this example to see the result.” message lives in the footer,
+with no blank output before execution. An example can also supply Run all above. `runtime.js` executes JavaScript with host-supplied
 bindings and captures console messages. Interaction handlers can call
 `console.clear()` to replace the previous result without clearing the chart or map.
 `output.js` renders objects and arrays

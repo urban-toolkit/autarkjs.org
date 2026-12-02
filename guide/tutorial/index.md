@@ -9,7 +9,11 @@ eyebrow: Overview
 
 A short course, not a reference. You start with the data a city publishes and finish with a GPU analysis of a street network — loading, mapping, charting, and computing along the way, entirely in the browser.
 
-The notebooks run on the published Autark 5.0.0-rc.1 release. Edit a cell and press **Run** to see the result. Cells share state within a chapter; use **Run all above** when an example needs earlier cells. Expect to spend 20–30 minutes per chapter.
+The notebooks run on the current version of Autark. Edit a cell and press **Run** to see the result. Cells share state within a chapter; use **Run all above** when an example needs earlier cells. Expect to spend 20–30 minutes per chapter.
+
+::: info Original SIBGRAPI tutorial
+This tutorial is based on *Urban Computing with Autark*, presented at SIBGRAPI. The [original notebooks are available on Observable](https://observablehq.com/@autarkjs/-/collection/urban-computing-with-autark), but they are no longer updated and may not work with current versions of Autark. Use the chapters on this site for the updated tutorial.
+:::
 
 ## What you need
 
@@ -29,6 +33,6 @@ When you finish, try [Urbane in Demo Apps](/demo-apps/): it applies the same ide
 
 ## Credits
 
-Tutorial authors: João Rulff, Lucas Alexandre, Talisson Souza, Gustavo Moreira, Daniel Oliveira, Harish Doraiswamy, Fabio Miranda, Claudio Silva, and Marcos Lage. Original notebooks: [Urban computing with Autark](https://observablehq.com/@autarkjs/-/collection/urban-computing-with-autark).
+Tutorial authors: João Rulff, Lucas Alexandre, Talisson Souza, Gustavo Moreira, Daniel Oliveira, Harish Doraiswamy, Fabio Miranda, Claudio Silva, and Marcos Lage.
 
 OpenStreetMap data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/).

@@ -15,6 +15,20 @@ try {
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
     await page.goto(`${base}/tutorial/chapter${chapter}.html?overpass=offline`)
+    if (chapter === '02' || chapter === '04') {
+      const diagram = page.locator('img.fig')
+      for (const width of [1440, 390]) {
+        await page.setViewportSize({ width, height: 960 })
+        const layout = await diagram.evaluate(img => ({
+          width: img.getBoundingClientRect().width,
+          column: img.parentElement.getBoundingClientRect().width,
+          border: getComputedStyle(img).borderTopWidth,
+        }))
+        assert.ok(Math.abs(layout.width - layout.column) <= 1, `Chapter ${chapter}: diagram fills the text column at ${width}px`)
+        assert.equal(layout.border, '0px', `Chapter ${chapter}: diagram has no border`)
+      }
+      await page.setViewportSize({ width: 1440, height: 960 })
+    }
     const cells = page.locator('.tutorial-notebook figure.example')
     await cells.first().locator('button.run').waitFor()
     const outputs = new Map()
