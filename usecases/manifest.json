@@ -1,7 +1,7 @@
 {
   "source": "https://github.com/urban-toolkit/autark/tree/a69ae598ffd6e2abeeeb839eaa687bba946fbbf6/usecases",
   "commit": "a69ae598ffd6e2abeeeb839eaa687bba946fbbf6",
-  "filesSha256": "23a8e1736bc11a7d8e1ae00b70a87dadea2049fb4a85d78c3dbff69755f4f860",
+  "filesSha256": "a658dee8d14a4a447eca308ca014978b12e4a751fdbb4e2d142b76d56634709d",
   "filesSha256Algorithm": "SHA-256 of sorted relative paths + NUL + file bytes + NUL under src/ and public/, excluding hidden files",
   "modified": [
     "vite.config.ts",
@@ -9,7 +9,8 @@
     "manifest.json",
     "src/urbane/main.html (site header removed and title updated)",
     "src/urbane/ui.ts (site header updates removed)",
-    "src/urbane/main.css (site header styles removed; trailing whitespace from Niteroi stylesheet)",
+    "src/urbane/main.css (site header styles and row removed; trailing whitespace from Niteroi stylesheet)",
+    "src/urbane/map.ts (initial and impact camera framing)",
     "src/provenance/main.html (site title updated)"
   ]
 }

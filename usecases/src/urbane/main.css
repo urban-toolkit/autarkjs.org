@@ -27,7 +27,7 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; }
-body { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+body { height: 100dvh; display: grid; grid-template-rows: minmax(0, 1fr); }
 h1, h2, p { margin: 0; }
 a { color: var(--accent); }
 [hidden] { display: none !important; }

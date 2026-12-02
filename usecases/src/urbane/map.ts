@@ -42,6 +42,9 @@ export class UrbaneMap {
         } });
         this.map.updateThematic('table_osm_roads', { collection: roadsWithSky, property: `properties.${ROAD_SKY_VIEW_FIELD}` });
         this.map.updateRenderInfo('table_osm_roads', { isColorMap: true, isSkip: true });
+        // Frame the loaded scene once layout has settled; without this, the first camera
+        // can keep an aspect ratio from the canvas's pre-layout size.
+        this.map.fitBounds();
         this.map.draw();
     }
 
@@ -121,6 +124,10 @@ export class UrbaneMap {
             type: 'categorical', colors: IMPACT_COLORS,
             domainSpec: { type: ColorMapDomainStrategy.USER, params: IMPACT_CLASSES },
         } });
+        // Impact mode replaces the exploration view with its nearby context. Frame that
+        // context once here; Existing/Proposed/Difference then keep the same camera.
+        const bounds = computeBoundingBox(context);
+        if (bounds) this.map.fitBounds([bounds.minLon, bounds.minLat, bounds.maxLon, bounds.maxLat]);
     }
 
     public showImpact(site: Feature, proposal: Feature, targetId: string | undefined, view: ImpactView, changes: VisibilityChange[]): void {
