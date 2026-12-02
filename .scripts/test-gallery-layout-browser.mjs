@@ -12,6 +12,18 @@ const browser = await chromium.launch(process.env.CHROME_BIN
   : { channel: 'chrome' })
 try {
   const page = await browser.newPage()
+  await page.goto(`${base}/gallery/`)
+  await page.setViewportSize({ width: 1440, height: 960 })
+  const social = page.locator('.VPSocialLinks:visible a')
+  await social.first().waitFor()
+  assert.deepEqual(await social.evaluateAll(links => links.map(link => link.getAttribute('href'))), [
+    'https://github.com/urban-toolkit/autark/',
+    'https://x.com/autarkjs',
+    'https://bsky.app/profile/autarkjs.bsky.social',
+  ])
+  const socialTops = await social.evaluateAll(links => links.map(link => Math.round(link.getBoundingClientRect().top)))
+  assert.equal(new Set(socialTops).size, 1, 'GitHub, X, and Bluesky links sit side-by-side')
+
   for (const [route, selector] of [['/gallery/', '.gallery-catalog-text'], ['/demo-apps/', '.gallery-catalog-text']]) {
     await page.goto(`${base}${route}`)
     await page.locator(selector).first().waitFor()
