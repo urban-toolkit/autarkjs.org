@@ -61,6 +61,10 @@ await grammar.run(spec)
 
 The grammar itself is tool-agnostic: `autk-grammar` is the adapter that runs it on Autark. The source code is on [GitHub](https://github.com/urban-toolkit/autk-grammar).
 
+:::warning Grammar runtime compatibility
+These Grammar examples use `autk-grammar@5.6.0` and its isolated Autark **4.1.1** dependencies. They have not been ported to the direct Autark **5.0.0-rc.1** APIs documented elsewhere on this site. Do not force RC dependencies into this Grammar version: its `coordinateFormat`, picking, and constructor contracts differ. A compatible upstream Grammar release is required before the two runtimes can be unified.
+:::
+
 ## Package installation
 
 To install `autk-grammar`, you must install its [NPM package](https://www.npmjs.com/package/@urban-toolkit/autk-grammar). It brings the Autark packages it needs as dependencies.

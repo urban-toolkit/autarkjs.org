@@ -1,0 +1,7 @@
+{
+  "source": "https://github.com/urban-toolkit/autark/tree/a69ae598ffd6e2abeeeb839eaa687bba946fbbf6/usecases",
+  "commit": "a69ae598ffd6e2abeeeb839eaa687bba946fbbf6",
+  "filesSha256": "f7df0b99e96c7d2a7a1be654f9682c3e0498205767a39dea75fb8478c260a901",
+  "filesSha256Algorithm": "SHA-256 of sorted relative paths + NUL + file bytes + NUL under src/ and public/, excluding hidden files",
+  "modified": ["vite.config.ts", "README.md", "manifest.json", "src/niteroi/main.css (trailing whitespace only)"]
+}

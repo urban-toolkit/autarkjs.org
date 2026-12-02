@@ -258,7 +258,7 @@ const viewpoints = {collection: ctx.skyRoads, sampling: {directions: 1}};</code>
   <h3>3.3 Aggregating render results</h3>
   <p>Next, choose how the rendered pixels are aggregated. This choice decides the metric returned for each viewpoint, such as the visible share of a class or the set of visible objects.</p>
   <p>This example treats pixels not covered by a scene layer as sky. With class aggregation, that uncovered background contributes to the <code>sky</code> class. By contrast, <code>{type: "objects"}</code> reports the individual visible objects; to match object results back to source data, give each scene layer a stable <code>objectIdProperty</code>.</p>
-  <p>Camera settings control the field of view and clipping distances. <code>tileSize</code> sets the resolution of each sample and must be a multiple of eight. The camera extent, sampling strategy, scene completeness and resolution all influence the result.</p>
+  <p>Camera settings control the field of view and clipping distances. <code>tileSize</code> sets the resolution of each sample and must be a positive integer multiple of eight. For baseline/proposal scenes or subsets of viewpoints, reuse a <code>coordinateOrigin</code> computed from the unchanged baseline geometry, as well as identical camera/sampling settings. Otherwise rounding can produce false small differences. The camera extent, sampling strategy, scene completeness and resolution all influence the result.</p>
 <pre><code>const aggregation = {
   type: "classes",
   includeBackground: true,
@@ -278,7 +278,9 @@ const viewpoints = {collection: ctx.skyRoads, sampling: {directions: 1}};</code>
     const aggregation = {type: "classes", includeBackground: true, backgroundLayerType: "sky"};
 
     const engine = new compute.AutkComputeEngine();
-    const roadsWithSky = await engine.renderPipeline({layers, viewpoints, aggregation, tileSize: 64});
+    // Reuse this origin for later subsets or proposed scenes based on the same baseline.
+    const coordinateOrigin = autk.core.computeOrigin(ctx.skyBuildings);
+    const roadsWithSky = await engine.renderPipeline({layers, viewpoints, aggregation, coordinateOrigin, tileSize: 64});
     ctx.roadsWithSky = roadsWithSky;
 
     // Each feature now carries properties.compute.render.classes; `sky` is the fraction of sampled

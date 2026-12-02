@@ -87,6 +87,22 @@ The entry point of `autk-db` is the `AutkDb` class. To use it, you must create a
 </ClientOnly>
 
 
+## Browser assets and cleanup
+
+On ordinary HTTP/HTTPS hosts, `init()` loads DuckDB worker and WASM files beside the DB browser bundle. Copy the four runtime files from the installed package's `dist/` into that served directory, or specify their location:
+
+```ts
+await db.init({ assetBaseUrl: '/assets/duckdb/' })
+// Alternatively provide duckdbBundles, or explicitly opt into jsDelivr:
+// await db.init({ useCdn: true })
+```
+
+`duckdbBundles` takes precedence over `assetBaseUrl` and `useCdn`. Known module-transform CDNs can select jsDelivr automatically; Node loads its installed DuckDB package and ignores these browser options. Self-hosting the engine does not guarantee offline spatial-extension downloads.
+
+Initialization is idempotent, concurrent calls share initialization, and failed initialization releases its worker. When finished, call `await db.destroy()` to close its connection, terminate its worker, and release instance-owned raster data. A destroyed instance can be initialized again as a fresh database. The site's playgrounds perform disposal on rerun/navigation; keep that ownership explicit in your own application.
+
+See [`AutkDbInitOptions`](/api/autk-db/interfaces/AutkDbInitOptions) and [Named selections and SQL](./named-selections) for interactive region queries.
+
 ## Basic workflow
 
 Most `autk-db` workflows follow a simple three-step pattern. First, you load one or more datasets into DuckDB tables. Then you use `autk-db` methods to inspect, filter, join, or transform those tables. Finally, you bring the result back into JavaScript as GeoJSON, so use it in `autk-map`, `autk-plot`, `autk-compute` or any other software:

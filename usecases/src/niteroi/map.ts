@@ -1,4 +1,4 @@
-import type { FeatureCollection } from 'geojson';
+import type { FeatureCollection, Geometry } from 'geojson';
 import { AutkDb } from '@urban-toolkit/autk-db';
 import { AutkMap, MapEvent } from '@urban-toolkit/autk-map';
 import { ColorMapInterpolator, ColorMapDomainStrategy } from '@urban-toolkit/autk-core';
@@ -16,7 +16,7 @@ export class NiteroiMap {
 
     public async init(
         layers: LayerMetadata,
-        getLayer: (name: string) => Promise<FeatureCollection>,
+        getLayer: (name: string) => Promise<FeatureCollection<Geometry | null>>,
         roads: FeatureCollection,
         raster: RasterCollection,
     ): Promise<void> {
@@ -26,7 +26,7 @@ export class NiteroiMap {
             const collection = layer.name === ROADS_LAYER ? roads : await getLayer(layer.name);
             this.map.loadCollection(layer.name, { collection, type: layer.type });
         }
-        this.map.updateRenderInfo(ROADS_LAYER, { isPick: true });
+        this.map.updateRenderInfo(ROADS_LAYER, { isClick: true });
         this.map.loadCollection('lst', { collection: raster, type: 'raster', property: yearBand(START_YEAR) });
         this.map.updateRenderInfo('lst', { isSkip: true, opacity: 0.65 });
     }
@@ -48,13 +48,13 @@ export class NiteroiMap {
     }
 
     public onSelection(onSelection: (ids: number[]) => void): void {
-        this.map.events.on(MapEvent.PICKING, ({ selection, layerId }) => {
+        this.map.events.on(MapEvent.CLICK, ({ selection, layerId }) => {
             if (layerId === ROADS_LAYER) onSelection(selection);
         });
     }
 
     public highlight(ids: number[]): void {
-        this.map.setHighlightedIds(ROADS_LAYER, ids);
+        this.map.setSelection(ROADS_LAYER, ids);
         this.map.draw();
     }
 }

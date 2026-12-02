@@ -244,7 +244,18 @@ Use the live code box to experiment with [`getTable`](/api/autk-db/classes/AutkD
   </tbody>
 </table>
 
-## Get layer data 
+## Get layer data
+
+`getLayer()` returns `FeatureCollection<Geometry | null>`: compact raster features intentionally have `geometry: null`. Before passing an unknown layer to a vector-only consumer, narrow it explicitly:
+
+```ts
+import { isVectorFeatureCollection } from '@urban-toolkit/autk-db'
+const collection = await db.getLayer('neighborhoods')
+if (!isVectorFeatureCollection(collection)) throw new Error('Expected vector geometry')
+// collection now has non-null geometries.
+```
+
+Use `getRaster()` for compact raster bands and metadata; do not invent point/polygon geometry for their null features.
 
 [`getLayer`](/api/autk-db/classes/AutkDb#getlayer) exports a renderable vector table as a GeoJSON `FeatureCollection`. Use [`getLayersMetadata`](#get-layer-metadata) to see which tables qualify.
 

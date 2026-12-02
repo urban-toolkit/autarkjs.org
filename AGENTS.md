@@ -128,8 +128,8 @@ and built by `gallery/vite.config.ts` into the committed
 `guide/public/gallery/apps/` (datasets and DuckDB runtime are copied at build time). Page entries come from `gallery/catalog.ts`, so a new
 upstream example requires no hand-written route.
 
-- `npm run gallery:build` builds the app; `predev`/`prebuild` run it too. Until the
-  site pins Autark 5, `.scripts/gallery-gate.mjs` skips it with a warning.
+- `npm run gallery:build` builds the app; `predev`/`prebuild` run it too. The
+  legacy major-version gate accepts the local 5.0.0-rc.1 packages.
 - `npm run gallery:pages` rewrites `guide/gallery/examples/*.md` from the catalog.
   Each page hosts its example with `<GalleryExample>` and the `?embed=1` flag. Embed
   mode hides only the app's own top navigation and back link, so its title,
@@ -154,13 +154,15 @@ app, keep the diff limited to documented files (`vite.config.ts`, embed hooks in
 
 ## Full-page use cases
 
-`usecases/src/` and `usecases/public/data/` are vendored from the Autark 4.1.1
-coordinated tag. `npm run usecases:build` uses the site's pinned npm packages and
+`usecases/src/` and `usecases/public/data/` are mirrored from the same committed
+Autark snapshot as the RC packages; `usecases/manifest.json` records its SHA and
+source/data hash. `npm run usecases:build` uses the site's pinned npm packages and
 builds them into ignored `guide/public/usecases/apps/`; both `dev` and `build`
 run this first. No sibling Autark checkout is required.
 
 VitePress wrappers in `guide/usecases/live/` publish `urbane.html`, `shadows.html`,
-and `heat.html` (the upstream Niteroi app), retaining only the top navigation.
+`heat.html` (the upstream Niteroi app), and `provenance.html`, retaining only the
+top navigation.
 The Examples menu and sidebar link to Gallery (`/gallery/`) and Demo Apps
 (`/demo-apps/`). Both indexes use `GalleryCatalog.vue`; the demo app metadata
 lives in `guide/.vitepress/theme/data/demoApps.ts`. Run `npm run test:usecases`

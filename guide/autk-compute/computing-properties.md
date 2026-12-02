@@ -206,6 +206,8 @@ Replace a `geometry.coordinates` mapping with `'geometry'`, and remove its array
 
 ## Arrays, matrices, and uniforms
 
+Array lengths must be nonnegative integers. Matrix columns and fixed row counts must be positive integers; `rows: 'auto'` supports empty matrices and reports zero rows, with padded GPU storage. Invalid dimensions reject the computation, and GPU failures propagate to the caller after partial allocations are cleaned up.
+
 The pipeline also supports richer inputs when a single scalar per feature is not enough.
 
 | Input | Purpose |

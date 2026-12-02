@@ -4,6 +4,7 @@ import { useData } from 'vitepress'
 import { captureConsole, executeSource, formatValue } from '../../../../playground/runtime.js'
 import type { mountPlaygroundEditor } from '../../../../playground/editor.js'
 import { renderTextOutput } from '../../../../playground/output.js'
+import { PlaygroundResources } from '../../../../playground/resources.js'
 import '../../../../playground/card.css'
 import '../../../../playground/editor.css'
 import '../../../../playground/output.css'
@@ -176,6 +177,7 @@ function clearPlaygroundStatus() {
 
 /** The grammars the last run created: the next run and unmounting destroy them, which releases their maps. */
 let grammars: Array<{ destroy(): void }> = []
+const resources = new PlaygroundResources()
 let unmounted = false
 
 function destroyGrammars() {
@@ -280,6 +282,7 @@ async function runCode() {
 
   try {
     await nextTick()
+    await resources.dispose()
     destroyGrammars()
     clearCanvas()
     clearViews()
@@ -301,6 +304,9 @@ async function runCode() {
       ...autkPlot,
       ...autkGrammar,
     }
+    modules.AutkDb = resources.track(autkDb.AutkDb)
+    modules.AutkMap = resources.track(autkMap.AutkMap)
+    modules.AutkPlot = resources.track(autkPlot.AutkPlot)
     const arrangeViews = (autkGrammar as { arrangeViews?: ArrangeViews }).arrangeViews
     if ('AutkGrammar' in autkGrammar && arrangeViews) modules.AutkGrammar = trackGrammars(autkGrammar.AutkGrammar, arrangeViews)
 
@@ -360,7 +366,10 @@ async function runCode() {
     isRunning.value = false
     editor?.setBusy(false)
     // A run that ends after the playground is gone still releases its maps.
-    if (unmounted) destroyGrammars()
+    if (unmounted) {
+      destroyGrammars()
+      await resources.dispose()
+    }
   }
 }
 
@@ -386,7 +395,10 @@ onBeforeUnmount(() => {
   editor?.destroy()
   editor = undefined
   // A run still going destroys its grammars when it ends.
-  if (!isRunning.value) destroyGrammars()
+  if (!isRunning.value) {
+    destroyGrammars()
+    void resources.dispose().catch(console.error)
+  }
 })
 </script>
 

@@ -16,7 +16,7 @@ setStatus('Initializing map...')
 const map = new AutkMap(canvas)
 await map.init()
 map.loadCollection('neighborhoods', { collection: geojson })
-map.updateRenderInfo('neighborhoods', { isPick: true })
+map.updateRenderInfo('neighborhoods', { isClick: true })
 map.draw()
 
 setStatus('Building histogram...')
@@ -36,10 +36,10 @@ const chart = new AutkPlot(plot, {
 })
 
 chart.events.on(PlotEvent.BRUSH_X, ({ selection }) => {
-  map.setHighlightedIds('neighborhoods', selection)
+  map.setSelection('neighborhoods', selection)
 })
 
-map.events.on(MapEvent.PICKING, ({ selection }) => {
+map.events.on(MapEvent.CLICK, ({ selection }) => {
   chart.setSelection(selection)
 })
 

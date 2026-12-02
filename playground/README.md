@@ -25,7 +25,11 @@ highlighting recognizes TypeScript, but the runner does not compile it.
 
 Edits are restored only when the shipped source still matches. Restored edits
 aren’t auto-run; click Run to execute them. Existing Tutorial storage keys and
-single-file records are unchanged. The homepage preview and newly mirrored
+single-file records are unchanged. `resources.js` owns DB/map/plot instances
+created by a Guide run or tutorial cell and disposes them before rerunning or
+navigating away; ordinary application code remains responsible for its own
+`destroy()` calls. Tutorial builds publish DuckDB workers/WASM beside their
+browser bundles. Grammar intentionally keeps its separate legacy runtime. The homepage preview and newly mirrored
 Gallery examples are not editable playgrounds.
 
 To verify: run `npm run build`, start `npm run preview`, then run

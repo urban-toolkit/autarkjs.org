@@ -26,6 +26,7 @@ export default defineConfig({
         urbane: fileURLToPath(new URL('./src/urbane/main.html', import.meta.url)),
         shadows: fileURLToPath(new URL('./src/shadows/main.html', import.meta.url)),
         heat: fileURLToPath(new URL('./src/niteroi/main.html', import.meta.url)),
+        provenance: fileURLToPath(new URL('./src/provenance/main.html', import.meta.url)),
       },
     },
   },

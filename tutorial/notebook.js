@@ -17,6 +17,7 @@ import * as GeoTIFF from "geotiff";
 import {mountPlaygroundEditor, highlightStatic} from "../playground/editor.js";
 import {captureConsole, executeSource, formatValue} from "../playground/runtime.js";
 import {renderTextOutput} from "../playground/output.js";
+import {PlaygroundResources} from "../playground/resources.js";
 import {withFallback as withOverpassFallback} from "./overpass-fallback.js";
 
 // Serialize execution even across chapter navigation; Overpass temporarily wraps fetch.
@@ -125,6 +126,13 @@ function setup(figure, index, notebook) {
   const visualLabel = figure.querySelector(".notebook-visual-label");
   const state = figure.querySelector(".state");
   let disposed = false;
+  const resources = new PlaygroundResources();
+  const cellAutk = {
+    ...autk,
+    db: {...autk.db, AutkDb: resources.track(autk.db.AutkDb)},
+    map: {...autk.map, AutkMap: resources.track(autk.map.AutkMap)},
+    plot: {...autk.plot, AutkPlot: resources.track(autk.plot.AutkPlot)},
+  };
 
   const exec = async () => {
     if (disposed) return;
@@ -137,11 +145,12 @@ function setup(figure, index, notebook) {
     const show = v => { const n = render(v); if (n) (v instanceof Node ? visualEl : consoleEl).append(n); };
     const t0 = performance.now();
     try {
+      await resources.dispose();
       const result = await executeSource(editor.getSources()[0], {
         ctx, out: visualEl, show, table: rows => consoleEl.append(table(rows)), xmlView,
         withFallback: fn => withOverpassFallback(fn, {
           note: m => consoleEl.append(note(m)), recordings: dataUrl("osm/manifest.json"),
-        }), d3, autk, GeoTIFF, dataUrl,
+        }), d3, autk: cellAutk, GeoTIFF, dataUrl,
         console: captureConsole(show, () => consoleEl.replaceChildren()),
       });
       show(result);
@@ -155,6 +164,7 @@ function setup(figure, index, notebook) {
     } finally {
       visualLabel.textContent = visualEl.querySelector("canvas") ? "Map" : visualEl.querySelector("svg") ? "Plot" : "Result";
       if (!disposed) editor.setBusy(false);
+      else await resources.dispose();
     }
   };
   const run = () => (queue = queue.then(exec));
@@ -170,6 +180,7 @@ function setup(figure, index, notebook) {
   cells.push({enqueue: run, dispose() {
     disposed = true;
     editor.destroy();
+    void resources.dispose().catch(console.error);
   }});
 }
 

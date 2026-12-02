@@ -246,8 +246,12 @@ You can highlight features from code with `setSelection`. This is the main mecha
 
 ```typescript
 plot.setSelection([0, 3, 7]);
-// Optional second argument: the share of each feature covered in the emitting view.
-plot.setSelection([0, 3, 7], [0.5, 1, 0.25]);
+// Optional keyed coverage, not an array of fractions.
+plot.setSelection([0, 3, 7], {
+  0: { feature: { selectedUnits: 1, totalUnits: 2 } },
+  3: { feature: { selectedUnits: 1, totalUnits: 1 } },
+  7: { feature: { selectedUnits: 1, totalUnits: 4 } },
+});
 ```
 
 To clear the selection, pass an empty array:
@@ -262,6 +266,28 @@ plot.setSelection([]);
 
 A mark can show a selection from another view in three modes: `boolean` (the whole mark), `subset` (the default: the mark redrawn with the value of the selected subset through its own encoding), or a custom preset (`glyph`, `trace`, `members`, or a function). For a plain D3 chart, the channel of the subset render is inferred from the geometry of its marks; when no channel is proven, a preset stands in. `provenance: { highlight: 'boolean' }` gives any plot the whole-mark highlight.
 
+## Series-aware linked selections
+
+`shares` is a [`SelectionShares`](/api/autk-plot/type-aliases/SelectionShares) object keyed by source feature index. Each entry can hold `feature: { selectedUnits, totalUnits }` and a `series` list such as `[{ id: 'After' }]`, optionally with per-series coverage. A series-only entry still identifies which group's marks to highlight.
+
+```ts
+source.events.on(PlotEvent.CLICK, ({ selection, shares }) => {
+  target.setSelection(selection, shares)
+  map.setSelection('neighborhoods', selection) // Maps highlight whole features.
+})
+```
+
+Forward full shares only when plots use the same source-index space and compatible series keys. If the receiver groups differently, pass only feature-level coverage (or only `selection` when partial coverage is unnecessary):
+
+```ts
+const featureShares = shares && Object.fromEntries(
+  selection.map(id => [id, { feature: shares[id]?.feature }]),
+)
+target.setSelection(selection, featureShares)
+```
+
+If you remap feature indices into a different collection, remap the keys of `shares` as well. `provenance.featureShares()` returns this keyed shape too; use `shares?.[id]?.feature`, not `shares.find(...)`. Named map places use semantic IDs and WGS84 regions instead; see [Selections and region editing](../autk-map/selections).
+
 ## Updating data
 
 Call `updateCollection` to replace the data and redraw in place:
@@ -270,7 +296,7 @@ Call `updateCollection` to replace the data and redraw in place:
 plot.updateCollection(newGeojson);
 ```
 
-This is useful when the chart is filtered by another view or when new data arrives from [`autk-db`](../autk-db/retrieving-data).
+This is useful when the chart is filtered by another view or when new data arrives from [`autk-db`](../autk-db/retrieving-data). Invalid updates throw synchronously and roll back to the previous valid collection, domains, and selection. When removing a plot, call `plot.destroy()` to detach host listeners and cancel pending resize frames.
 
 ## Next steps
 

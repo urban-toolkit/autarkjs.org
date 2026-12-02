@@ -1,11 +1,29 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readFile, readdir, stat } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 import { test } from 'node:test'
 
 const dist = resolve('guide/.vitepress/dist')
 
-for (const [slug, application] of [['urbane', 'urbane'], ['shadows', 'shadows'], ['heat', 'niteroi']]) {
+test('app source and datasets match the pinned upstream snapshot', async () => {
+  const manifest = JSON.parse(await readFile('usecases/manifest.json', 'utf8'))
+  const candidate = JSON.parse(await readFile('vendor/autark-5.0.0-rc.1/manifest.json', 'utf8'))
+  assert.equal(manifest.commit, candidate.commit)
+  const files = []
+  for (const directory of ['src', 'public']) {
+    for (const path of await readdir(`usecases/${directory}`, { recursive: true })) {
+      if (path.split('/').some(part => part.startsWith('.'))) continue
+      const relative = join(directory, path)
+      if ((await stat(`usecases/${relative}`)).isFile()) files.push(relative)
+    }
+  }
+  const hash = createHash('sha256')
+  for (const path of files.sort()) hash.update(path).update('\0').update(await readFile(`usecases/${path}`)).update('\0')
+  assert.equal(hash.digest('hex'), manifest.filesSha256)
+})
+
+for (const [slug, application] of [['urbane', 'urbane'], ['shadows', 'shadows'], ['heat', 'niteroi'], ['provenance', 'provenance']]) {
   test(`${slug} publishes a navigation-only wrapper and a bundled application`, async () => {
     const wrapper = await readFile(`${dist}/usecases/live/${slug}.html`, 'utf8')
     assert.match(wrapper, /live-case-page/)
@@ -62,7 +80,7 @@ test('Demo Apps uses Gallery-style cards linking to the existing live URLs', asy
   const gallery = await readFile(`${dist}/gallery/index.html`, 'utf8')
   assert.match(demo, /<h2 id="full-applications"[^>]*>Full applications<\/h2>/)
   assert.match(demo, /class="gallery-catalog-description"/)
-  for (const slug of ['urbane', 'shadows', 'heat']) {
+  for (const slug of ['urbane', 'shadows', 'heat', 'provenance']) {
     const card = new RegExp(`href="/usecases/live/${slug}\\.html" class="gallery-catalog-card"`)
     assert.match(demo, card, slug)
     assert.doesNotMatch(gallery, card, 'app cards belong to Demo Apps')

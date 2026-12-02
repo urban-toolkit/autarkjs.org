@@ -219,6 +219,8 @@ For a string property such as `category`, configure a categorical palette and an
 
 The named properties must exist in your collection. Reuse the same category domain in related views. See [`PlotConfig`](/api/autk-plot/type-aliases/PlotConfig) for all options.
 
+`style.radius` controls points on scatterplots, line/area charts, and other point-bearing built-ins. `0` hides point marks while keeping their data available to brushing and programmatic selection; hidden marks cannot be individually hit-tested. A negative or nonfinite radius uses the default. Bubble sizes still come from their size encoding.
+
 ## Comparing groups and adding references
 
 Use `attributes.series` to color groups on shared scales, draw grouped bars, or reduce one line per group. Add fixed lines, bands, points, means, centroids, or fitted lines with `plot.setAnnotations(list)`; clear them with `plot.setAnnotations([])`. Reference marks do not change selection or automatic domains.

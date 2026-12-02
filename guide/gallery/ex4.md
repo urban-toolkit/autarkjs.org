@@ -16,7 +16,7 @@ await map.init()
 setStatus('Loading Manhattan neighborhoods...')
 const geojson = await fetch('/data/mnt_neighs_proj.geojson').then((r) => r.json())
 map.loadCollection('neighborhoods', { collection: geojson })
-map.updateRenderInfo('neighborhoods', { isPick: true })
+map.updateRenderInfo('neighborhoods', { isClick: true })
 map.draw()
 
 setStatus('Building linked bar chart...')
@@ -34,12 +34,12 @@ const chart = new AutkPlot(plot, {
   events: [PlotEvent.CLICK],
 })
 
-map.events.on(MapEvent.PICKING, ({ selection }) => {
+map.events.on(MapEvent.CLICK, ({ selection }) => {
   chart.setSelection(selection)
 })
 
 chart.events.on(PlotEvent.CLICK, ({ selection }) => {
-  map.setHighlightedIds('neighborhoods', selection)
+  map.setSelection('neighborhoods', selection)
 })
 
 clearStatus()

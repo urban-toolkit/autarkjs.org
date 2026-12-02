@@ -46,7 +46,7 @@
   <img class="fig" src="data/db/autk-db.png" width="400" alt="Autark DB overview diagram">
 
   <h3>1.1 Initializing a database</h3>
-  <p>Take the <code>AutkDb</code> class, create an instance and call <code>await db.init()</code>, which prepares DuckDB and loads the spatial extension. The cell runner imports <code>@urban-toolkit/autk</code> from this repository's workspace through Vite and supplies it as <code>autk</code> to every cell. The database is kept in <code>ctx.db</code> so later cells can reuse it.</p>
+  <p>Take the <code>AutkDb</code> class, create an instance and call <code>await db.init()</code>, which prepares DuckDB and loads the spatial extension. The cell runner imports <code>@urban-toolkit/autk</code> from the site's pinned local packages through Vite and supplies it as <code>autk</code> to every cell. The database is kept in <code>ctx.db</code> so later cells can reuse it. In this site, the runner uses the pinned RC packages and disposes each cell's resources on rerun or chapter navigation. In your own app, call <code>await db.destroy()</code> when finished; it releases the worker and instance-owned raster data. Initialization is idempotent. Ordinary browser deployments serve the worker/WASM beside the DB bundle, or configure <code>init({assetBaseUrl: "/assets/duckdb/"})</code>; self-hosting the engine does not guarantee offline spatial extensions.</p>
   <figure class="example" data-title="1.1 · Create the database">
   <script type="text/plain">
     const db = new autk.db.AutkDb();
@@ -332,6 +332,32 @@
     return {cells: counts.length, changedCells: changed.length, examples: changed.slice(0, 5)};
   </script>
   </figure>
+</section>
+
+<section id="named-selections">
+  <h2><span class="num">5</span>Named selections become SQL</h2>
+  <p>A <code>NamedSelection</code> contains semantic feature IDs or WGS84 regions, not plot/map collection indices. A table layout states where each row is located. Here a closed region selects two observations without changing their stored coordinates.</p>
+  <figure class="example" data-title="5.1 · Query a named region" data-needs="1.1">
+  <script type="text/plain">
+    const {db} = ctx;
+    if (!db) throw new Error("Run cell 1.1 first.");
+    await db.loadJson({outputTableName: "region_observations", jsonObject: [
+      {id: 1, lon: -74.016, lat: 40.704},
+      {id: 2, lon: -74.010, lat: 40.710},
+      {id: 3, lon: -73.985, lat: 40.758},
+    ]});
+    const selection = new autk.core.NamedSelection("Lower Manhattan", "#126a82");
+    selection.addPlace({kind: "region", ring: [
+      [-74.025, 40.700], [-74.000, 40.700], [-74.000, 40.720],
+      [-74.025, 40.720], [-74.025, 40.700],
+    ]});
+    const where = autk.db.selectionSql(selection, {observation: {location: ["lon", "lat"]}}, {at: ["observation"]});
+    const rows = await db.rawQuery({query: "SELECT id FROM region_observations WHERE " + where + " ORDER BY id", output: {type: "RETURN_OBJECT"}});
+    return {selectedIds: rows.map(row => row.id)};
+  </script>
+  </figure>
+  <p>Scalar location columns default to WGS84; a <code>geometry</code> column defaults to EPSG:3395 unless the layout supplies <code>crs</code>. The region is transformed to that CRS. <code>regionPredicate()</code> also accepts a region directly. SQL requires a closed, finite, non-self-intersecting ring and counts boundary points as inside. <code>rawQuery()</code> accepts one SELECT/CTE statement, not a stack of statements or an untrusted-SQL sandbox.</p>
+  <p><code>getLayer()</code> can return null geometries for compact rasters. Use <code>isVectorFeatureCollection()</code> before passing an unknown layer to a vector-only API, and <code>getRaster()</code> for compact bands. See <a href="/autk-db/named-selections">Named selections and SQL</a> for directed flows and geometry-column queries.</p>
   <div class="next-page">Next: <a href="map.html">04 · Geographical data visualization with Autark Map →</a></div>
 </section>
 

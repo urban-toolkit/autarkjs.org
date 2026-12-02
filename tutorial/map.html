@@ -449,6 +449,38 @@
   <p><code>map.style.setPredefinedStyle()</code> accepts <code>default</code>, <code>light</code>, <code>dark</code>, <code>google</code>, <code>apple</code>, and <code>osm</code>. The <code>s</code> key cycles the built-in styles. To go beyond vector and analytical raster layers, see the User Guide chapters on <a href="/autk-map/imagery.html">imagery and basemaps</a> and <a href="/autk-map/terrain.html">terrain</a>.</p>
 </section>
 
+<section id="named-regions">
+  <h2><span class="num">7</span>Draw named regions and flows</h2>
+  <p>The native editor is independent of ordinary feature-index selection. Enable it through per-element UI configuration, create a named group, and choose Polygon or Rectangle. Move, Undo, Delete, and Flow Arrow edit the geographic selection; <code>MapEvent.NAMED_SELECTION</code> reports changes.</p>
+  <figure class="example" data-output="visual" data-title="7.1 · Native region editor" data-needs="0.2">
+  <script type="text/plain">
+    if (!ctx.neighborhoods) throw new Error("Run cell 0.2 first.");
+    const box = document.createElement("div");
+    box.style.cssText = "position: relative; width: 100%; height: 480px;";
+    const canvas = document.createElement("canvas");
+    canvas.style.cssText = "width: 100%; height: 100%; display: block;";
+    box.append(canvas);
+    out.append(box);
+    const map = new autk.map.AutkMap(canvas, {showUi: {menu: true, legend: false, selection: true}});
+    await map.init();
+    map.loadCollection("neighborhoods", {collection: ctx.neighborhoods, sourceCrs: "EPSG:4326"});
+    map.fitBounds();
+    const selection = map.createNamedSelection("My regions", "#126a82");
+    selection.addPlace({kind: "region", ring: [
+      [-74.025, 40.700], [-74.000, 40.700], [-74.000, 40.720],
+      [-74.025, 40.720], [-74.025, 40.700],
+    ]});
+    map.events.on(autk.map.MapEvent.NAMED_SELECTION, ({active, selections}) => {
+      console.clear();
+      console.log({active: active?.name, groups: selections.length});
+    });
+    map.draw();
+  </script>
+  </figure>
+  <p>Regions use WGS84 longitude/latitude even though the map renders in a projected workspace. Feature places use semantic string/number IDs, not the collection indices of click events. These places can be compiled by <code>selectionSql()</code>, as in the database chapter. <code>showUi</code> objects disable omitted keys; <code>updateUi({legend: true})</code> patches only that key. <code>uiConfig</code> reports all resolved flags.</p>
+  <p>For custom controls use the lower-level <code>RegionDrawer</code> and its REGION/ARROW events. <code>screenToLonLat()</code> uses CSS pixels relative to the canvas; projection can return null above the horizon. Map destruction removes attached drawing tools. Invalid explicit load/update calls throw synchronously while preserving previous state; missing-layer removal and repeated destruction remain safe no-ops. See <a href="/autk-map/selections">Selections and region editing</a>.</p>
+</section>
+
 <section id="credits">
   <h2>Credits</h2>
   <p>Adapted from the Observable notebook <a href="https://observablehq.com/@autarkjs/04-geographical-data-visualization">04. Geographical Data Visualization</a>, produced for the tutorial <em>Urban Data Analytics with <a href="https://autarkjs.org">Autark</a></em> at SIBGRAPI 2026. See the <a href="index.html#authors">author list</a>. The original used prepared, projected data files that are not public; this version uses Manhattan neighborhoods and noise events from the repository and OpenStreetMap through <code>autk-db</code>.</p>

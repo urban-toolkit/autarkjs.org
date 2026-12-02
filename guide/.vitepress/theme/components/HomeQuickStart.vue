@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
+import { PlaygroundResources } from '../../../../playground/resources.js'
 
 const canvas = ref<HTMLCanvasElement | null>(null)
 const status = ref('Initializing…')
 const error = ref('')
 const activeTab = ref<'install' | 'example'>('install')
+const resources = new PlaygroundResources()
+let disposed = false
 
 // After the install command has had a moment, show what the toolkit produces.
 let tabTimer: ReturnType<typeof setTimeout> | undefined
@@ -15,7 +18,11 @@ function focusTab(tab: 'install' | 'example') {
 onMounted(() => {
   tabTimer = setTimeout(() => { activeTab.value = 'example' }, 4000)
 })
-onUnmounted(() => clearTimeout(tabTimer))
+onUnmounted(() => {
+  disposed = true
+  clearTimeout(tabTimer)
+  void resources.dispose().catch(console.error)
+})
 
 const phaseLabels: Record<string, string> = {
   'querying-osm-server': 'Scanning PBF data…',
@@ -31,9 +38,11 @@ onMounted(async () => {
 
   try {
     const { AutkDb } = await import('@urban-toolkit/autk-db')
-    const { AutkMap, MapEvent } = await import('@urban-toolkit/autk-map')
-
-    const db = new AutkDb()
+    const { AutkMap } = await import('@urban-toolkit/autk-map')
+    if (disposed) return
+    const Db = resources.track(AutkDb)
+    const Map = resources.track(AutkMap)
+    const db = new Db()
     status.value = 'Initializing database…'
     await db.init()
 
@@ -51,11 +60,8 @@ onMounted(async () => {
       },
     })
 
-    // Autark 5 takes an options object; 4.x took a boolean. Both hide the menu.
-    // Drop the fallback once the site pins Autark 5.
-    const map = 'HOVER' in MapEvent
-      ? new AutkMap(canvas.value, { showUi: false })
-      : new (AutkMap as any)(canvas.value, false)
+    if (disposed || !canvas.value) return
+    const map = new Map(canvas.value, { showUi: false })
     status.value = 'Initializing map…'
     await map.init()
 
@@ -78,6 +84,8 @@ onMounted(async () => {
   } catch (e: any) {
     error.value = e?.message ?? String(e)
     status.value = ''
+  } finally {
+    if (disposed) await resources.dispose()
   }
 })
 </script>

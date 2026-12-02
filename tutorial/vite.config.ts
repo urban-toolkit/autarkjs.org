@@ -1,4 +1,4 @@
-import { cp, mkdir } from 'node:fs/promises'
+import { copyFile, cp, mkdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 
@@ -20,6 +20,11 @@ const publishData = {
   async closeBundle() {
     await mkdir(`${outDir}/data`, { recursive: true })
     await cp(`${root}data`, `${outDir}/data`, { recursive: true })
+    // The RC resolves DuckDB workers/WASM beside its emitted browser chunk.
+    await mkdir(`${outDir}/assets`, { recursive: true })
+    for (const file of ['duckdb-browser-eh.worker.js', 'duckdb-browser-mvp.worker.js', 'duckdb-eh.wasm', 'duckdb-mvp.wasm']) {
+      await copyFile(fileURLToPath(new URL(`../node_modules/@urban-toolkit/autk-db/dist/${file}`, import.meta.url)), `${outDir}/assets/${file}`)
+    }
   },
 }
 

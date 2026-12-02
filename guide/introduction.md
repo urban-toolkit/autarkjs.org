@@ -19,6 +19,10 @@
 
 # Introduction
 
+:::warning Autark 5 release-candidate preview
+This branch documents library code from commit `a69ae598`, packaged locally as **5.0.0-rc.1**. That snapshot is not a claim of an npm publication. The committed local archives make this website reproducible; unversioned npm commands below still select the stable `latest` release. Once the coordinated candidate is published, install `@urban-toolkit/autk@5.0.0-rc.1` (or the approved `next` dist-tag) to use these APIs. Keep all six Autark packages on the same version.
+:::
+
 Autark is a serverless toolkit for urban visual analytics. Maps, charts, data, and computation all live in the browser—no server, no uploads, no round trips.
 
 Put your data together. OpenStreetMap extracts and Overpass queries, GeoJSON, CSV, JSON, and GeoTIFF imagery. Give each project its own workspace and coordinate system, then use DuckDB-powered SQL to query, spatially join, aggregate, and export.

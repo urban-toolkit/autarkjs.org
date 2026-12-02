@@ -47,26 +47,26 @@ for (const layerData of db.getLayersMetadata()) {
   }
 }
 
-map.updateRenderInfo(LAYER, { isPick: true, opacity: 0.94 })
+map.updateRenderInfo(LAYER, { isClick: true, opacity: 0.94 })
 
 opacityInput?.addEventListener('input', (event) => {
   const value = Number(event.target.value)
   if (opacityValue) opacityValue.textContent = value.toFixed(2)
-  map.updateRenderInfo(LAYER, { opacity: value, isPick: true })
+  map.updateRenderInfo(LAYER, { opacity: value, isClick: true })
   map.draw()
 })
 
-map.events.on(MapEvent.PICKING, ({ selection, layerId }) => {
+map.events.on(MapEvent.CLICK, ({ selection, layerId }) => {
   if (layerId !== LAYER) return
 
   if (selection.length === 0) {
-    map.setHighlightedIds(LAYER, [])
+    map.setSelection(LAYER, [])
     setBuildingPanel(mount, { buildingId: '—', height: '—' })
     return
   }
 
   const pickedId = selection[selection.length - 1]
-  map.setHighlightedIds(LAYER, [pickedId])
+  map.setSelection(LAYER, [pickedId])
 
   const feature = buildings.features[pickedId]
   const props = feature?.properties ?? {}

@@ -1,4 +1,4 @@
-import type { FeatureCollection } from 'geojson';
+import type { FeatureCollection, Geometry } from 'geojson';
 import type { AutkDb } from '@urban-toolkit/autk-db';
 import { AutkMap, MapEvent } from '@urban-toolkit/autk-map';
 import { BUILDINGS_LAYER, ROADS_LAYER } from './data';
@@ -13,7 +13,7 @@ export class ShadowsMap {
 
     public async init(
         layers: ReturnType<AutkDb['getLayersMetadata']>,
-        getLayer: (name: string) => Promise<FeatureCollection>,
+        getLayer: (name: string) => Promise<FeatureCollection<Geometry | null>>,
         roads: FeatureCollection, buildings: FeatureCollection,
     ): Promise<void> {
         await this.map.init();
@@ -26,12 +26,12 @@ export class ShadowsMap {
                 loadConfig: layer.type === 'buildings' ? { buildingsZeroHeight: true } : undefined,
             });
         }
-        this.map.updateRenderInfo(BUILDINGS_LAYER, { isPick: true });
-        this.map.updateRenderInfo(ROADS_LAYER, { isPick: true, isColorMap: true });
+        this.map.updateRenderInfo(BUILDINGS_LAYER, { isClick: true });
+        this.map.updateRenderInfo(ROADS_LAYER, { isClick: true, isColorMap: true });
     }
 
     public onBuildingSelection(onSelection: (id: number | null) => void): void {
-        this.map.events.on(MapEvent.PICKING, ({ selection, layerId }) => {
+        this.map.events.on(MapEvent.CLICK, ({ selection, layerId }) => {
             if (layerId === BUILDINGS_LAYER) onSelection(selection[0] ?? null);
         });
     }
@@ -44,12 +44,12 @@ export class ShadowsMap {
     }
 
     public highlightRoads(ids: number[]): void {
-        this.map.setHighlightedIds(ROADS_LAYER, ids);
+        this.map.setSelection(ROADS_LAYER, ids);
         this.map.draw();
     }
 
     public highlightBuilding(id: number | null): void {
-        this.map.setHighlightedIds(BUILDINGS_LAYER, id === null ? [] : [id]);
+        this.map.setSelection(BUILDINGS_LAYER, id === null ? [] : [id]);
         this.map.draw();
     }
 }

@@ -38,7 +38,7 @@ try {
         const label = page.getByText(typeof key === 'number' ? String(key) : JSON.stringify(key), { exact: true })
         const children = branch.locator(':scope > .playground-tree__children')
         if (index === path.length - 1) {
-          const leaf = children.locator(':scope > .playground-tree__leaf').filter({ has: label })
+          const leaf = children.locator(':scope > .playground-tree__leaf').filter({ has: page.locator('.playground-tree__key').filter({ hasText: typeof key === 'number' ? new RegExp(`^${key}$`) : new RegExp(`^${JSON.stringify(key)}$`) }) })
           return JSON.parse(await leaf.locator('.playground-tree__value').innerText())
         }
         branch = children.locator(':scope > details').filter({ has: page.locator('summary').filter({ has: label }) })
@@ -53,18 +53,25 @@ try {
       assert.equal(await value('4.2 · Read the heatmap raster', 'cells'), 1600)
       assert.ok(await value('4.2 · Read the heatmap raster', 'changedCells') > 0, 'Gaussian smoothing changes the band')
       assert.ok(Number.isInteger(await value('4.2 · Read the heatmap raster', 'examples', 0, 'count')))
+      assert.equal(await value('5.1 · Query a named region', 'selectedIds', 0), 1)
+      assert.equal(await value('5.1 · Query a named region', 'selectedIds', 1), 2)
     }
     if (chapter === '03') {
       assert.match(await outputs.get('0.1 · WebGPU check').innerText(), /WebGPU is available/)
       assert.ok(Math.abs(await value('0.2 · Load neighborhoods and noise events', 'firstNoiseLocation', 0)) < 180)
       await outputs.get('1.1 · The first map').locator('canvas').first().waitFor()
       await outputs.get('4.1 · Noise heatmap').locator('canvas').first().waitFor()
+      await outputs.get('7.1 · Native region editor').locator('canvas').waitFor()
     }
     if (chapter === '04') {
       const references = outputs.get('4.1 · Series, domains, and references')
       await references.locator('.autk-series-legend').waitFor()
       await references.locator('[data-annotation-id="centroid"] circle').waitFor()
       assert.equal(await references.locator('circle.autkMark').count(), await value('1.3 · Load the neighborhoods', 'features'))
+      const series = outputs.get('5.1 · Series-aware linked selections')
+      await series.locator('[data-series="Baseline"] circle.autkMark').first().click()
+      assert.equal(await value('5.1 · Series-aware linked selections', 'selection', 0), 0)
+      assert.equal(await value('5.1 · Series-aware linked selections', 'shares', '0', 'series', 0, 'id'), 'Baseline')
       const linked = outputs.get('3.2 · Two linked plots')
       assert.equal(await linked.locator('.plotgrid > div > svg').count(), 2)
       const overlay = linked.locator('rect.overlay').first()

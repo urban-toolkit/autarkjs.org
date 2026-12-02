@@ -129,7 +129,23 @@ This example follows the existing gallery pattern. Roads act as viewpoints, buil
 | `viewpoints` | The collection used to derive camera origins and receive results |
 | `aggregation` | How rendered pixels are reduced back onto each viewpoint |
 | `camera` | Optional field of view and clipping settings |
-| `tileSize` | Render resolution per sample; must be a multiple of 8 |
+| `coordinateOrigin` | Shared `[x, y]` precision origin for scene and camera coordinates; defaults to the viewpoints' origin |
+| `tileSize` | Render resolution per sample; must be a positive integer multiple of 8 |
+
+## Comparing scenes or subsets
+
+When comparing baseline/proposal scenes or different subsets of viewpoints, reuse one `coordinateOrigin` from the unchanged reference geometry:
+
+```ts
+import { computeOrigin } from '@urban-toolkit/autk-core'
+const coordinateOrigin = computeOrigin(baselineBuildings)
+const baseline = await compute.renderPipeline({ ...baselineParams, coordinateOrigin })
+const proposal = await compute.renderPipeline({ ...proposalParams, coordinateOrigin })
+```
+
+Both parameter objects should also share camera and sampling settings. Independently choosing an origin for each subset can change floating-point rounding and create false small differences, even in an unchanged scene. Urbane's road-impact analysis uses this fixed-origin contract.
+
+GPU allocation or execution failures reject the promise and release partial allocations; report the failure instead of interpreting a missing result as zero exposure.
 
 ## Aggregation modes
 
@@ -174,7 +190,7 @@ The values are written under:
 feature.properties.compute.render.objects
 ```
 
-This is the right mode for building-to-building visibility or selected-object analysis.
+This is the right mode for building-to-building visibility or selected-object analysis. Object values are fractions of samples in which an object is observed, **not pixel-coverage fractions**; a visible sliver and a large visible surface can both count as observed in a sample. Road sky exposure from a single upward view is an approximation, not a validated hemispherical sky-view factor.
 
 ## Viewpoints and sampling
 

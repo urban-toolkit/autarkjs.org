@@ -1,56 +1,65 @@
-# Site use cases
+# Site demo apps
 
-Source and datasets are vendored from the coordinated Autark 4.1.1 tag,
-commit `1faf032b4fe83189246b9966c0ef324f5821c731`, in `urban-toolkit/autark`.
-The application code is unchanged; `vite.config.ts` adapts the build for this site.
-The `heat` URL runs the upstream `niteroi` application. Autark's MIT license applies
-as declared by the upstream packages. OSM data is © OpenStreetMap contributors,
-under the ODbL.
+Source and datasets are mirrored from committed Autark `main` at
+`a69ae598ffd6e2abeeeb839eaa687bba946fbbf6`, matching the site's local 5.0.0-rc.1
+packages. No uncommitted upstream changes are included. `vite.config.ts` adapts
+the build for the site; app sources otherwise remain upstream copies except for
+removing trailing whitespace from Niteroi's stylesheet. The manifest records this
+formatting-only adaptation and verifies the mirrored source/data hash.
 
-## Build and review on another machine
+## Build
 
-```bash
-git fetch origin
-git switch release/autark-4.1.1
+```sh
 npm ci
 npm run build
+npm run test:packages
 npm run test:usecases
 npm run preview
 ```
 
-No sibling Autark checkout is needed. `npm run dev` also builds the apps first;
-rerun `npm run usecases:build` after editing their source.
+No sibling checkout is required. `npm run dev` also builds these apps; after
+editing their source, rerun `npm run usecases:build`.
 
-Vite builds the three apps and copies their datasets into the ignored
-`guide/public/usecases/apps/` directory. VitePress publishes that directory along
-with the navigation-only wrappers:
+Four apps are published under `guide/public/usecases/apps/` with navigation-only
+VitePress wrappers:
 
-- `/usecases/live/urbane.html`
-- `/usecases/live/shadows.html`
-- `/usecases/live/heat.html`
+- `/usecases/live/urbane.html` — Manhattan indicators, CSV imports, development
+  scenarios, outward-view impact and road sky-exposure impact.
+- `/usecases/live/shadows.html` — Chicago building shadows on road segments.
+- `/usecases/live/heat.html` — the upstream Niteroi temperature-regression app;
+  the public `heat` alias is preserved.
+- `/usecases/live/provenance.html` — 24 linked charts, partial selection
+  provenance, and a custom-chart/transform lab.
 
-Find these apps under **Examples → Demo Apps** (`/demo-apps/`). The index shares
-its sidebar with Gallery. The live wrappers keep only the site's top navigation
-above a viewport-filling iframe.
-Use a WebGPU-capable desktop browser on localhost or HTTPS. Imports and GPU
-computation can take several minutes. Test initial rendering, map picking,
-chart brushing, thematic/year controls, and Urbane neighborhood drill-down.
-Inspect the browser console and network panel for errors. The app READMEs explain
-analytical assumptions and limitations, especially Heat's missing-value policy.
+All are listed under **Examples → Demo Apps**. DuckDB worker/WASM files and local
+datasets are copied during the build. Engine self-hosting does not make remote
+spatial extensions or raster imagery available offline.
 
-## Validation for this update
+## Review
 
-- Passed: clean `npm ci`, `npm audit` (zero vulnerabilities), production build,
-  and six published-output tests.
-- Browser layout checks passed at 1440px and 390px: full viewport below the top
-  navigation, no sidebar/footer or page scrolling, and all three gallery links.
-- Initial application rendering was checked with WebGPU-enabled Chromium.
-  Manual picking, brushing, drill-down, and analytical-result review are still
-  required before deployment.
+Use a WebGPU-capable browser on localhost or HTTPS. Initial OSM parsing and GPU
+analysis can take several minutes. Check actual interactions, not only whether
+bundles and datasets exist:
+
+- Urbane: indicator activation/weight/inversion, CSV import and coverage,
+  neighborhood/building drill-down, proposal edits, both impact analyses,
+  existing/proposed/difference views and result-driven highlights.
+- Shadows/Heat: selection, brushing, month/year/thematic controls and numerical
+  outputs after the topology-aware compute migration.
+- Provenance: cross-chart partial selections, reducer/filter changes, and both
+  custom-code labs.
+
+The app READMEs document assumptions. Urbane's object metric measures sampled
+object presence, not pixel coverage; its upward sky sample is not a validated
+hemispherical sky-view factor. Do not silently promote these approximations to
+stronger scientific claims.
+
+Autark's MIT license and bundled asset notices apply. OpenStreetMap data is
+© OpenStreetMap contributors under the ODbL. Provenance's Inter font includes its
+SIL Open Font License in the source tree.
 
 ## Release gate
 
-Building, committing, and pushing this review branch do **not** publish the site.
-Do not merge to `main` or dispatch the existing deployment workflow until the user
-has reviewed the commit and explicitly authorized the release. No release or
-deployment workflow changes are needed.
+Builds, commits and pushes do not authorize deployment. Keep the work on
+`release/v5.0.0`; do not merge to `main` or trigger deployment without explicit
+user approval.

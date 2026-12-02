@@ -467,8 +467,12 @@ The [`output`](/api/autk-db/interfaces/RawQueryParams#output) parameter controls
   </tbody>
 </table>
 
+For region and origin–destination queries, [Named selections and SQL](./named-selections) compiles geographic places/flows into predicates for scalar coordinates or projected geometry columns.
+
 :::warning Raw query limitations
 - Queries run against the **current workspace** only.
+- Supply **one** SELECT/CTE statement; stacked statements are rejected, even when they would otherwise read data. A trailing terminator is allowed.
+- Quoting and statement validation protect construction boundaries; they are **not a sandbox for arbitrary untrusted SQL**. Keep custom SQL expressions and selection-region callbacks trusted.
 - [`rawQuery`](/api/autk-db/classes/AutkDb#rawquery) supports `SELECT` and `WITH` queries. Statements such as `INSERT`, `UPDATE`, `DELETE`, `CREATE`, `ALTER`, `DROP`, `TRUNCATE`, and `REPLACE` are rejected.
 :::
 

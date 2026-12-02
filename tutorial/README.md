@@ -18,8 +18,10 @@ Use `dataUrl()` in cells to resolve paths relative to `tutorial/data/` in both b
 `npm run build` also publishes the standalone notebooks. Run
 `npm run test:tutorial` for publication checks. With `npm run preview` running,
 `npm run test:tutorial:browser` executes every cell in Chrome with WebGPU and
-uses bundled Overpass recordings. The plot chapter includes a site-added series,
-manual-domain, and statistical-reference example. `npm run test:plot:browser`
+uses bundled Overpass recordings. The RC update adds named-region SQL, native map selection editing, keyed
+series shares, and fixed compute-origin guidance. Cell-owned DB/map/plot resources
+are disposed before rerunning that cell or leaving the chapter. The plot chapter
+also includes manual domains and statistical references. `npm run test:plot:browser`
 checks the corresponding User Guide examples and the P10–P12 gallery studies
 (including route controls, linked selections, and mobile dark layouts). Set `PLAYGROUND_URL` for a different server
 and `CHROME_BIN` for a nonstandard Chrome executable.

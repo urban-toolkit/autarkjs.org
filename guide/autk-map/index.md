@@ -138,7 +138,7 @@ The optional second constructor argument is an options object: `{ showUi, crs }`
   <CodePlayground :code="lifecycleCode" out="dom" :auto-run="false" />
 </ClientOnly>
 
-`showUi` is a read-only property reflecting that constructor choice. Hiding the UI does not disable programmatic layer, selection, or camera controls. Every map still includes a bottom-left credit strip, even with `showUi: false`: a text-only **Made with Autark** link, plus the attribution of any visible tile imagery. The strip follows canvas resizing, and only its links intercept pointer events; `destroy()` removes it.
+`showUi` reports whether any optional control is enabled. You can also pass `{ showUi: { menu, legend, selection } }` and change visibility later with `updateUi()`; `uiConfig` exposes the resolved settings. See [Selections and region editing](./selections) for the native editor and the difference between constructor defaults and partial updates. Hiding the UI does not disable programmatic layer, selection, or camera controls. Every map still includes a bottom-left credit strip, even with `showUi: false`: a text-only **Made with Autark** link, plus the attribution of any visible tile imagery. The strip follows canvas resizing, and only its links intercept pointer events; `destroy()` removes it.
 
 When removing the canvas or leaving the page, call [`destroy()`](/api/autk-map/classes/AutkMap#destroy):
 
@@ -147,6 +147,10 @@ The **Destroy map** button above demonstrates disposal. After destroying the map
 This cancels the render loop, removes event bindings and floating UI, and releases layer/renderer GPU resources. Calling it again is safe, but a destroyed map should not be reused: create a new instance for the next mount. Also destroy the instance if initialization fails. If a component can unmount while `init()` is pending, defer final cleanup until that promise settles and do not load layers or start rendering after unmount.
 
 For navigation and resetting the view, see [Camera controls](./interactions#camera-controls).
+
+## Explicit mutation errors
+
+Invalid `loadCollection()`, `loadTiles()`, `updateThematic()`, `updateRaster()`, `updateRenderInfo()`, and `updateColorMap()` calls throw synchronous errors instead of logging and silently returning. Duplicate layer IDs and unknown update targets are errors; the previous map state is preserved. Catch these errors at your application's interaction boundary. `removeLayer('missing')` and repeated `destroy()` calls remain idempotent no-ops.
 
 ## Core concepts
 
