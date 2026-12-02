@@ -13,7 +13,7 @@
     "usecases:build": "vite build --config usecases/vite.config.ts",
     "test:usecases": "node --test .scripts/test-usecases.mjs",
     "test:usecases:browser": "node .scripts/test-usecases-browser.mjs",
-    "test:packages": "node --test .scripts/test-autark-candidate.mjs",
+    "test:packages": "node --test .scripts/test-autark-packages.mjs",
     "test:dev": "node .scripts/test-dev-imports.mjs",
     "dev": "vitepress dev guide",
     "build": "vitepress build guide",
@@ -62,13 +62,13 @@
     "qs": "^6.16.1"
   },
   "dependencies": {
-    "@urban-toolkit/autk": "file:vendor/autark-5.0.0-rc.1/urban-toolkit-autk-5.0.0-rc.1.tgz",
-    "@urban-toolkit/autk-compute": "file:vendor/autark-5.0.0-rc.1/urban-toolkit-autk-compute-5.0.0-rc.1.tgz",
-    "@urban-toolkit/autk-core": "file:vendor/autark-5.0.0-rc.1/urban-toolkit-autk-core-5.0.0-rc.1.tgz",
-    "@urban-toolkit/autk-db": "file:vendor/autark-5.0.0-rc.1/urban-toolkit-autk-db-5.0.0-rc.1.tgz",
+    "@urban-toolkit/autk": "5.0.0-rc.1",
+    "@urban-toolkit/autk-compute": "5.0.0-rc.1",
+    "@urban-toolkit/autk-core": "5.0.0-rc.1",
+    "@urban-toolkit/autk-db": "5.0.0-rc.1",
     "@urban-toolkit/autk-grammar": "5.6.0",
-    "@urban-toolkit/autk-map": "file:vendor/autark-5.0.0-rc.1/urban-toolkit-autk-map-5.0.0-rc.1.tgz",
-    "@urban-toolkit/autk-plot": "file:vendor/autark-5.0.0-rc.1/urban-toolkit-autk-plot-5.0.0-rc.1.tgz",
+    "@urban-toolkit/autk-map": "5.0.0-rc.1",
+    "@urban-toolkit/autk-plot": "5.0.0-rc.1",
     "highlight.js": "^11.12.0"
   }
 }

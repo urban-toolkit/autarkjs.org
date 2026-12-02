@@ -16,8 +16,8 @@ const entries = [...catalog.matchAll(/path: '([^']+\.html)'/g)].map((match) => m
 
 test('the gallery mirrors the same committed source as the RC packages', async () => {
   const manifest = JSON.parse(await readFile('gallery/manifest.json', 'utf8'))
-  const candidate = JSON.parse(await readFile('vendor/autark-5.0.0-rc.1/manifest.json', 'utf8'))
-  assert.equal(manifest.commit, candidate.commit)
+  const apps = JSON.parse(await readFile('usecases/manifest.json', 'utf8'))
+  assert.equal(manifest.commit, apps.commit)
   const files = []
   for (const path of await readdir('gallery', { recursive: true })) {
     if (path.split('/').some(part => part.startsWith('.') || part === 'node_modules' || part === 'dist')) continue
