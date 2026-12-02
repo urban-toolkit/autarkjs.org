@@ -1,11 +1,12 @@
 # Site demo apps
 
 Source and datasets are mirrored from committed Autark `main` at
-`a69ae598ffd6e2abeeeb839eaa687bba946fbbf6`, matching the site's local 5.0.0-rc.1
+`a69ae598ffd6e2abeeeb839eaa687bba946fbbf6`, matching the published 5.0.0-rc.1
 packages. No uncommitted upstream changes are included. `vite.config.ts` adapts
 the build for the site; app sources otherwise remain upstream copies except for
-removing trailing whitespace from Niteroi's stylesheet. The manifest records this
-formatting-only adaptation and verifies the mirrored source/data hash.
+Niteroi stylesheet whitespace, removing Urbane's own masthead (the site wrapper
+already provides navigation), and the app titles shown by the site. The manifest
+records these site adaptations and verifies the mirrored source/data hash.
 
 ## Build
 
@@ -41,12 +42,12 @@ Use a WebGPU-capable browser on localhost or HTTPS. Initial OSM parsing and GPU
 analysis can take several minutes. Check actual interactions, not only whether
 bundles and datasets exist:
 
-- Urbane: indicator activation/weight/inversion, CSV import and coverage,
+- Development Explorer (Urbane): indicator activation/weight/inversion, CSV import and coverage,
   neighborhood/building drill-down, proposal edits, both impact analyses,
   existing/proposed/difference views and result-driven highlights.
 - Shadows/Heat: selection, brushing, month/year/thematic controls and numerical
   outputs after the topology-aware compute migration.
-- Provenance: cross-chart partial selections, reducer/filter changes, and both
+- Linked Views (Provenance): cross-chart partial selections, reducer/filter changes, and both
   custom-code labs.
 
 The app READMEs document assumptions. Urbane's object metric measures sampled

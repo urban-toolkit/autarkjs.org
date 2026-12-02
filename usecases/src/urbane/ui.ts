@@ -362,10 +362,6 @@ export function initUi(app: UrbaneApp): void {
         const scenario = app.scenario;
         const neighborhoods = app.currentLevel === 'neighborhoods';
         const ids = neighborhoods ? app.selectedNeighIds : app.selectedBuildingIds;
-        const names = neighborhoods ? [] : app.neighborhoodNames;
-        const area = names.length === 1 ? names[0] : names.length > 1 ? `${names.length} neighborhoods` : 'Manhattan';
-        query('scope').textContent = area;
-        query('scope').title = area;
         const current = scenario ? proposalButton : neighborhoods ? backButton : levelButton;
         const stepIndex = steps.indexOf(current);
         for (const [index, step] of steps.entries()) {

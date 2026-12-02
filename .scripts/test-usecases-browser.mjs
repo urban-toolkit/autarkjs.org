@@ -33,6 +33,7 @@ try {
       assert.equal(await page.locator('#lab-message.error').count(), 0)
     }
     if (app === 'urbane') {
+      assert.equal(await page.locator('.masthead').count(), 0, 'Urbane relies on the site header')
       await page.locator('#csvTab').click()
       await page.locator('#csvFile').setInputFiles({
         name: 'observations.csv', mimeType: 'text/csv',

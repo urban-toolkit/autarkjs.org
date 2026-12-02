@@ -8,8 +8,8 @@ const dist = resolve('guide/.vitepress/dist')
 
 test('app source and datasets match the pinned upstream snapshot', async () => {
   const manifest = JSON.parse(await readFile('usecases/manifest.json', 'utf8'))
-  const candidate = JSON.parse(await readFile('vendor/autark-5.0.0-rc.1/manifest.json', 'utf8'))
-  assert.equal(manifest.commit, candidate.commit)
+  const gallery = JSON.parse(await readFile('gallery/manifest.json', 'utf8'))
+  assert.equal(manifest.commit, gallery.commit)
   const files = []
   for (const directory of ['src', 'public']) {
     for (const path of await readdir(`usecases/${directory}`, { recursive: true })) {
@@ -78,8 +78,10 @@ test('Gallery and Demo Apps share the Examples menu and sidebar', async () => {
 test('Demo Apps uses Gallery-style cards linking to the existing live URLs', async () => {
   const demo = await readFile(`${dist}/demo-apps/index.html`, 'utf8')
   const gallery = await readFile(`${dist}/gallery/index.html`, 'utf8')
-  assert.match(demo, /<h2 id="full-applications"[^>]*>Full applications<\/h2>/)
-  assert.match(demo, /class="gallery-catalog-description"/)
+  assert.doesNotMatch(demo, /Full applications/)
+  assert.doesNotMatch(demo, /Open a full-screen workspace/)
+  assert.doesNotMatch(demo, /class="gallery-catalog-description"/)
+  for (const title of ['Linked Views', 'Development Explorer']) assert.ok(demo.includes(title), title)
   for (const slug of ['urbane', 'shadows', 'heat', 'provenance']) {
     const card = new RegExp(`href="/usecases/live/${slug}\\.html" class="gallery-catalog-card"`)
     assert.match(demo, card, slug)
