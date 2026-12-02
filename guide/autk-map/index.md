@@ -70,7 +70,7 @@ button.addEventListener('click', () => {
 
 <div class="package-page">
 
-<h1 id="autk-map" class="package-title">autk-map <a class="pkg-badge" href="https://www.npmjs.com/package/@urban-toolkit/autk-map"><img alt="autk-map npm version" src="https://img.shields.io/npm/v/@urban-toolkit/autk-map?color=0ea5e9&logo=npm&labelColor=111827"></a></h1>
+<h1 id="autk-map" class="package-title">autk-map <a class="pkg-badge" href="https://www.npmjs.com/package/@urban-toolkit/autk-map"><img alt="autk-map npm version" src="https://img.shields.io/npm/v/@urban-toolkit/autk-map/next?label=npm&color=0ea5e9&logo=npm&labelColor=111827"></a></h1>
 
 `autk-map` is a geospatial data renderer powered by [WebGPU](https://webgpu.org/). It can handle [GeoJSON](https://geojson.org/), semantic [OpenStreetMap](https://www.openstreetmap.org/) layer types, and can display thematic values without a tile server.
 
@@ -87,13 +87,13 @@ button.addEventListener('click', () => {
 To install `autk-map`, you must install its [NPM package](https://www.npmjs.com/package/@urban-toolkit/autk-map).
 
 ```bash
-npm install @urban-toolkit/autk-map
+npm install @urban-toolkit/autk-map@5.0.0-rc.1
 ```
 
 You can also install the full toolkit:
 
 ```bash
-npm install @urban-toolkit/autk
+npm install @urban-toolkit/autk@5.0.0-rc.1
 ```
 
 ## Initialization

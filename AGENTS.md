@@ -59,32 +59,19 @@ npm run preview  # preview the built site locally
 
 ---
 
-## Local Autark packages (temporary)
+## Autark packages
 
-Until the coordinated release is published, the site uses six local `5.0.0-rc.1`
-archives in `vendor/autark-5.0.0-rc.1/`, built from the exact committed upstream
-`main` SHA in its manifest (uncommitted upstream edits are excluded):
+The six Autark packages are installed from npm at the exact prerelease
+**`5.0.0-rc.1`**; stable `latest` remains 4.1.1. Exact versions keep the site and
+registry artifacts reproducible, while the `next` dist-tag is the equivalent
+channel for users. `npm run test:packages` checks the registry resolution, package
+versions, and required public exports. `npm ci` requires no sibling checkout.
 
-```json
-"@urban-toolkit/autk": "file:vendor/autark-5.0.0-rc.1/urban-toolkit-autk-5.0.0-rc.1.tgz"
-```
+Grammar 5.6.0 intentionally keeps its separate Autark 4.1.1 dependencies until an
+upstream Grammar port exists; do not force it onto the RC's removed/changed APIs.
 
-`vendor/autark-5.0.0-rc.1/README.md` records the isolated build procedure.
-`npm ci` installs the committed archives without a sibling checkout. Run
-`npm run test:packages` to verify package versions, archives, and public exports.
-Grammar 5.6.0 intentionally keeps its separate 4.1.1 dependencies until an upstream
-Grammar port exists; do not force it onto the RC's removed/changed APIs.
-
-When 5.0.0 is published, switch back to the registry and remove the vendored files:
-
-```bash
-npm run release:prepare -- --version 5.0.0
-rm -rf vendor/autark-5.0.0-rc.1
-```
-
-Replace the `file:` entries with exact registry versions if `release:prepare`
-does not do it, then reinstall, rebuild the gallery, and rerun `npm run build`,
-`npm run test:gallery`, and `npm run test:usecases`.
+For later releases, use `npm run release:prepare` with the approved version and
+review all five modules. Never leave local `file:` archives in the final lockfile.
 
 ## Dependency security
 
@@ -132,7 +119,7 @@ and built by `gallery/vite.config.ts` into the committed
 upstream example requires no hand-written route.
 
 - `npm run gallery:build` builds the app; `predev`/`prebuild` run it too. The
-  legacy major-version gate accepts the local 5.0.0-rc.1 packages.
+  legacy major-version gate accepts the published 5.0.0-rc.1 packages.
 - `npm run gallery:pages` rewrites `guide/gallery/examples/*.md` from the catalog.
   Each page hosts its example with `<GalleryExample>` and the `?embed=1` flag. Embed
   mode hides only the app's own top navigation and back link, so its title,

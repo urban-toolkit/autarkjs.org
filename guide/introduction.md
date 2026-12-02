@@ -19,8 +19,16 @@
 
 # Introduction
 
-:::warning Autark 5 release-candidate preview
-This branch documents library code from commit `a69ae598`, packaged locally as **5.0.0-rc.1**. That snapshot is not a claim of an npm publication. The committed local archives make this website reproducible; unversioned npm commands below still select the stable `latest` release. Once the coordinated candidate is published, install `@urban-toolkit/autk@5.0.0-rc.1` (or the approved `next` dist-tag) to use these APIs. Keep all six Autark packages on the same version.
+:::warning Autark 5 release candidate
+This site documents **5.0.0-rc.1**, published from source commit `a69ae598`. Install the exact version, or the `next` dist-tag, to use these APIs:
+
+```bash
+npm install @urban-toolkit/autk@5.0.0-rc.1
+# Equivalent prerelease channel:
+npm install @urban-toolkit/autk@next
+```
+
+An unversioned install still selects stable `latest` (4.1.1). Keep all six Autark packages on the same version, and review the breaking changes before upgrading from 4.x.
 :::
 
 Autark is a serverless toolkit for urban visual analytics. Maps, charts, data, and computation all live in the browser—no server, no uploads, no round trips.
@@ -51,17 +59,17 @@ For demonstration and documentation purposes, we provide a large collection of e
 Autark packages are available on [npm](https://www.npmjs.com/package/@urban-toolkit/autk). To install the complete package run:
 
 ```bash
-npm install @urban-toolkit/autk
+npm install @urban-toolkit/autk@5.0.0-rc.1
 ```
 
 Or install individual modules when you only need part of the toolkit:
 
 ```bash
-npm install @urban-toolkit/autk-core
-npm install @urban-toolkit/autk-db
-npm install @urban-toolkit/autk-map
-npm install @urban-toolkit/autk-compute
-npm install @urban-toolkit/autk-plot
+npm install @urban-toolkit/autk-core@5.0.0-rc.1
+npm install @urban-toolkit/autk-db@5.0.0-rc.1
+npm install @urban-toolkit/autk-map@5.0.0-rc.1
+npm install @urban-toolkit/autk-compute@5.0.0-rc.1
+npm install @urban-toolkit/autk-plot@5.0.0-rc.1
 ```
 
 :::info autk-core is automatically bundled

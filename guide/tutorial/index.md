@@ -9,7 +9,7 @@ eyebrow: Overview
 
 A short course, not a reference. You start with the data a city publishes and finish with a GPU analysis of a street network — loading, mapping, charting, and computing along the way, entirely in the browser.
 
-The notebooks run on the site’s pinned Autark 5.0.0 candidate. Edit a cell and press **Run** to see the result. Cells share state within a chapter; use **Run all above** when an example needs earlier cells. Expect to spend 20–30 minutes per chapter.
+The notebooks run on the published Autark 5.0.0-rc.1 release. Edit a cell and press **Run** to see the result. Cells share state within a chapter; use **Run all above** when an example needs earlier cells. Expect to spend 20–30 minutes per chapter.
 
 ## What you need
 

@@ -47,7 +47,7 @@ await grammar.run(spec)
 
 <div class="package-page">
 
-<h1 id="autk-grammar" class="package-title">autk-grammar <a class="pkg-badge" href="https://www.npmjs.com/package/@urban-toolkit/autk-grammar"><img alt="autk-grammar npm version" src="https://img.shields.io/npm/v/@urban-toolkit/autk-grammar?color=f43f5e&logo=npm&labelColor=111827"></a></h1>
+<h1 id="autk-grammar" class="package-title">autk-grammar <a class="pkg-badge" href="https://www.npmjs.com/package/@urban-toolkit/autk-grammar"><img alt="autk-grammar npm version" src="https://img.shields.io/badge/npm-v5.6.0-f43f5e?logo=npm&labelColor=111827"></a></h1>
 
 `autk-grammar` lets you build an urban visual analytics application from a single declarative **spec**. Instead of calling [`autk-db`](/autk-db/), [`autk-compute`](/autk-compute/), [`autk-map`](/autk-map/), and [`autk-plot`](/autk-plot/) yourself, you describe the data to load, the computations to run, and the maps and plots to draw, and the grammar wires them together, including linked selections between maps and plots.
 
@@ -70,7 +70,7 @@ These Grammar examples use `autk-grammar@5.6.0` and its isolated Autark **4.1.1*
 To install `autk-grammar`, you must install its [NPM package](https://www.npmjs.com/package/@urban-toolkit/autk-grammar). It brings the Autark packages it needs as dependencies.
 
 ```bash
-npm install @urban-toolkit/autk-grammar
+npm install @urban-toolkit/autk-grammar@5.6.0
 ```
 
 ## Quick start
