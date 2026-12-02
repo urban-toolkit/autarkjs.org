@@ -88,11 +88,14 @@ does not do it, then reinstall, rebuild the gallery, and rerun `npm run build`,
 
 ## Dependency security
 
-`package.json` overrides only VitePress's Vite dependency to `^6.4.4` because
-VitePress 1.6.4 still declares vulnerable Vite 5. Its Vue plugin supports Vite 6;
-the standalone Vite dependency and Autark versions are unchanged. Remove the
-override when stable VitePress declares a patched Vite version. Validate security
-updates with `npm ci`, `npm audit`, the site build, and browser playground checks.
+`package.json` overrides VitePress's Vite dependency to `^6.4.5` because VitePress
+1.6.4 declares a vulnerable Vite version. It also overrides DuckDB-Wasm's
+`qs` transitive dependency to `^6.16.1`; the site cannot update it through
+direct dependency ranges. Remove each override when its parent declares a patched
+version. Validate security updates with `npm ci`, `npm audit` (zero advisories),
+the site build, `npm run test:dev` against a dev server, and browser playground
+checks; production bundling alone did not expose the earlier CommonJS interop
+regression in Vite dev mode.
 
 ---
 
