@@ -2,7 +2,7 @@
 
 > **ContractViolation** = `object`
 
-Defined in: provenance/validate.ts:29
+Defined in: [provenance/validate.ts:29](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/provenance/validate.ts#L29)
 
 One broken invariant: its number (1–6, or 0 when `run` itself fails) and what is wrong.
 
@@ -12,7 +12,7 @@ One broken invariant: its number (1–6, or 0 when `run` itself fails) and what 
 
 > **invariant**: `number`
 
-Defined in: provenance/validate.ts:29
+Defined in: [provenance/validate.ts:29](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/provenance/validate.ts#L29)
 
 ***
 
@@ -20,4 +20,4 @@ Defined in: provenance/validate.ts:29
 
 > **message**: `string`
 
-Defined in: provenance/validate.ts:29
+Defined in: [provenance/validate.ts:29](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/provenance/validate.ts#L29)

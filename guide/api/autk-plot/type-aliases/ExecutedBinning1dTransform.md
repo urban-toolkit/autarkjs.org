@@ -2,7 +2,7 @@
 
 > **ExecutedBinning1dTransform** = `object`
 
-Defined in: transforms/presets/binning-1d.ts:23
+Defined in: [transforms/presets/binning-1d.ts:23](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/presets/binning-1d.ts#L23)
 
 Result produced by `runBinning1d`.
 
@@ -12,7 +12,7 @@ Result produced by `runBinning1d`.
 
 > **preset**: `"binning-1d"`
 
-Defined in: transforms/presets/binning-1d.ts:25
+Defined in: [transforms/presets/binning-1d.ts:25](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/presets/binning-1d.ts#L25)
 
 Preset discriminator identifying the executed transform.
 
@@ -22,7 +22,7 @@ Preset discriminator identifying the executed transform.
 
 > **provenance**: [`TransformProvenance`](TransformProvenance.md)
 
-Defined in: transforms/presets/binning-1d.ts:29
+Defined in: [transforms/presets/binning-1d.ts:29](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/presets/binning-1d.ts#L29)
 
 Provenance `D0 features → D1 bins → D2 aggregates`, aligned with `rows`.
 
@@ -32,6 +32,6 @@ Provenance `D0 features → D1 bins → D2 aggregates`, aligned with `rows`.
 
 > **rows**: [`Binning1dBinRow`](Binning1dBinRow.md)[]
 
-Defined in: transforms/presets/binning-1d.ts:27
+Defined in: [transforms/presets/binning-1d.ts:27](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/presets/binning-1d.ts#L27)
 
 Binned rows ready for downstream plot rendering.

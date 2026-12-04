@@ -1,6 +1,6 @@
 # Class: ComputeRender
 
-Defined in: compute-render.ts:69
+Defined in: [compute-render.ts:69](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-compute/src/compute-render.ts#L69)
 
 Computes render-derived metrics for a feature collection.
 
@@ -33,7 +33,7 @@ and object aggregation.
 
 > `protected` **alignTo**(`value`, `alignment`): `number`
 
-Defined in: compute-pipeline.ts:161
+Defined in: [compute-pipeline.ts:161](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-compute/src/compute-pipeline.ts#L161)
 
 Rounds a value up to the nearest multiple of an alignment.
 
@@ -78,7 +78,7 @@ alignTo(64, 16);  // 64
 
 > `protected` **createBuffer**(`device`, `size`, `usage`, `data?`): `GPUBuffer`
 
-Defined in: compute-pipeline.ts:46
+Defined in: [compute-pipeline.ts:46](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-compute/src/compute-pipeline.ts#L46)
 
 Creates a GPU buffer and optionally uploads initial data.
 
@@ -134,7 +134,7 @@ const buf = this.createBuffer(device, 1024, GPUBufferUsage.STORAGE | GPUBufferUs
 
 > `protected` **createStagingBuffer**(`device`, `size`): `GPUBuffer`
 
-Defined in: compute-pipeline.ts:79
+Defined in: [compute-pipeline.ts:79](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-compute/src/compute-pipeline.ts#L79)
 
 Creates a staging buffer for GPU-to-CPU readback.
 
@@ -178,7 +178,7 @@ const staging = this.createStagingBuffer(device, 4096);
 
 > `protected` **getDevice**(): `Promise`\<`GPUDevice`\>
 
-Defined in: compute-pipeline.ts:30
+Defined in: [compute-pipeline.ts:30](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-compute/src/compute-pipeline.ts#L30)
 
 Returns the shared GPU device used by compute pipelines.
 
@@ -202,7 +202,7 @@ If WebGPU is not supported or no adapter can be obtained.
 
 > `protected` **mapReadBuffer**\<`T`\>(`staging`, `Ctor`): `Promise`\<`T`\>
 
-Defined in: compute-pipeline.ts:96
+Defined in: [compute-pipeline.ts:96](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-compute/src/compute-pipeline.ts#L96)
 
 Reads a mapped staging buffer into a new typed array and unmaps it.
 
@@ -252,7 +252,7 @@ const data = await this.mapReadBuffer(stagingBuf, Float32Array);
 
 > **run**(`params`): `Promise`\<`FeatureCollection`\<`Geometry`, `GeoJsonProperties`\>\>
 
-Defined in: compute-render.ts:90
+Defined in: [compute-render.ts:90](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-compute/src/compute-render.ts#L90)
 
 Samples viewpoints, renders layers via GPU, and aggregates visibility metrics.
 
@@ -295,7 +295,7 @@ const result = await render.run({
 
 > `protected` **submitInErrorScopes**\<`T`\>(`device`, `label`, `work`): `Promise`\<`T`\>
 
-Defined in: compute-pipeline.ts:123
+Defined in: [compute-pipeline.ts:123](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-compute/src/compute-pipeline.ts#L123)
 
 Runs synchronous GPU work inside validation, out-of-memory and internal error scopes.
 

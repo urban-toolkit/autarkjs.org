@@ -2,7 +2,7 @@
 
 > **ReduceSeriesTransformConfig** = `object`
 
-Defined in: api.ts:282
+Defined in: [api.ts:286](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/api.ts#L286)
 
 Reduce-series preset config.
 
@@ -17,7 +17,7 @@ Unlike `binning-events`, timestamps are used as-is with no resolution bucketing.
 
 > `optional` **options?**: `object`
 
-Defined in: api.ts:284
+Defined in: [api.ts:288](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/api.ts#L288)
 
 #### reducer?
 
@@ -43,4 +43,4 @@ Field within each series point that holds the numeric value. Defaults to `'value
 
 > **preset**: `"reduce-series"`
 
-Defined in: api.ts:283
+Defined in: [api.ts:287](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/api.ts#L287)

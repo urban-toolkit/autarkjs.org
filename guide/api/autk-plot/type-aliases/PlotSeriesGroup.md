@@ -2,7 +2,7 @@
 
 > **PlotSeriesGroup** = `object`
 
-Defined in: series.ts:7
+Defined in: [series.ts:7](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/series.ts#L7)
 
 Input group in source order; its rows are the same objects as in the draw context.
 
@@ -12,7 +12,7 @@ Input group in source order; its rows are the same objects as in the draw contex
 
 > `readonly` **color**: `string`
 
-Defined in: series.ts:10
+Defined in: [series.ts:10](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/series.ts#L10)
 
 ***
 
@@ -20,7 +20,7 @@ Defined in: series.ts:10
 
 > `readonly` **key**: `string`
 
-Defined in: series.ts:8
+Defined in: [series.ts:8](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/series.ts#L8)
 
 ***
 
@@ -28,4 +28,4 @@ Defined in: series.ts:8
 
 > `readonly` **rows**: readonly [`AutkDatum`](AutkDatum.md)[]
 
-Defined in: series.ts:9
+Defined in: [series.ts:9](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/series.ts#L9)

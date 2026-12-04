@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitepress'
 import { demoApps } from './theme/data/demoApps'
 import { GRAMMAR_EXAMPLES, GRAMMAR_EXAMPLE_GROUPS } from './theme/data/grammarExamples'
+import { PYAUTARK_EXAMPLES, PYAUTARK_EXAMPLE_GROUPS } from './theme/data/pyautarkExamples'
 import { examples as galleryExamples, sections as gallerySections } from '../../gallery/catalog'
 
 const xIcon = '<svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg>'
@@ -172,8 +173,14 @@ gtag('config', 'G-P6EVSF42L8');`],
                     { text: 'autk-plot', link: '/api/autk-plot/globals' },
                 ],
             },
-            { text: 'autk-grammar', link: '/grammar/', activeMatch: '^/grammar/' },
-            { text: 'pyautark (soon)', link: 'javascript:void(0)' },
+            {
+                text: 'Ecosystem',
+                activeMatch: '^/(grammar|pyautark)/',
+                items: [
+                    { text: 'autk-grammar', link: '/grammar/' },
+                    { text: 'pyautark', link: '/pyautark/' },
+                ],
+            },
         ],
 
         sidebar: {
@@ -191,6 +198,22 @@ gtag('config', 'G-P6EVSF42L8');`],
                     items: GRAMMAR_EXAMPLES
                         .filter((example) => example.group === group)
                         .map((example) => ({ text: example.title, link: `/grammar/examples/${example.slug}` })),
+                })),
+            ],
+            '/pyautark/': [
+                {
+                    text: 'pyautark',
+                    items: [
+                        { text: 'Guide', link: '/pyautark/' },
+                        { text: 'Examples', link: '/pyautark/examples/' },
+                    ],
+                },
+                ...PYAUTARK_EXAMPLE_GROUPS.map((group) => ({
+                    text: group,
+                    collapsed: true,
+                    items: PYAUTARK_EXAMPLES
+                        .filter((example) => example.group === group)
+                        .map((example) => ({ text: example.title, link: `/pyautark/examples/${example.slug}` })),
                 })),
             ],
             '/api/autk-db/': [{

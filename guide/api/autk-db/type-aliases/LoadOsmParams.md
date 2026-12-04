@@ -2,7 +2,7 @@
 
 > **LoadOsmParams** = `object`
 
-Defined in: autk-db/src/use-cases/load-osm-overpass/interfaces.ts:121
+Defined in: [autk-db/src/use-cases/load-osm-overpass/interfaces.ts:121](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/load-osm-overpass/interfaces.ts#L121)
 
 ## Properties
 
@@ -10,7 +10,7 @@ Defined in: autk-db/src/use-cases/load-osm-overpass/interfaces.ts:121
 
 > **autoLoadLayers**: `object`
 
-Defined in: autk-db/src/use-cases/load-osm-overpass/interfaces.ts:123
+Defined in: [autk-db/src/use-cases/load-osm-overpass/interfaces.ts:123](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/load-osm-overpass/interfaces.ts#L123)
 
 #### layers
 
@@ -24,7 +24,7 @@ Public layers to retain; may be empty for tag-only loads. Surface is always cons
 
 > `optional` **forceRefresh?**: `boolean`
 
-Defined in: autk-db/src/use-cases/load-osm-overpass/interfaces.ts:143
+Defined in: [autk-db/src/use-cases/load-osm-overpass/interfaces.ts:143](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/load-osm-overpass/interfaces.ts#L143)
 
 When true, bypasses the cached Overpass response and fetches fresh data.
 
@@ -34,7 +34,7 @@ When true, bypasses the cached Overpass response and fetches fresh data.
 
 > `optional` **onProgress?**: [`OnLoadingProgress`](OnLoadingProgress.md)
 
-Defined in: autk-db/src/use-cases/load-osm-overpass/interfaces.ts:145
+Defined in: [autk-db/src/use-cases/load-osm-overpass/interfaces.ts:145](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/load-osm-overpass/interfaces.ts#L145)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: autk-db/src/use-cases/load-osm-overpass/interfaces.ts:145
 
 > `optional` **outputTableName?**: `string`
 
-Defined in: autk-db/src/use-cases/load-osm-overpass/interfaces.ts:122
+Defined in: [autk-db/src/use-cases/load-osm-overpass/interfaces.ts:122](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/load-osm-overpass/interfaces.ts#L122)
 
 ***
 
@@ -50,7 +50,7 @@ Defined in: autk-db/src/use-cases/load-osm-overpass/interfaces.ts:122
 
 > `optional` **overpassEndpoint?**: `string`
 
-Defined in: autk-db/src/use-cases/load-osm-overpass/interfaces.ts:139
+Defined in: [autk-db/src/use-cases/load-osm-overpass/interfaces.ts:139](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/load-osm-overpass/interfaces.ts#L139)
 
 Overpass interpreter URL. Defaults to the public `overpass-api.de` endpoint; use a mirror or a self-hosted instance when it is unavailable.
 
@@ -60,7 +60,7 @@ Overpass interpreter URL. Defaults to the public `overpass-api.de` endpoint; use
 
 > `optional` **pbfFileUrl?**: `string`
 
-Defined in: autk-db/src/use-cases/load-osm-overpass/interfaces.ts:141
+Defined in: [autk-db/src/use-cases/load-osm-overpass/interfaces.ts:141](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/load-osm-overpass/interfaces.ts#L141)
 
 If provided, OSM data is loaded from this `.osm.pbf` file instead of the Overpass API.
 
@@ -70,7 +70,7 @@ If provided, OSM data is loaded from this `.osm.pbf` file instead of the Overpas
 
 > **queryArea**: [`OsmQueryArea`](OsmQueryArea.md)
 
-Defined in: autk-db/src/use-cases/load-osm-overpass/interfaces.ts:135
+Defined in: [autk-db/src/use-cases/load-osm-overpass/interfaces.ts:135](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/load-osm-overpass/interfaces.ts#L135)
 
 Named boundaries or a WGS84 bbox. Named coastline collection/classification uses the geocode bbox,
 including neighboring coasts regardless of jurisdiction. Water adds bbox(areas) minus classified land;
@@ -85,7 +85,7 @@ Buildings retain complete original parts.
 
 > `optional` **sourceCrs?**: `string`
 
-Defined in: autk-db/src/use-cases/load-osm-overpass/interfaces.ts:128
+Defined in: [autk-db/src/use-cases/load-osm-overpass/interfaces.ts:128](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/load-osm-overpass/interfaces.ts#L128)
 
 CRS of the OSM input data. Defaults to EPSG:4326.
 
@@ -95,7 +95,7 @@ CRS of the OSM input data. Defaults to EPSG:4326.
 
 > `optional` **tagSets?**: [`OsmTagSet`](OsmTagSet.md)[]
 
-Defined in: autk-db/src/use-cases/load-osm-overpass/interfaces.ts:137
+Defined in: [autk-db/src/use-cases/load-osm-overpass/interfaces.ts:137](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/load-osm-overpass/interfaces.ts#L137)
 
 Tag-selected layers from Overpass or the bundled PBF, clipped to the mandatory surface. Each set requires one geometry type.
 
@@ -105,4 +105,4 @@ Tag-selected layers from Overpass or the bundled PBF, clipped to the mandatory s
 
 > `optional` **workspace?**: `string`
 
-Defined in: autk-db/src/use-cases/load-osm-overpass/interfaces.ts:144
+Defined in: [autk-db/src/use-cases/load-osm-overpass/interfaces.ts:144](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/load-osm-overpass/interfaces.ts#L144)

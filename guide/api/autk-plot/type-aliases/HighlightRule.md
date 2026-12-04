@@ -2,7 +2,7 @@
 
 > **HighlightRule** = \{ `mode`: `"boolean"`; \} \| \{ `anchor?`: `"start"` \| `"end"` \| `"center"`; `axis?`: `"x"` \| `"y"` \| `"radial"`; `baseline?`: `number`; `channel`: [`SubsetChannel`](SubsetChannel.md); `mode`: `"subset"`; `shape?`: `"flow"` \| `"ribbon"`; \} \| \{ `axis?`: `"x"` \| `"y"`; `mode`: `"custom"`; `preset`: [`CustomPreset`](CustomPreset.md); `scale?`: \{ `a`: `number`; `fields`: \[`string`, `string`\]; `k`: `number`; \}; \}
 
-Defined in: plots/partial-design.ts:44
+Defined in: [plots/partial-design.ts:44](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plots/partial-design.ts#L44)
 
 Highlight of one mark family, as a plot declares it.
 

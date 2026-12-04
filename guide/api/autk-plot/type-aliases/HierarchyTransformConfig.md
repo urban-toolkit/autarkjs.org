@@ -2,7 +2,7 @@
 
 > **HierarchyTransformConfig** = `object`
 
-Defined in: api.ts:370
+Defined in: [api.ts:374](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/api.ts#L374)
 
 Hierarchy preset config.
 
@@ -17,7 +17,7 @@ along the whole chain. Use `'@transform'` after the levels to mark the output sl
 
 > `optional` **options?**: `object`
 
-Defined in: api.ts:372
+Defined in: [api.ts:376](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/api.ts#L376)
 
 #### reducer?
 
@@ -37,4 +37,4 @@ Feature property to aggregate for non-count reducers. Required when `reducer` is
 
 > **preset**: `"hierarchy"`
 
-Defined in: api.ts:371
+Defined in: [api.ts:375](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/api.ts#L375)

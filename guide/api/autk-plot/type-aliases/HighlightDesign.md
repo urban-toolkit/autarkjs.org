@@ -2,7 +2,7 @@
 
 > **HighlightDesign** = [`HighlightRule`](HighlightRule.md) & `object`
 
-Defined in: plots/partial-design.ts:68
+Defined in: [plots/partial-design.ts:68](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plots/partial-design.ts#L68)
 
 Highlight resolved for one mark family, declared or inferred, with its evidence.
 

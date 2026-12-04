@@ -2,7 +2,7 @@
 
 > **unnestedProvenance**(`options`): [`TransformProvenance`](../type-aliases/TransformProvenance.md)
 
-Defined in: transforms/provenance.ts:132
+Defined in: [transforms/provenance.ts:132](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/provenance.ts#L132)
 
 Builds `D0 features → D1 units → D2 buckets` for presets that unnest arrays.
 

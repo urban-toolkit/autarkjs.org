@@ -2,7 +2,7 @@
 
 > **ExecutedBoxStatsTransform** = `object`
 
-Defined in: transforms/presets/box-stats.ts:25
+Defined in: [transforms/presets/box-stats.ts:25](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/presets/box-stats.ts#L25)
 
 Result produced by `runBoxStats`.
 
@@ -12,7 +12,7 @@ Result produced by `runBoxStats`.
 
 > **preset**: `"box-stats"`
 
-Defined in: transforms/presets/box-stats.ts:27
+Defined in: [transforms/presets/box-stats.ts:27](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/presets/box-stats.ts#L27)
 
 Preset discriminator identifying the executed transform.
 
@@ -22,7 +22,7 @@ Preset discriminator identifying the executed transform.
 
 > **provenance**: [`TransformProvenance`](TransformProvenance.md)
 
-Defined in: transforms/presets/box-stats.ts:31
+Defined in: [transforms/presets/box-stats.ts:31](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/presets/box-stats.ts#L31)
 
 Provenance `D0 features → D1 groups → D2 box summaries`, aligned with `rows`.
 
@@ -32,6 +32,6 @@ Provenance `D0 features → D1 groups → D2 box summaries`, aligned with `rows`
 
 > **rows**: [`BoxStatsRow`](BoxStatsRow.md)[]
 
-Defined in: transforms/presets/box-stats.ts:29
+Defined in: [transforms/presets/box-stats.ts:29](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/presets/box-stats.ts#L29)
 
 One box summary per category, in first-seen order.

@@ -2,7 +2,7 @@
 
 > **pointInGeometry**(`pt`, `geometry`): `boolean`
 
-Defined in: selection.ts:370
+Defined in: [selection.ts:370](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/selection.ts#L370)
 
 Whether a point is inside a GeoJSON Polygon, MultiPolygon, or GeometryCollection containing them.
 Points in a hole are outside, but points on any ring (including a hole boundary) are inside (`ST_Covers`).

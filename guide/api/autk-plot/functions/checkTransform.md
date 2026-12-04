@@ -2,7 +2,7 @@
 
 > **checkTransform**(`definition`, `collection`, `options?`, `columns?`): `string`[]
 
-Defined in: provenance/validate.ts:238
+Defined in: [provenance/validate.ts:238](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/provenance/validate.ts#L238)
 
 Runs a registered transform on sample data and checks its provenance.
 

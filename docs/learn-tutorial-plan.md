@@ -42,7 +42,7 @@ Mirror the gallery strategy: **vendor the source, build it with the site, publis
 
 - **Vendored:** `../autark/tutorial` → `tutorial/` (`*.html`, `*.js`, `vite.config.mjs`, `assets/`, `vendor/codemirror.js`, `data/`), with `manifest.json` recording the commit and content hash, exactly like `gallery/manifest.json`.
 - **Build:** a site-owned `tutorial/vite.config.mjs` sets `base: '/tutorial/apps/'` and multi-entry input for `formats`, `db`, `map`, `plot`, `compute` (skip upstream `index.html`; the site owns the landing page). Output goes to ignored `guide/public/tutorial/apps/`, like `usecases/apps/`.
-- **No gate:** the site now pins the published Autark 5.0.0-rc.1 packages, so the tutorial builds against the same packages as the Guide. `predev`/`prebuild` run `tutorial:build` next to `usecases:build`.
+- **No gate:** the site now pins the published Autark 5.0.0-rc.3 packages, so the tutorial builds against the same packages as the Guide. `predev`/`prebuild` run `tutorial:build` next to `usecases:build`.
 - **Data:** 29 MB upstream. Reuse byte-identical files already in `guide/public/data`; vendor only what is missing. `vite` copies `tutorial/public` into the output.
 - **Overpass:** keep the bundled recordings and the `?overpass=offline|down` switches. Default the embedded pages to the recorded path; a live query stays an explicit choice.
 

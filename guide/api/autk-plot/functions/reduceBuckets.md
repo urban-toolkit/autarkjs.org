@@ -2,7 +2,7 @@
 
 > **reduceBuckets**(`options`): [`ReducedBucket`](../type-aliases/ReducedBucket.md)[]
 
-Defined in: transforms/kernel.ts:63
+Defined in: [transforms/kernel.ts:63](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/kernel.ts#L63)
 
 Groups rows into keyed buckets and reduces each bucket to a single value.
 

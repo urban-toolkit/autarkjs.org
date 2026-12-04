@@ -2,7 +2,7 @@
 
 > **FeatureShare** = `object`
 
-Defined in: types-provenance.ts:127
+Defined in: [types-provenance.ts:127](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/types-provenance.ts#L127)
 
 Share of one source feature covered by a set of selected rendered rows.
 
@@ -17,7 +17,7 @@ density interval covering 37% of a feature's kernel mass gives `0.37/1`.
 
 > **selectedUnits**: `number`
 
-Defined in: types-provenance.ts:129
+Defined in: [types-provenance.ts:129](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/types-provenance.ts#L129)
 
 Units of the feature reduced into the selected rows, weighted.
 
@@ -27,6 +27,6 @@ Units of the feature reduced into the selected rows, weighted.
 
 > **totalUnits**: `number`
 
-Defined in: types-provenance.ts:131
+Defined in: [types-provenance.ts:131](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/types-provenance.ts#L131)
 
 Total weighted units in the scope used to compute the share.

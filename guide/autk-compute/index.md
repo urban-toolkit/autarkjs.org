@@ -32,13 +32,13 @@ In a typical workflow, `autk-db` loads the data, `autk-compute` derives new metr
 To install `autk-compute`, use its [npm package](https://www.npmjs.com/package/@urban-toolkit/autk-compute):
 
 ```bash
-npm install @urban-toolkit/autk-compute@5.0.0-rc.1
+npm install @urban-toolkit/autk-compute@5.0.0-rc.3
 ```
 
 You can also install the full toolkit:
 
 ```bash
-npm install @urban-toolkit/autk@5.0.0-rc.1
+npm install @urban-toolkit/autk@5.0.0-rc.3
 ```
 
 ## Initialization

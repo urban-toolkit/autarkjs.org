@@ -2,7 +2,7 @@
 
 > **CsvGeometryLayerType** = `Extract`\<`LayerType`, `"points"` \| `"polylines"` \| `"polygons"`\>
 
-Defined in: autk-db/src/use-cases/load-csv/interfaces.ts:100
+Defined in: [autk-db/src/use-cases/load-csv/interfaces.ts:100](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/load-csv/interfaces.ts#L100)
 
 Restricts CSV-derived geometry to vector layer families supported by the database.
 

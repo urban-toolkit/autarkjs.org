@@ -2,7 +2,7 @@
 
 > **flowProvenance**(`options`): [`TransformProvenance`](../type-aliases/TransformProvenance.md)
 
-Defined in: transforms/provenance.ts:205
+Defined in: [transforms/provenance.ts:205](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/provenance.ts#L205)
 
 Builds `D0 features → D1 segments → D2 links → D3 nodes` for flow presets.
 

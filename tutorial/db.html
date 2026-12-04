@@ -36,7 +36,7 @@
 
   <h3>How to use this page</h3>
   <p>The examples are cells of one notebook. They <strong>share state</strong> through <code>ctx</code>: the first cell creates the database and stores it as <code>ctx.db</code>, and later cells reuse it. Run them in order, or press <strong>Run all above</strong> on any cell to run everything up to it. Edits to the code are saved in this browser.</p>
-  <aside class="note">The first cell loads DuckDB (about 35 MB, from the published Autark 5.0.0-rc.1 packages), so it takes a moment. The spatial extension may require network access on first use. The OpenStreetMap cell in section 2.1 asks the public Overpass server and, if that is busy or unreachable, falls back to a copy of the same answers recorded in <code>data/osm/</code>, so the OSM examples do not depend on the live Overpass server (add <code>?overpass=offline</code> to the URL to skip the live server). The SQL, spatial-join and heatmap cells in 3 and 4 use the OSM tables created in 2.1. The pages must be served over http (see <a href="index.html#run">Running it</a>); they do not work from a file:// URL.</aside>
+  <aside class="note">The first cell loads DuckDB (about 35 MB, from the published Autark 5.0.0-rc.3 packages), so it takes a moment. The spatial extension may require network access on first use. The OpenStreetMap cell in section 2.1 asks the public Overpass server and, if that is busy or unreachable, falls back to a copy of the same answers recorded in <code>data/osm/</code>, so the OSM examples do not depend on the live Overpass server (add <code>?overpass=offline</code> to the URL to skip the live server). The SQL, spatial-join and heatmap cells in 3 and 4 use the OSM tables created in 2.1. The pages must be served over http (see <a href="index.html#run">Running it</a>); they do not work from a file:// URL.</aside>
 </section>
 
 <section id="basics">
@@ -113,7 +113,7 @@
   </figure>
 
   <h3>2.2 GeoJSON data</h3>
-  <p><code>loadGeojson()</code> stores a GeoJSON <code>FeatureCollection</code> as a named table; <code>outputTableName</code> names it. The GeoJSON can come as a file URL or as an in-memory object. <code>sourceCrs</code> is a top-level loader option and defaults to <code>EPSG:4326</code>. When you read the table with <code>getLayer()</code>, the coordinates are already in the workspace CRS, not longitude and latitude.</p>
+  <p><code>loadGeojson()</code> stores a GeoJSON <code>FeatureCollection</code> as a named table; <code>outputTableName</code> names it. The GeoJSON can come as a file URL or as an in-memory object. <code>sourceCrs</code> is a top-level loader option and defaults to <code>EPSG:4326</code>. When you read the table with <code>getLayer()</code>, the coordinates are already in the workspace CRS, not longitude and latitude. Spatial tables loaded with <code>loadGeojson()</code>, <code>loadCsv()</code>, or <code>loadJson()</code> participate in the active workspace extent when another geometry layer was loaded first; call <code>setWorkspace()</code> for an independent extent.</p>
   <figure class="example" data-title="2.2 · Load GeoJSON" data-needs="1.1">
   <script type="text/plain">
     const {db} = ctx;

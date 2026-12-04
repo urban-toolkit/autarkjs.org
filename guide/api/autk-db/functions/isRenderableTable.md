@@ -2,7 +2,7 @@
 
 > **isRenderableTable**(`table`): `table is Table & { type: LayerType }`
 
-Defined in: autk-db/src/interfaces.ts:225
+Defined in: [autk-db/src/interfaces.ts:225](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/interfaces.ts#L225)
 
 Narrows a table to metadata that can be rendered on a map.
 

@@ -266,6 +266,32 @@ body,
   }
 }
 
+/* Home feature cards: keep the npm badge compact and side by side with the package name. */
+.VPFeature .box {
+  padding: 20px;
+}
+
+.VPFeature .title {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.VPFeature .feature-badge {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.VPFeature .feature-badge img {
+  height: 20px;
+  width: auto;
+  display: block;
+}
+
 /* Package overview: the npm version sits beside the package name. */
 .package-title {
   display: flex;

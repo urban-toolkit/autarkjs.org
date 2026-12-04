@@ -64,7 +64,7 @@ console.log(map.uiConfig)
 
 ## Manage groups programmatically
 
-Use `createNamedSelection(name?, color?)`, `addNamedSelection(selection)`, `setActiveNamedSelection(selection)`, and `removeNamedSelection(selection)`. Read `map.namedSelections`, `map.activeNamedSelection`, and `map.selectionTool`; choose a tool through `setSelectionTool()`.
+Use `createNamedSelection(name?, color?)`, `addNamedSelection(selection)`, `setActiveNamedSelection(selection)`, and `removeNamedSelection(selection)`. Pass `selectionColor` in `new AutkMap(canvas, { selectionColor })` to fix the color used for automatically created selections and drawing previews. Read `map.namedSelections`, `map.activeNamedSelection`, and `map.selectionTool`; choose a tool through `setSelectionTool()`.
 
 A place is either `{ kind: 'feature', layer: 'zones', id: 'south' }` or `{ kind: 'region', ring }`. IDs are semantic strings/numbers; they are **not** a click event's collection index. Regions are closed `[longitude, latitude]` rings in WGS84 regardless of the workspace CRS.
 

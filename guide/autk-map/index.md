@@ -87,13 +87,13 @@ button.addEventListener('click', () => {
 To install `autk-map`, you must install its [NPM package](https://www.npmjs.com/package/@urban-toolkit/autk-map).
 
 ```bash
-npm install @urban-toolkit/autk-map@5.0.0-rc.1
+npm install @urban-toolkit/autk-map@5.0.0-rc.3
 ```
 
 You can also install the full toolkit:
 
 ```bash
-npm install @urban-toolkit/autk@5.0.0-rc.1
+npm install @urban-toolkit/autk@5.0.0-rc.3
 ```
 
 ## Initialization

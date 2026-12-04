@@ -1,6 +1,6 @@
 # Interface: NearConfig
 
-Defined in: autk-db/src/use-cases/spatial-join/interfaces.ts:20
+Defined in: [autk-db/src/use-cases/spatial-join/interfaces.ts:20](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/spatial-join/interfaces.ts#L20)
 
 Configuration for the NEAR spatial predicate.
 
@@ -19,7 +19,7 @@ const near: NearConfig = { distance: 1000, useCentroid: true };
 
 > **distance**: `number`
 
-Defined in: autk-db/src/use-cases/spatial-join/interfaces.ts:22
+Defined in: [autk-db/src/use-cases/spatial-join/interfaces.ts:22](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/spatial-join/interfaces.ts#L22)
 
 Maximum search distance in workspace CRS units (metres in the default EPSG:3395).
 
@@ -29,6 +29,6 @@ Maximum search distance in workspace CRS units (metres in the default EPSG:3395)
 
 > `optional` **useCentroid?**: `boolean`
 
-Defined in: autk-db/src/use-cases/spatial-join/interfaces.ts:24
+Defined in: [autk-db/src/use-cases/spatial-join/interfaces.ts:24](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/spatial-join/interfaces.ts#L24)
 
 When `true`, uses centroid-to-centroid distance. Defaults to `true`.

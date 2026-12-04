@@ -1,6 +1,6 @@
 # Interface: UpdateThematicParams
 
-Defined in: autk-map/src/api.ts:310
+Defined in: [autk-map/src/api.ts:313](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L313)
 
 Parameters for updating a layer's thematic (color-mapped) values.
 
@@ -15,7 +15,7 @@ preparing update collections.
 
 > **collection**: `FeatureCollection`\<`Geometry` \| `null`\>
 
-Defined in: autk-map/src/api.ts:318
+Defined in: [autk-map/src/api.ts:321](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L321)
 
 Source feature collection used to derive thematic values.
 
@@ -29,6 +29,6 @@ rendered components.
 
 > **property**: `string`
 
-Defined in: autk-map/src/api.ts:322
+Defined in: [autk-map/src/api.ts:325](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L325)
 
 Dot-path accessor resolved from each item in the collection.

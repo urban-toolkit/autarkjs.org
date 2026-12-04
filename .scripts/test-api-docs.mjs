@@ -7,7 +7,7 @@ const modules = ['autk-core', 'autk-db', 'autk-map', 'autk-plot', 'autk-compute'
 for (const module of modules) {
   test(`${module} documents the pinned RC version`, async () => {
     const globals = await readFile(`guide/api/${module}/globals.md`, 'utf8')
-    assert.match(globals, /> Version: `5\.0\.0-rc\.1`/)
+    assert.match(globals, /> Version: `5\.0\.0-rc\.3`/)
     assert.ok(globals.startsWith(`# ${module}\n`))
   })
 }

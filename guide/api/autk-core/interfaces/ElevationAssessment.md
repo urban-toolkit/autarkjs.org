@@ -1,6 +1,6 @@
 # Interface: ElevationAssessment
 
-Defined in: elevation-validation.ts:31
+Defined in: [elevation-validation.ts:31](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/elevation-validation.ts#L31)
 
 ## Properties
 
@@ -8,7 +8,7 @@ Defined in: elevation-validation.ts:31
 
 > **reference**: `number`
 
-Defined in: elevation-validation.ts:33
+Defined in: [elevation-validation.ts:33](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/elevation-validation.ts#L33)
 
 ***
 
@@ -16,7 +16,7 @@ Defined in: elevation-validation.ts:33
 
 > **support**: `number`
 
-Defined in: elevation-validation.ts:35
+Defined in: [elevation-validation.ts:35](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/elevation-validation.ts#L35)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: elevation-validation.ts:35
 
 > **suspect**: `boolean`
 
-Defined in: elevation-validation.ts:32
+Defined in: [elevation-validation.ts:32](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/elevation-validation.ts#L32)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: elevation-validation.ts:32
 
 > **tolerance**: `number`
 
-Defined in: elevation-validation.ts:34
+Defined in: [elevation-validation.ts:34](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/elevation-validation.ts#L34)

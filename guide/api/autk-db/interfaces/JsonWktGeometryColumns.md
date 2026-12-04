@@ -1,6 +1,6 @@
 # Interface: JsonWktGeometryColumns
 
-Defined in: autk-db/src/use-cases/load-json/interfaces.ts:32
+Defined in: [autk-db/src/use-cases/load-json/interfaces.ts:32](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/load-json/interfaces.ts#L32)
 
 Describes how to build geometry from a single WKT JSON field.
 
@@ -16,6 +16,6 @@ const columns: JsonWktGeometryColumns = { wktColumnName: 'geom' };
 
 > **wktColumnName**: `string`
 
-Defined in: autk-db/src/use-cases/load-json/interfaces.ts:34
+Defined in: [autk-db/src/use-cases/load-json/interfaces.ts:34](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/load-json/interfaces.ts#L34)
 
 Name of the field that stores WKT geometry text such as `POINT(...)` or `POLYGON(...)`.

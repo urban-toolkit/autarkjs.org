@@ -1,6 +1,6 @@
 # Interface: LoadCollectionParams
 
-Defined in: autk-map/src/api.ts:111
+Defined in: [autk-map/src/api.ts:114](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L114)
 
 Parameter types for the main `AutkMap` loading and update APIs.
 
@@ -10,7 +10,7 @@ Parameter types for the main `AutkMap` loading and update APIs.
 
 > **collection**: `FeatureCollection`\<`Geometry` \| `null`\>
 
-Defined in: autk-map/src/api.ts:119
+Defined in: [autk-map/src/api.ts:122](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L122)
 
 Source feature collection to load.
 
@@ -24,7 +24,7 @@ per-cell vector geometries.
 
 > `optional` **loadConfig?**: [`LoadCollectionConfig`](LoadCollectionConfig.md)
 
-Defined in: autk-map/src/api.ts:138
+Defined in: [autk-map/src/api.ts:141](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L141)
 
 Optional geometry-building configuration applied while loading.
 
@@ -34,7 +34,7 @@ Optional geometry-building configuration applied while loading.
 
 > `optional` **property?**: `string` \| [`RasterRgbBands`](../type-aliases/RasterRgbBands.md)
 
-Defined in: autk-map/src/api.ts:153
+Defined in: [autk-map/src/api.ts:156](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L156)
 
 Property accessor used to derive layer values.
 
@@ -55,7 +55,7 @@ image instead. The color map does not apply to an RGB raster.
 
 > `optional` **sourceCrs?**: `string`
 
-Defined in: autk-map/src/api.ts:126
+Defined in: [autk-map/src/api.ts:129](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L129)
 
 CRS of input vector coordinates; defaults to the map's workspace CRS (no conversion).
 Accepts Proj4js names registered through autk-core's registerCrs(), PROJ strings, or WKT.
@@ -68,7 +68,7 @@ Normalized raster collections must already use the workspace CRS.
 
 > `optional` **type?**: `LayerType` \| `null`
 
-Defined in: autk-map/src/api.ts:134
+Defined in: [autk-map/src/api.ts:137](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L137)
 
 Optional explicit layer type override.
 

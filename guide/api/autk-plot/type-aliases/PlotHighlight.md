@@ -2,7 +2,7 @@
 
 > **PlotHighlight** = `"boolean"` \| `"subset"` \| `Exclude`\<[`CustomPreset`](CustomPreset.md), `"members"`\> \| `Partial`\<`Record`\<[`MarkKind`](MarkKind.md), [`HighlightRule`](HighlightRule.md)\>\> \| ((`context`) => `void`)
 
-Defined in: plots/registered.ts:218
+Defined in: [plots/registered.ts:218](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plots/registered.ts#L218)
 
 How a plot shows a selection from another view, in one of three modes:
 

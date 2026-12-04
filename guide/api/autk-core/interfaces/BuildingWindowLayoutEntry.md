@@ -1,6 +1,6 @@
 # Interface: BuildingWindowLayoutEntry
 
-Defined in: triangulator-windows.ts:16
+Defined in: [triangulator-windows.ts:16](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/triangulator-windows.ts#L16)
 
 Metadata for one facade window, associated with its original building component.
 
@@ -10,7 +10,7 @@ Metadata for one facade window, associated with its original building component.
 
 > **buildingHeight**: `number`
 
-Defined in: triangulator-windows.ts:29
+Defined in: [triangulator-windows.ts:29](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/triangulator-windows.ts#L29)
 
 ***
 
@@ -18,7 +18,7 @@ Defined in: triangulator-windows.ts:29
 
 > **center**: \[`number`, `number`, `number`\]
 
-Defined in: triangulator-windows.ts:25
+Defined in: [triangulator-windows.ts:25](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/triangulator-windows.ts#L25)
 
 ***
 
@@ -26,7 +26,7 @@ Defined in: triangulator-windows.ts:25
 
 > **edgeIndex**: `number`
 
-Defined in: triangulator-windows.ts:22
+Defined in: [triangulator-windows.ts:22](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/triangulator-windows.ts#L22)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: triangulator-windows.ts:22
 
 > **floorIndex**: `number`
 
-Defined in: triangulator-windows.ts:23
+Defined in: [triangulator-windows.ts:23](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/triangulator-windows.ts#L23)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: triangulator-windows.ts:23
 
 > **geometryIndex**: `number`
 
-Defined in: triangulator-windows.ts:19
+Defined in: [triangulator-windows.ts:19](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/triangulator-windows.ts#L19)
 
 ***
 
@@ -50,7 +50,7 @@ Defined in: triangulator-windows.ts:19
 
 > **height**: `number`
 
-Defined in: triangulator-windows.ts:28
+Defined in: [triangulator-windows.ts:28](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/triangulator-windows.ts#L28)
 
 ***
 
@@ -58,7 +58,7 @@ Defined in: triangulator-windows.ts:28
 
 > **normal**: \[`number`, `number`, `number`\]
 
-Defined in: triangulator-windows.ts:26
+Defined in: [triangulator-windows.ts:26](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/triangulator-windows.ts#L26)
 
 ***
 
@@ -66,7 +66,7 @@ Defined in: triangulator-windows.ts:26
 
 > **polygonIndex**: `number`
 
-Defined in: triangulator-windows.ts:20
+Defined in: [triangulator-windows.ts:20](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/triangulator-windows.ts#L20)
 
 ***
 
@@ -74,7 +74,7 @@ Defined in: triangulator-windows.ts:20
 
 > **ringIndex**: `number`
 
-Defined in: triangulator-windows.ts:21
+Defined in: [triangulator-windows.ts:21](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/triangulator-windows.ts#L21)
 
 ***
 
@@ -82,7 +82,7 @@ Defined in: triangulator-windows.ts:21
 
 > **sourceFeatureIndex**: `number`
 
-Defined in: triangulator-windows.ts:18
+Defined in: [triangulator-windows.ts:18](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/triangulator-windows.ts#L18)
 
 ***
 
@@ -90,7 +90,7 @@ Defined in: triangulator-windows.ts:18
 
 > **width**: `number`
 
-Defined in: triangulator-windows.ts:27
+Defined in: [triangulator-windows.ts:27](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/triangulator-windows.ts#L27)
 
 ***
 
@@ -98,7 +98,7 @@ Defined in: triangulator-windows.ts:27
 
 > **windowId**: `string`
 
-Defined in: triangulator-windows.ts:17
+Defined in: [triangulator-windows.ts:17](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/triangulator-windows.ts#L17)
 
 ***
 
@@ -106,4 +106,4 @@ Defined in: triangulator-windows.ts:17
 
 > **windowIndex**: `number`
 
-Defined in: triangulator-windows.ts:24
+Defined in: [triangulator-windows.ts:24](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/triangulator-windows.ts#L24)

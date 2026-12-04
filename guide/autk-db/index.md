@@ -68,13 +68,13 @@ console.log(geojson)
 To install `autk-db`, use its [npm package](https://www.npmjs.com/package/@urban-toolkit/autk-db):
 
 ```bash
-npm install @urban-toolkit/autk-db@5.0.0-rc.1
+npm install @urban-toolkit/autk-db@5.0.0-rc.3
 ```
 
 You can also have access to the library by installing the complete Autark package.
 
 ```bash
-npm install @urban-toolkit/autk@5.0.0-rc.1
+npm install @urban-toolkit/autk@5.0.0-rc.3
 ```
 
 ## Initialization
@@ -97,7 +97,7 @@ await db.init({ assetBaseUrl: '/assets/duckdb/' })
 // await db.init({ useCdn: true })
 ```
 
-`duckdbBundles` takes precedence over `assetBaseUrl` and `useCdn`. Known module-transform CDNs can select jsDelivr automatically; Node loads its installed DuckDB package and ignores these browser options. Self-hosting the engine does not guarantee offline spatial-extension downloads.
+`duckdbBundles` takes precedence over `assetBaseUrl` and `useCdn`. Known module-transform CDNs can select jsDelivr automatically; Node loads its installed DuckDB package and ignores these browser options. Self-hosting the engine does not guarantee offline spatial-extension downloads. If your Vite app excludes `@urban-toolkit/autk-db` from dependency pre-bundling, add `'@urban-toolkit/autk-db > @turf/turf'` to `optimizeDeps.include` so Vite pre-bundles its CommonJS transitive dependencies in dev mode.
 
 Initialization is idempotent, concurrent calls share initialization, and failed initialization releases its worker. When finished, call `await db.destroy()` to close its connection, terminate its worker, and release instance-owned raster data. A destroyed instance can be initialized again as a fresh database. The site's playgrounds perform disposal on rerun/navigation; keep that ownership explicit in your own application.
 

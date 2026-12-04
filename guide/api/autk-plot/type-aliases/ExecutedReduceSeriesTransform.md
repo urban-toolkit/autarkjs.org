@@ -2,7 +2,7 @@
 
 > **ExecutedReduceSeriesTransform** = `object`
 
-Defined in: transforms/presets/reduce-series.ts:24
+Defined in: [transforms/presets/reduce-series.ts:24](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/presets/reduce-series.ts#L24)
 
 Result produced by `runReduceSeries`.
 
@@ -12,7 +12,7 @@ Result produced by `runReduceSeries`.
 
 > **preset**: `"reduce-series"`
 
-Defined in: transforms/presets/reduce-series.ts:26
+Defined in: [transforms/presets/reduce-series.ts:26](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/presets/reduce-series.ts#L26)
 
 Preset discriminator identifying the executed transform.
 
@@ -22,7 +22,7 @@ Preset discriminator identifying the executed transform.
 
 > **provenance**: [`TransformProvenance`](TransformProvenance.md)
 
-Defined in: transforms/presets/reduce-series.ts:30
+Defined in: [transforms/presets/reduce-series.ts:30](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/presets/reduce-series.ts#L30)
 
 Provenance `D0 features → D1 series points → D2 buckets`, aligned with `rows`.
 
@@ -32,6 +32,6 @@ Provenance `D0 features → D1 series points → D2 buckets`, aligned with `rows
 
 > **rows**: [`ReduceSeriesBucketRow`](ReduceSeriesBucketRow.md)[]
 
-Defined in: transforms/presets/reduce-series.ts:28
+Defined in: [transforms/presets/reduce-series.ts:28](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/presets/reduce-series.ts#L28)
 
 Reduced series rows ready for downstream plot rendering.

@@ -2,7 +2,7 @@
 
 > **BinningEventsTransformConfig** = `object`
 
-Defined in: api.ts:260
+Defined in: [api.ts:264](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/api.ts#L264)
 
 Binning-events preset config.
 
@@ -16,7 +16,7 @@ Use `'@transform'` in `axis[1]` to mark the output slot.
 
 > `optional` **options?**: `object`
 
-Defined in: api.ts:262
+Defined in: [api.ts:266](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/api.ts#L266)
 
 #### reducer?
 
@@ -48,4 +48,4 @@ Field within each event object used for non-count reducers. Defaults to `'value'
 
 > **preset**: `"binning-events"`
 
-Defined in: api.ts:261
+Defined in: [api.ts:265](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/api.ts#L265)

@@ -2,7 +2,7 @@
 
 > **JsonGeometryColumns** = [`JsonDefaultLatLngGeometryColumns`](JsonDefaultLatLngGeometryColumns.md) \| [`JsonLatLngGeometryColumns`](../interfaces/JsonLatLngGeometryColumns.md) \| [`JsonWktGeometryColumns`](../interfaces/JsonWktGeometryColumns.md)
 
-Defined in: autk-db/src/use-cases/load-json/interfaces.ts:46
+Defined in: [autk-db/src/use-cases/load-json/interfaces.ts:46](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/load-json/interfaces.ts#L46)
 
 Lists the supported ways to derive geometry while loading a JSON file.
 

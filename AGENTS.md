@@ -62,13 +62,12 @@ npm run preview  # preview the built site locally
 ## Autark packages
 
 The six Autark packages are installed from npm at the exact prerelease
-**`5.0.0-rc.1`**; stable `latest` remains 4.1.1. Exact versions keep the site and
+**`5.0.0-rc.3`**; stable `latest` remains 4.1.1. Exact versions keep the site and
 registry artifacts reproducible, while the `next` dist-tag is the equivalent
 channel for users. `npm run test:packages` checks the registry resolution, package
 versions, and required public exports. `npm ci` requires no sibling checkout.
 
-Grammar 5.6.0 intentionally keeps its separate Autark 4.1.1 dependencies until an
-upstream Grammar port exists; do not force it onto the RC's removed/changed APIs.
+Grammar `5.7.0` runs on the same Autark 5 runtime as the rest of the site.
 
 For later releases, use `npm run release:prepare` with the approved version and
 review all five modules. Never leave local `file:` archives in the final lockfile.
@@ -119,7 +118,7 @@ and built by `gallery/vite.config.ts` into the committed
 upstream example requires no hand-written route.
 
 - `npm run gallery:build` builds the app; `predev`/`prebuild` run it too. The
-  legacy major-version gate accepts the published 5.0.0-rc.1 packages.
+  legacy major-version gate accepts the published 5.0.0-rc.3 packages.
 - `npm run gallery:pages` rewrites `guide/gallery/examples/*.md` from the catalog.
   Each page hosts its example with `<GalleryExample>` and the `?embed=1` flag. Embed
   mode hides only the app's own top navigation and back link, so its title,

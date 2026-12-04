@@ -2,7 +2,7 @@
 
 > **selectionSql**(`selection`, `layout`, `options`): `string`
 
-Defined in: autk-db/src/selection-sql.ts:226
+Defined in: [autk-db/src/selection-sql.ts:226](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/selection-sql.ts#L226)
 
 The SQL condition (without `WHERE`) for the rows a selection picks: those with a place in the selection at any
 of `at`, or with a flow of the selection from its start to its end. A selection that picks nothing gives `false`.

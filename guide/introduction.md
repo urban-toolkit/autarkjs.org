@@ -20,10 +20,10 @@
 # Introduction
 
 :::warning Autark 5 release candidate
-This site documents **5.0.0-rc.1**, published from source commit `a69ae598`. Install the exact version, or the `next` dist-tag, to use these APIs:
+This site documents **5.0.0-rc.3**, published from source commit `739ac1e2`. Install the exact version, or the `next` dist-tag, to use these APIs:
 
 ```bash
-npm install @urban-toolkit/autk@5.0.0-rc.1
+npm install @urban-toolkit/autk@5.0.0-rc.3
 # Equivalent prerelease channel:
 npm install @urban-toolkit/autk@next
 ```
@@ -59,17 +59,17 @@ For demonstration and documentation purposes, we provide a large collection of e
 Autark packages are available on [npm](https://www.npmjs.com/package/@urban-toolkit/autk). To install the complete package run:
 
 ```bash
-npm install @urban-toolkit/autk@5.0.0-rc.1
+npm install @urban-toolkit/autk@5.0.0-rc.3
 ```
 
 Or install individual modules when you only need part of the toolkit:
 
 ```bash
-npm install @urban-toolkit/autk-core@5.0.0-rc.1
-npm install @urban-toolkit/autk-db@5.0.0-rc.1
-npm install @urban-toolkit/autk-map@5.0.0-rc.1
-npm install @urban-toolkit/autk-compute@5.0.0-rc.1
-npm install @urban-toolkit/autk-plot@5.0.0-rc.1
+npm install @urban-toolkit/autk-core@5.0.0-rc.3
+npm install @urban-toolkit/autk-db@5.0.0-rc.3
+npm install @urban-toolkit/autk-map@5.0.0-rc.3
+npm install @urban-toolkit/autk-compute@5.0.0-rc.3
+npm install @urban-toolkit/autk-plot@5.0.0-rc.3
 ```
 
 :::info autk-core is automatically bundled

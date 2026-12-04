@@ -224,7 +224,7 @@ Use `map.setLayerOrder(ids)` to restack the visible 2D layers, bottom first, and
 
 Use `setView({ center, zoom })` to position the camera independently of loading data. The center is always WGS84, with named `latitude`/`longitude` fields, and zoom uses a 256-pixel Web Mercator reference tile. On an empty map it also establishes the projected origin; later calls preserve it. Pass `projection: 'orthographic' | 'perspective'` to choose the mode, or omit it to keep the current one.
 
-`fitBounds(bounds?)` frames a rectangle, by default the first loaded collection, looking straight down. Loading layers does **not** fit automatically: a map without `fitBounds()` starts at a fixed height over the middle of the first layer, and a tile-only or terrain-only map starts from `setView()`.
+`fitBounds(bounds?)` frames a rectangle in workspace CRS coordinates, by default the first loaded collection, looking straight down (use [`reprojectBounds()`](/api/autk-core/functions/reprojectBounds) to convert longitude/latitude bounds). Loading layers does **not** fit automatically: a map without `fitBounds()` starts at a fixed height over the middle of the first layer, and a tile-only or terrain-only map starts from `setView()`.
 
 <ClientOnly>
   <CodePlayground :code="cameraCode" out="dom" :auto-run="false" />

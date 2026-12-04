@@ -2,7 +2,7 @@
 
 > **computeOrigin**(`geojson`): \[`number`, `number`\]
 
-Defined in: utils-geojson.ts:82
+Defined in: [utils-geojson.ts:82](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/utils-geojson.ts#L82)
 
 Computes a spatial origin from a feature collection's bounding-box center.
 

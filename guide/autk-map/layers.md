@@ -271,7 +271,7 @@ map.loadCollection(layerId, {
 
 `autk-map` also assumes a few basic rules about how layer data is organized and loaded:
 
-- **Workspace coordinates** — one map draws in one workspace CRS, chosen in the constructor. Pass `sourceCrs` on a collection that is not already in that CRS; without it, coordinates are assumed to be in the workspace CRS and are never guessed.
+- **Workspace coordinates** — one map draws in one workspace CRS, chosen in the constructor. Pass `sourceCrs` on a collection that is not already in that CRS; without it, coordinates are assumed to be in the workspace CRS and are never guessed (if the first collection has longitude/latitude-like bounds within `±180 × ±90` on a metric workspace, `loadCollection()` logs a console warning suggesting `sourceCrs: 'EPSG:4326'`).
 - **Shared origin** — the first loaded collection's geometry, `setView()`, imagery, or terrain establishes the origin used by subsequent layers. For a packed raster with null geometry, its `bbox` can establish the origin, and `map.fitBounds()` frames it afterwards.
 - **Raster bounds** — a raster collection's projected `bbox: [minX, minY, maxX, maxY]` defines its rendering rectangle.
 - **Camera framing** — loading layers does not move the camera. Call `map.fitBounds()` to frame the first collection, or `map.setView({ center, zoom })`. There is no `map.boundingBox` property; see the [camera controls](./interactions#camera-controls).

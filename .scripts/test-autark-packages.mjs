@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 
-const version = '5.0.0-rc.1'
+const version = '5.0.0-rc.3'
 const packages = ['autk', 'autk-core', 'autk-db', 'autk-map', 'autk-plot', 'autk-compute']
   .map(name => `@urban-toolkit/${name}`)
 const site = JSON.parse(await readFile('package.json', 'utf8'))

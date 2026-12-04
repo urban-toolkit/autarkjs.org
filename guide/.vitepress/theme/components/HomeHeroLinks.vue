@@ -1,10 +1,13 @@
 <template>
   <p class="hero-links">
     Other ways to use Autark:
-    <span class="hero-link-soon" title="Within a Python-based interactive notebook">pyautark (soon)</span>,
+    <a href="/pyautark/" title="Within a Python-based interactive notebook">pyautark</a>
+    <a class="hero-link-badge" href="https://pypi.org/project/pyautark/" title="pyautark on PyPI">
+      <img alt="pyautark PyPI version" src="https://img.shields.io/pypi/v/pyautark?label=&color=3b82f6&logo=pypi&logoColor=white&labelColor=111827" />
+    </a>,
     <a href="/grammar/" title="Through a grammar">autk-grammar</a>
     <a class="hero-link-badge" href="https://www.npmjs.com/package/@urban-toolkit/autk-grammar" title="autk-grammar on npm">
-      <img alt="autk-grammar npm version" src="https://img.shields.io/npm/v/@urban-toolkit/autk-grammar?color=f43f5e&logo=npm&labelColor=111827" />
+      <img alt="autk-grammar npm version" src="https://img.shields.io/npm/v/@urban-toolkit/autk-grammar?label=&color=f43f5e&logo=npm&labelColor=111827" />
     </a>
   </p>
 </template>

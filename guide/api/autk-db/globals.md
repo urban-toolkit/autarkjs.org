@@ -1,6 +1,6 @@
 # autk-db
 
-> Version: `5.0.0-rc.1`
+> Version: `5.0.0-rc.3`
 
 Public entry point for the `@urban-toolkit/autk-db` package.
 

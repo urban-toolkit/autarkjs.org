@@ -2,7 +2,7 @@
 
 > **ProvenanceStage** = `object`
 
-Defined in: types-provenance.ts:40
+Defined in: [types-provenance.ts:40](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/types-provenance.ts#L40)
 
 A named set of entities produced by one pipeline step.
 
@@ -15,7 +15,7 @@ and `M` holds rendered marks.
 
 > **ids**: [`ProvenanceId`](ProvenanceId.md)[]
 
-Defined in: types-provenance.ts:46
+Defined in: [types-provenance.ts:46](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/types-provenance.ts#L46)
 
 Entity ids in the stage.
 
@@ -25,7 +25,7 @@ Entity ids in the stage.
 
 > **label**: `string`
 
-Defined in: types-provenance.ts:44
+Defined in: [types-provenance.ts:44](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/types-provenance.ts#L44)
 
 Human-readable stage description, e.g. `bins`.
 
@@ -35,7 +35,7 @@ Human-readable stage description, e.g. `bins`.
 
 > **name**: `string`
 
-Defined in: types-provenance.ts:42
+Defined in: [types-provenance.ts:42](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/types-provenance.ts#L42)
 
 Stage name, e.g. `D0`, `D1`, `M`.
 
@@ -45,6 +45,6 @@ Stage name, e.g. `D0`, `D1`, `M`.
 
 > `optional` **note?**: `string`
 
-Defined in: types-provenance.ts:48
+Defined in: [types-provenance.ts:48](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/types-provenance.ts#L48)
 
 Why entities of the previous stage may be missing here, e.g. `filter: shape_area > 10000000`.

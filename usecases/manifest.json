@@ -1,7 +1,7 @@
 {
-  "source": "https://github.com/urban-toolkit/autark/tree/a69ae598ffd6e2abeeeb839eaa687bba946fbbf6/usecases",
-  "commit": "a69ae598ffd6e2abeeeb839eaa687bba946fbbf6",
-  "filesSha256": "a658dee8d14a4a447eca308ca014978b12e4a751fdbb4e2d142b76d56634709d",
+  "source": "https://github.com/urban-toolkit/autark/tree/739ac1e2d0e058fd8d5ae019628a92656b952b26/usecases",
+  "commit": "739ac1e2d0e058fd8d5ae019628a92656b952b26",
+  "filesSha256": "9a611313544654f3b8058c8b5fca705d4b60170444e5589f219c40c252b20b7e",
   "filesSha256Algorithm": "SHA-256 of sorted relative paths + NUL + file bytes + NUL under src/ and public/, excluding hidden files",
   "modified": [
     "vite.config.ts",

@@ -137,7 +137,7 @@ The library is also extensible. Built-in plots and transforms are registered wit
 ## Installation
 
 ```bash
-npm install @urban-toolkit/autk-plot@5.0.0-rc.1
+npm install @urban-toolkit/autk-plot@5.0.0-rc.3
 ```
 
 ## Basic usage
@@ -183,9 +183,10 @@ The example below loads the same neighborhood layer into a map and a histogram. 
 | `attributes.axis` | `string[]` | Property names mapped to axes. |
 | `attributes.color` | `string` | Optional property mapped to the color channel. |
 | `attributes.series` | `string` | Groups scatter, bubble, bar, or reduced line rows on shared scales; mutually exclusive with `color`. |
-| `labels` | `object` | Human-readable axis labels, title, and color legend label. |
+| `labels` | `object` | Human-readable axis labels and title. |
 | `margins` | `object` | Pixel margins around the drawing area. |
 | `width` / `height` | `number` (width also accepts `'auto'`) | Size in pixels; `width: 'auto'` follows the host width. |
+| `preserveBrushOnResize` | `boolean` | When `width: 'auto'` resizes a chart, proportionally scales an active brush instead of clearing it. |
 | `events` | `PlotEvent[]` | Events the plot should emit. |
 | `transform` | `object` | Optional pre-render transform such as sorting or binning. |
 | `style` | `object` | Per-plot appearance: `radius`, `barPadding`, `columnFormats`, and `colorMap` for both numeric and categorical values. |
@@ -207,7 +208,7 @@ The color scale lives in [`style.colorMap`](/api/autk-plot/type-aliases/PlotConf
   <CodePlayground :code="numericColorCode" out="dom" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 420 }]" />
 </ClientOnly>
 
-`ticks: { x: { format: '~s' }, y: { format: ',.0f' } }` formats axis labels: `~s` gives compact SI values and `,.0f` integers with thousands separators. These are [D3 format strings](https://d3js.org/d3-format), not JavaScript format expressions. Add `count` to request about a number of ticks; D3 may adjust it to keep tick values round. Table columns use `style.columnFormats`, and parallel coordinates use `ticks.dimensions`.
+`ticks: { x: { format: '~s' }, y: { format: ',.0f' } }` formats axis labels: `~s` gives compact SI values and `,.0f` integers with thousands separators. These are [D3 format strings](https://d3js.org/d3-format), not JavaScript format expressions. On categorical and bucketed axes (`barchart`, `stackedbar`, `linechart`, `areachart`), `ticks.x.format` formats canonical numeric keys (such as `"3"` or `"2020"`) while preserving zero-padded or non-canonical identifiers (such as `"00501"` or `"3.0"`). Add `count` to request about a number of ticks; D3 may adjust it to keep tick values round. Table columns use `style.columnFormats`, and parallel coordinates use `ticks.dimensions`.
 
 `MIN_MAX` derives a numeric range from the data; `PERCENTILE` can limit it to percentile bounds such as `params: [5, 95]`. `USER` accepts explicit numeric bounds or category strings. Share the same numeric domain and interpolator across charts (or a thematic map) to keep equal values the same color.
 

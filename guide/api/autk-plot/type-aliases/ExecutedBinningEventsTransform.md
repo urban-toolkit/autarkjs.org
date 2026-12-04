@@ -2,7 +2,7 @@
 
 > **ExecutedBinningEventsTransform** = `object`
 
-Defined in: transforms/presets/binning-events.ts:22
+Defined in: [transforms/presets/binning-events.ts:22](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/presets/binning-events.ts#L22)
 
 Result produced by `runBinningEvents`.
 
@@ -12,7 +12,7 @@ Result produced by `runBinningEvents`.
 
 > **preset**: `"binning-events"`
 
-Defined in: transforms/presets/binning-events.ts:24
+Defined in: [transforms/presets/binning-events.ts:24](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/presets/binning-events.ts#L24)
 
 Preset discriminator identifying the executed transform.
 
@@ -22,7 +22,7 @@ Preset discriminator identifying the executed transform.
 
 > **provenance**: [`TransformProvenance`](TransformProvenance.md)
 
-Defined in: transforms/presets/binning-events.ts:28
+Defined in: [transforms/presets/binning-events.ts:28](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/presets/binning-events.ts#L28)
 
 Provenance `D0 features → D1 events → D2 buckets`, aligned with `rows`.
 
@@ -32,6 +32,6 @@ Provenance `D0 features → D1 events → D2 buckets`, aligned with `rows`.
 
 > **rows**: [`BinningEventsBucketRow`](BinningEventsBucketRow.md)[]
 
-Defined in: transforms/presets/binning-events.ts:26
+Defined in: [transforms/presets/binning-events.ts:26](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/presets/binning-events.ts#L26)
 
 Event bucket rows ready for downstream plot rendering.

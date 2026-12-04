@@ -2,7 +2,7 @@
 
 > **FoldCellRow** = `object`
 
-Defined in: transforms/presets/fold.ts:40
+Defined in: [transforms/presets/fold.ts:40](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/presets/fold.ts#L40)
 
 One category and one measure.
 
@@ -12,7 +12,7 @@ One category and one measure.
 
 > **autkIds**: `number`[]
 
-Defined in: transforms/presets/fold.ts:54
+Defined in: [transforms/presets/fold.ts:54](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/presets/fold.ts#L54)
 
 Merged source feature ids of the cell, used for selection linking.
 
@@ -22,7 +22,7 @@ Merged source feature ids of the cell, used for selection linking.
 
 > **category**: `string`
 
-Defined in: transforms/presets/fold.ts:42
+Defined in: [transforms/presets/fold.ts:42](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/presets/fold.ts#L42)
 
 Category label.
 
@@ -32,7 +32,7 @@ Category label.
 
 > **count**: `number`
 
-Defined in: transforms/presets/fold.ts:52
+Defined in: [transforms/presets/fold.ts:52](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/presets/fold.ts#L52)
 
 How many rows of the category have a finite value for the measure.
 
@@ -42,7 +42,7 @@ How many rows of the category have a finite value for the measure.
 
 > **label**: `string`
 
-Defined in: transforms/presets/fold.ts:48
+Defined in: [transforms/presets/fold.ts:48](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/presets/fold.ts#L48)
 
 Readable label, `"<category> · <measure>"`.
 
@@ -52,7 +52,7 @@ Readable label, `"<category> · <measure>"`.
 
 > **measure**: `string`
 
-Defined in: transforms/presets/fold.ts:44
+Defined in: [transforms/presets/fold.ts:44](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/presets/fold.ts#L44)
 
 Measure name.
 
@@ -62,7 +62,7 @@ Measure name.
 
 > **measureIndex**: `number`
 
-Defined in: transforms/presets/fold.ts:46
+Defined in: [transforms/presets/fold.ts:46](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/presets/fold.ts#L46)
 
 Measure position, `0` for `axis[1]`.
 
@@ -72,6 +72,6 @@ Measure position, `0` for `axis[1]`.
 
 > **value**: `number`
 
-Defined in: transforms/presets/fold.ts:50
+Defined in: [transforms/presets/fold.ts:50](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/presets/fold.ts#L50)
 
 Reduced value of the measure over the category's rows (rescaled when normalized).

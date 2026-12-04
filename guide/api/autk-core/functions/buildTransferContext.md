@@ -2,7 +2,7 @@
 
 > **buildTransferContext**(`values`, `config?`): [`TransferContext`](../interfaces/TransferContext.md)
 
-Defined in: transfer-function.ts:91
+Defined in: [transfer-function.ts:91](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/transfer-function.ts#L91)
 
 Builds a transfer-function context from valid scalar values.
 

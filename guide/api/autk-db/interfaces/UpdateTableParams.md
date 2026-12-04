@@ -1,6 +1,6 @@
 # Interface: UpdateTableParams
 
-Defined in: autk-db/src/use-cases/update-table/interfaces.ts:26
+Defined in: [autk-db/src/use-cases/update-table/interfaces.ts:26](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/update-table/interfaces.ts#L26)
 
 Parameters for updating an existing DuckDB table with new data.
 
@@ -22,7 +22,7 @@ const params: UpdateTableParams = { tableName: 'buildings', data: geoJson, strat
 
 > **data**: `FeatureCollection`\<`Geometry`, `GeoJsonProperties`\> \| `Record`\<`string`, `unknown`\>[]
 
-Defined in: autk-db/src/use-cases/update-table/interfaces.ts:30
+Defined in: [autk-db/src/use-cases/update-table/interfaces.ts:30](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/update-table/interfaces.ts#L30)
 
 GeoJSON FeatureCollection for layer tables, or a plain object array for CSV/JSON tables.
 
@@ -32,7 +32,7 @@ GeoJSON FeatureCollection for layer tables, or a plain object array for CSV/JSON
 
 > `optional` **idColumn?**: `string`
 
-Defined in: autk-db/src/use-cases/update-table/interfaces.ts:42
+Defined in: [autk-db/src/use-cases/update-table/interfaces.ts:42](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/update-table/interfaces.ts#L42)
 
 Required when `strategy` is `'update'`.
 
@@ -44,7 +44,7 @@ Supports direct column names (`'id'`) or nested property paths (`'properties.bui
 
 > **strategy**: [`UpdateStrategy`](../type-aliases/UpdateStrategy.md)
 
-Defined in: autk-db/src/use-cases/update-table/interfaces.ts:36
+Defined in: [autk-db/src/use-cases/update-table/interfaces.ts:36](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/update-table/interfaces.ts#L36)
 
 Strategy for updating the table:
 - `'replace'`: Drop and recreate the entire table with the new data.
@@ -56,7 +56,7 @@ Strategy for updating the table:
 
 > **tableName**: `string`
 
-Defined in: autk-db/src/use-cases/update-table/interfaces.ts:28
+Defined in: [autk-db/src/use-cases/update-table/interfaces.ts:28](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/update-table/interfaces.ts#L28)
 
 Name of the table to update.
 
@@ -66,6 +66,6 @@ Name of the table to update.
 
 > `optional` **workspace?**: `string`
 
-Defined in: autk-db/src/use-cases/update-table/interfaces.ts:44
+Defined in: [autk-db/src/use-cases/update-table/interfaces.ts:44](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/update-table/interfaces.ts#L44)
 
 Workspace namespace used to qualify the table name. Defaults to the system workspace.

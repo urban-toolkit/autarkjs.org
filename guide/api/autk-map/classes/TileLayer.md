@@ -1,6 +1,6 @@
 # Class: TileLayer
 
-Defined in: autk-map/src/layer-tiles.ts:107
+Defined in: [autk-map/src/layer-tiles.ts:107](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer-tiles.ts#L107)
 
 Layer that draws tiles from a [TileSource](../interfaces/TileSource.md).
 
@@ -14,7 +14,7 @@ Layer that draws tiles from a [TileSource](../interfaces/TileSource.md).
 
 > **new TileLayer**(`layerInfo`, `layerRenderInfo`, `options`, `getOrigin`): `TileLayer`
 
-Defined in: autk-map/src/layer-tiles.ts:133
+Defined in: [autk-map/src/layer-tiles.ts:133](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer-tiles.ts#L133)
 
 Creates a tile layer. GPU resources are created later, by [createPipeline](#createpipeline).
 
@@ -64,7 +64,7 @@ If the source is invalid or the CRS is not supported.
 
 > **get** **attribution**(): readonly [`TileCredit`](../interfaces/TileCredit.md)[]
 
-Defined in: autk-map/src/layer-tiles.ts:166
+Defined in: [autk-map/src/layer-tiles.ts:166](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer-tiles.ts#L166)
 
 Credits the provider asks for, with links where the provider gives them.
 
@@ -80,7 +80,7 @@ readonly [`TileCredit`](../interfaces/TileCredit.md)[]
 
 > **get** **layerInfo**(): [`LayerInfo`](../interfaces/LayerInfo.md)
 
-Defined in: autk-map/src/layer.ts:91
+Defined in: [autk-map/src/layer.ts:91](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer.ts#L91)
 
 Layer identity and ordering metadata.
 
@@ -102,7 +102,7 @@ The current layer metadata object.
 
 > **get** **layerRenderInfo**(): [`LayerRenderInfo`](../interfaces/LayerRenderInfo.md)
 
-Defined in: autk-map/src/layer.ts:98
+Defined in: [autk-map/src/layer.ts:98](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer.ts#L98)
 
 Current render configuration and interaction flags.
 
@@ -124,7 +124,7 @@ The current mutable render-state object for this layer.
 
 > **get** **pendingTiles**(): `number`
 
-Defined in: autk-map/src/layer-tiles.ts:200
+Defined in: [autk-map/src/layer-tiles.ts:200](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer-tiles.ts#L200)
 
 Tiles waiting or loading, for diagnostics and tests.
 
@@ -140,7 +140,7 @@ Tiles waiting or loading, for diagnostics and tests.
 
 > **get** **pickingRevision**(): `number`
 
-Defined in: autk-map/src/layer.ts:40
+Defined in: [autk-map/src/layer.ts:40](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer.ts#L40)
 
 Changes when geometry or per-feature visibility changes picking pixels.
 
@@ -160,7 +160,7 @@ Changes when geometry or per-feature visibility changes picking pixels.
 
 > **get** **source**(): [`ResolvedTileSource`](../interfaces/ResolvedTileSource.md)
 
-Defined in: autk-map/src/layer-tiles.ts:161
+Defined in: [autk-map/src/layer-tiles.ts:161](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer-tiles.ts#L161)
 
 The resolved tile source.
 
@@ -176,7 +176,7 @@ The resolved tile source.
 
 > **get** **stats**(): [`TileLayerStats`](../interfaces/TileLayerStats.md)
 
-Defined in: autk-map/src/layer-tiles.ts:171
+Defined in: [autk-map/src/layer-tiles.ts:171](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer-tiles.ts#L171)
 
 What the layer is doing now: the last selection, the requests and the cache. Cheap to read; does not trigger rendering.
 
@@ -192,7 +192,7 @@ What the layer is doing now: the last selection, the requests and the cache. Che
 
 > **get** **supportsColorMap**(): `boolean`
 
-Defined in: autk-map/src/layer-tiles.ts:204
+Defined in: [autk-map/src/layer-tiles.ts:204](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer-tiles.ts#L204)
 
 Whether scalar/thematic coloring and its legend apply to the current payload.
 
@@ -212,7 +212,7 @@ Whether scalar/thematic coloring and its legend apply to the current payload.
 
 > **get** **supportsHighlight**(): `boolean`
 
-Defined in: autk-map/src/layer.ts:81
+Defined in: [autk-map/src/layer.ts:81](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer.ts#L81)
 
 Indicates whether this layer supports feature highlighting.
 
@@ -237,7 +237,7 @@ updates to control per-feature emphasis during rendering.
 
 > **get** **supportsPicking**(): `boolean`
 
-Defined in: autk-map/src/layer.ts:71
+Defined in: [autk-map/src/layer.ts:71](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer.ts#L71)
 
 Indicates whether this layer supports picking interactions.
 
@@ -260,7 +260,7 @@ stable component ids that can be resolved back to features.
 
 > **createPipeline**(`renderer`): `void`
 
-Defined in: autk-map/src/layer-tiles.ts:206
+Defined in: [autk-map/src/layer-tiles.ts:206](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer-tiles.ts#L206)
 
 Initializes GPU resources and pipeline objects for this layer.
 
@@ -293,7 +293,7 @@ passes.
 
 > **destroy**(): `void`
 
-Defined in: autk-map/src/layer-tiles.ts:349
+Defined in: [autk-map/src/layer-tiles.ts:349](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer-tiles.ts#L349)
 
 Releases resources owned by this layer.
 
@@ -317,7 +317,7 @@ Never throws.
 
 > **makeLayerDataDirty**(): `void`
 
-Defined in: autk-map/src/layer.ts:161
+Defined in: [autk-map/src/layer.ts:161](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer.ts#L161)
 
 Marks layer data buffers as stale for the next render pass.
 
@@ -341,7 +341,7 @@ Never throws.
 
 > **makeLayerRenderInfoDirty**(): `void`
 
-Defined in: autk-map/src/layer.ts:173
+Defined in: [autk-map/src/layer.ts:173](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer.ts#L173)
 
 Marks render uniforms and render-state as stale for the next render pass.
 
@@ -365,7 +365,7 @@ Never throws.
 
 > **prepareRender**(`camera`, `targetViewport?`, `terrain?`): `void`
 
-Defined in: autk-map/src/layer-tiles.ts:266
+Defined in: [autk-map/src/layer-tiles.ts:266](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer-tiles.ts#L266)
 
 Runs any offscreen or prepass work required before the shared main pass.
 
@@ -404,7 +404,7 @@ implementation does nothing.
 
 > **renderPass**(`camera`, `passEncoder`): `void`
 
-Defined in: autk-map/src/layer-tiles.ts:324
+Defined in: [autk-map/src/layer-tiles.ts:324](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer-tiles.ts#L324)
 
 Executes the regular render pass for this layer.
 
@@ -441,7 +441,7 @@ Encodes this layer's draw commands into the provided render pass.
 
 > **renderPickingPass**(`_camera`, `_passEncoder?`): `void`
 
-Defined in: autk-map/src/layer.ts:233
+Defined in: [autk-map/src/layer.ts:233](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer.ts#L233)
 
 Executes the picking render pass.
 
@@ -477,7 +477,7 @@ Renders picking data when supported. Otherwise does nothing.
 
 > **renderTerrainUnderlay**(`camera`, `passEncoder`): `void`
 
-Defined in: autk-map/src/layer-tiles.ts:338
+Defined in: [autk-map/src/layer-tiles.ts:338](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer-tiles.ts#L338)
 
 Paints the flat imagery behind the terrain mesh with independent per-draw GPU buffers.
 
@@ -501,7 +501,7 @@ Paints the flat imagery behind the terrain mesh with independent per-draw GPU bu
 
 > **setChangeListener**(`listener`): `void`
 
-Defined in: autk-map/src/layer.ts:153
+Defined in: [autk-map/src/layer.ts:153](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer.ts#L153)
 
 Registers the callback run whenever this layer marks itself dirty.
 
@@ -536,7 +536,7 @@ Never throws.
 
 > **setSelection**(`_ids`): `void`
 
-Defined in: autk-map/src/layer.ts:245
+Defined in: [autk-map/src/layer.ts:245](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer.ts#L245)
 
 Replaces the highlighted feature selection.
 
@@ -568,7 +568,7 @@ Updates highlight state when supported. Otherwise does nothing.
 
 > **setSkipped**(`_ids`): `void`
 
-Defined in: autk-map/src/layer.ts:257
+Defined in: [autk-map/src/layer.ts:257](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer.ts#L257)
 
 Applies a skip mask to the provided component ids.
 
@@ -600,7 +600,7 @@ nothing.
 
 > **updateLayerInfo**(`info`): `void`
 
-Defined in: autk-map/src/layer.ts:107
+Defined in: [autk-map/src/layer.ts:107](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer.ts#L107)
 
 Updates layer metadata and marks geometry-dependent resources dirty.
 
@@ -632,7 +632,7 @@ Never throws.
 
 > **updateLayerRenderInfo**(`info`): `void`
 
-Defined in: autk-map/src/layer-tiles.ts:251
+Defined in: [autk-map/src/layer-tiles.ts:251](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer-tiles.ts#L251)
 
 Updates render state. Hiding the layer cancels the work that was in
 progress, because a hidden layer is skipped by the render loop and would

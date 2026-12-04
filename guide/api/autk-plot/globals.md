@@ -1,6 +1,6 @@
 # autk-plot
 
-> Version: `5.0.0-rc.1`
+> Version: `5.0.0-rc.3`
 
 ## Enumerations
 
@@ -146,6 +146,7 @@
 - [image](functions/image.md)
 - [indexedBins](functions/indexedBins.md)
 - [markId](functions/markId.md)
+- [numberOfKey](functions/numberOfKey.md)
 - [reduceBuckets](functions/reduceBuckets.md)
 - [registeredPlot](functions/registeredPlot.md)
 - [registeredTransform](functions/registeredTransform.md)

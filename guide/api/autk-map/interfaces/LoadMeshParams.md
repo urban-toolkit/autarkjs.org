@@ -1,6 +1,6 @@
 # Interface: LoadMeshParams
 
-Defined in: autk-map/src/api.ts:164
+Defined in: [autk-map/src/api.ts:167](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L167)
 
 Parameters for loading a prebuilt triangle mesh directly.
 
@@ -15,7 +15,7 @@ the same logical mesh parts.
 
 > **components**: `LayerComponent`[]
 
-Defined in: autk-map/src/api.ts:178
+Defined in: [autk-map/src/api.ts:181](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L181)
 
 Per-component metadata aligned with `geometry`.
 
@@ -28,7 +28,7 @@ with rendered mesh parts.
 
 > **geometry**: `LayerGeometry`[]
 
-Defined in: autk-map/src/api.ts:171
+Defined in: [autk-map/src/api.ts:174](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L174)
 
 Mesh geometry in map-local coordinates.
 
@@ -41,7 +41,7 @@ shared origin.
 
 > `optional` **thematic?**: [`LayerThematic`](LayerThematic.md)[]
 
-Defined in: autk-map/src/api.ts:185
+Defined in: [autk-map/src/api.ts:188](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L188)
 
 Optional thematic values aligned one-to-one with `components`.
 
@@ -54,7 +54,7 @@ the same index.
 
 > `optional` **type?**: `"buildings"`
 
-Defined in: autk-map/src/api.ts:191
+Defined in: [autk-map/src/api.ts:194](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L194)
 
 Mesh render type.
 

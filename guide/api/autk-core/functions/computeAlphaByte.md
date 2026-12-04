@@ -2,7 +2,7 @@
 
 > **computeAlphaByte**(`value`, `context`): `number`
 
-Defined in: transfer-function.ts:146
+Defined in: [transfer-function.ts:146](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/transfer-function.ts#L146)
 
 Computes alpha as an 8-bit channel value for a scalar value.
 

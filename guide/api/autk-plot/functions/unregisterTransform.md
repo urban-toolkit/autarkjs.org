@@ -2,7 +2,7 @@
 
 > **unregisterTransform**(`name`): `boolean`
 
-Defined in: transforms/registry.ts:201
+Defined in: [transforms/registry.ts:201](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/registry.ts#L201)
 
 Removes a transform from the registry.
 

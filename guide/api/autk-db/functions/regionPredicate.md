@@ -2,7 +2,7 @@
 
 > **regionPredicate**(`ring`, `target`, `crs?`): `string`
 
-Defined in: autk-db/src/selection-sql.ts:158
+Defined in: [autk-db/src/selection-sql.ts:158](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/selection-sql.ts#L158)
 
 The condition "the point/geometry in these columns is inside this ring": the bounding box first (cheap), then the
 exact `ST_Covers` test. A point on the ring counts as inside (`ST_Covers`), as with `pointInRing` in `autk-core`.

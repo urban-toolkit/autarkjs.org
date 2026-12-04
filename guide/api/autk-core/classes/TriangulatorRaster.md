@@ -1,6 +1,6 @@
 # Class: TriangulatorRaster
 
-Defined in: triangulator-raster.ts:25
+Defined in: [triangulator-raster.ts:25](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/triangulator-raster.ts#L25)
 
 Builds textured mesh geometry for GeoTIFF raster layers.
 
@@ -25,7 +25,7 @@ UVs spanning `[0, 1]` to match normalized texture coordinates.
 
 > `static` **buildMesh**(`geotiff`, `origin`): \[[`LayerGeometry`](../interfaces/LayerGeometry.md)[], [`LayerComponent`](../interfaces/LayerComponent.md)[]\]
 
-Defined in: triangulator-raster.ts:36
+Defined in: [triangulator-raster.ts:36](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/triangulator-raster.ts#L36)
 
 Builds a single textured quad covering the raster bounding box.
 

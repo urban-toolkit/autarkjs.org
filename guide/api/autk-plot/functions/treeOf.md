@@ -2,7 +2,7 @@
 
 > **treeOf**(`rows`): `HierarchyNode`\<[`TreeDatum`](../type-aliases/TreeDatum.md)\>
 
-Defined in: plots/hierarchy-tree.ts:27
+Defined in: [plots/hierarchy-tree.ts:27](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plots/hierarchy-tree.ts#L27)
 
 Builds a d3 hierarchy from the rows of the `hierarchy` preset.
 

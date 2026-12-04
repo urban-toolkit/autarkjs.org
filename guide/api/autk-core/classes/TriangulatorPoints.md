@@ -1,6 +1,6 @@
 # Class: TriangulatorPoints
 
-Defined in: triangulator-points.ts:31
+Defined in: [triangulator-points.ts:31](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/triangulator-points.ts#L31)
 
 Converts point-based GeoJSON features into packed point instances.
 
@@ -24,7 +24,7 @@ skipping unsupported features with a warning.
 
 > `static` **buildInstances**(`geojson`, `origin`): [`PointInstancesData`](../interfaces/PointInstancesData.md)
 
-Defined in: triangulator-points.ts:40
+Defined in: [triangulator-points.ts:40](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/triangulator-points.ts#L40)
 
 Builds point-instance data for a feature collection.
 

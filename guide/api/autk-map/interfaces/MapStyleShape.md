@@ -1,6 +1,6 @@
 # Interface: MapStyleShape
 
-Defined in: autk-map/src/map-style.ts:39
+Defined in: [autk-map/src/map-style.ts:39](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map-style.ts#L39)
 
 Semantic color slots required by a map style.
 
@@ -14,7 +14,7 @@ interface.
 
 > **background**: `` `#${string}` ``
 
-Defined in: autk-map/src/map-style.ts:40
+Defined in: [autk-map/src/map-style.ts:40](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map-style.ts#L40)
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: autk-map/src/map-style.ts:40
 
 > **buildings**: `` `#${string}` ``
 
-Defined in: autk-map/src/map-style.ts:45
+Defined in: [autk-map/src/map-style.ts:45](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map-style.ts#L45)
 
 ***
 
@@ -30,7 +30,7 @@ Defined in: autk-map/src/map-style.ts:45
 
 > **parks**: `` `#${string}` ``
 
-Defined in: autk-map/src/map-style.ts:42
+Defined in: [autk-map/src/map-style.ts:42](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map-style.ts#L42)
 
 ***
 
@@ -38,7 +38,7 @@ Defined in: autk-map/src/map-style.ts:42
 
 > **points**: `` `#${string}` ``
 
-Defined in: autk-map/src/map-style.ts:46
+Defined in: [autk-map/src/map-style.ts:46](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map-style.ts#L46)
 
 ***
 
@@ -46,7 +46,7 @@ Defined in: autk-map/src/map-style.ts:46
 
 > **polygons**: `` `#${string}` ``
 
-Defined in: autk-map/src/map-style.ts:48
+Defined in: [autk-map/src/map-style.ts:48](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map-style.ts#L48)
 
 ***
 
@@ -54,7 +54,7 @@ Defined in: autk-map/src/map-style.ts:48
 
 > **polylines**: `` `#${string}` ``
 
-Defined in: autk-map/src/map-style.ts:47
+Defined in: [autk-map/src/map-style.ts:47](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map-style.ts#L47)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: autk-map/src/map-style.ts:47
 
 > **roads**: `` `#${string}` ``
 
-Defined in: autk-map/src/map-style.ts:44
+Defined in: [autk-map/src/map-style.ts:44](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map-style.ts#L44)
 
 ***
 
@@ -70,7 +70,7 @@ Defined in: autk-map/src/map-style.ts:44
 
 > **surface**: `` `#${string}` ``
 
-Defined in: autk-map/src/map-style.ts:41
+Defined in: [autk-map/src/map-style.ts:41](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map-style.ts#L41)
 
 ***
 
@@ -78,4 +78,4 @@ Defined in: autk-map/src/map-style.ts:41
 
 > **water**: `` `#${string}` ``
 
-Defined in: autk-map/src/map-style.ts:43
+Defined in: [autk-map/src/map-style.ts:43](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map-style.ts#L43)

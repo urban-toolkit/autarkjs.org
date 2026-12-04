@@ -47,7 +47,7 @@ await grammar.run(spec)
 
 <div class="package-page">
 
-<h1 id="autk-grammar" class="package-title">autk-grammar <a class="pkg-badge" href="https://www.npmjs.com/package/@urban-toolkit/autk-grammar"><img alt="autk-grammar npm version" src="https://img.shields.io/badge/npm-v5.6.0-f43f5e?logo=npm&labelColor=111827"></a></h1>
+<h1 id="autk-grammar" class="package-title">autk-grammar <a class="pkg-badge" href="https://www.npmjs.com/package/@urban-toolkit/autk-grammar"><img alt="autk-grammar npm version" src="https://img.shields.io/npm/v/@urban-toolkit/autk-grammar?label=&color=f43f5e&logo=npm&labelColor=111827"></a></h1>
 
 `autk-grammar` lets you build an urban visual analytics application from a single declarative **spec**. Instead of calling [`autk-db`](/autk-db/), [`autk-compute`](/autk-compute/), [`autk-map`](/autk-map/), and [`autk-plot`](/autk-plot/) yourself, you describe the data to load, the computations to run, and the maps and plots to draw, and the grammar wires them together, including linked selections between maps and plots.
 
@@ -61,16 +61,12 @@ await grammar.run(spec)
 
 The grammar itself is tool-agnostic: `autk-grammar` is the adapter that runs it on Autark. The source code is on [GitHub](https://github.com/urban-toolkit/autk-grammar).
 
-:::warning Grammar runtime compatibility
-These Grammar examples use `autk-grammar@5.6.0` and its isolated Autark **4.1.1** dependencies. They have not been ported to the direct Autark **5.0.0-rc.1** APIs documented elsewhere on this site. Do not force RC dependencies into this Grammar version: its `coordinateFormat`, picking, and constructor contracts differ. A compatible upstream Grammar release is required before the two runtimes can be unified.
-:::
-
 ## Package installation
 
 To install `autk-grammar`, you must install its [NPM package](https://www.npmjs.com/package/@urban-toolkit/autk-grammar). It brings the Autark packages it needs as dependencies.
 
 ```bash
-npm install @urban-toolkit/autk-grammar@5.6.0
+npm install @urban-toolkit/autk-grammar
 ```
 
 ## Quick start
@@ -197,8 +193,7 @@ A heatmap's grid has one band per entry of `groupBy`, in order, each read on the
 
 - **Without `groupBy`,** the grid has one band, which counts the rows near each cell, as `groupBy: [{ column: '*', aggregateFn: 'count' }]` does: it is read as `count.<joinDataRef>`.
 - **An entry of `groupBy` without `aggregateFn` is refused,** as `collect` is, since nothing would combine the rows near a cell into its one value. The message names the heatmap and the entry's column.
-- **`count` and `weighted` bands** hold their values on every autk-db release.
-- **`avg`, `sum`, `min`, and `max` bands read 0 in every cell, for any column,** on autk-db 4.1.1, which this site runs. [urban-toolkit/autark#132](https://github.com/urban-toolkit/autark/pull/132) fixes it for Autark's next autk-db release.
+- **`count`, `sum`, `avg`, `min`, `max`, and `weighted` bands** are all supported by `autk-db`.
 
 ```ts
 data: [
@@ -214,7 +209,7 @@ map: { layerRefs: [{ dataRef: 'neighborhoods' }, { dataRef: 'heat', getFnv: 'cou
 An entry of a join's or a heatmap's `groupBy` can add `normalize: true`.
 
 - A join then also writes the value rescaled from 0 to 1 across the features, under its key with `_norm` added: `sjoin.count.noise_norm` beside `sjoin.count.noise`.
-- A heatmap asks for its band's values rescaled from 0 to 1 across the cells, read as `<aggregateFn>.<table>_norm`. This needs an autk-db with [urban-toolkit/autark#132](https://github.com/urban-toolkit/autark/pull/132). autk-db 4.1.1, which this site runs, builds the band from the values as they are, under the name it has without `normalize`. A layer can also name a band by its id, `band_1`, `band_2`, and so on, one per entry of `groupBy`, in order.
+- A heatmap writes its band's values rescaled from 0 to 1 across the cells, read as `<aggregateFn>.<table>_norm`. A layer can also name a band by its id, `band_1`, `band_2`, and so on, one per entry of `groupBy`, in order.
 
 ```ts
 { type: 'join', dataRef: 'neighborhoods', joinDataRef: 'noise', groupBy: [{ column: 'Unique Key', aggregateFn: 'count', normalize: true }] }
@@ -528,6 +523,7 @@ A map spec has a `layerRefs` array, drawn in order, bottom first, apart from sur
 | `showUi` | `false` hides the map's menu of layers and its legend. See [Map controls](#map-controls). |
 | `terrain` | Raises the ground to the heights of a raster band. See [Terrain](#terrain). |
 | `camera` | Where the map looks from, and a tour the view takes: see [Camera](#camera). |
+| `basemap` | Web map tiles drawn beneath the layers: see [Basemaps](#basemaps). |
 | `workspace` | [Workspace](#workspaces) the map reads its layers' tables from. |
 | `layerRefs` | Layers to draw, with the fields below. |
 
@@ -549,6 +545,7 @@ Each layer in `layerRefs` takes:
 | `defaultFnv` | Value the grammar's deck.gl adapter uses when a feature has no value. autk-grammar ignores it. |
 | `colorMapInterpolator` | A `ColorMapInterpolator` value, for example `ColorMapInterpolator.SEQ_REDS` or `ColorMapInterpolator.CAT_OBSERVABLE10`. |
 | `colorMapDomain`, `catchAllCategory` | For categorical data: the categories to keep, and the label for everything else. |
+| `colorMapCategoryColors` | Custom `'#rrggbb'` color per category in `colorMapDomain`, in order. Mutually exclusive with `colorMapInterpolator`. |
 | `normalization` | `{ mode: NormalizationMode.PERCENTILE, lowerPercentile, upperPercentile }` or `{ mode: NormalizationMode.MIN_MAX }`. |
 | `colorMapRange` | `[low, high]`, with low less than high: the ends of the colormap, in place of the layer's own lowest and highest values, so layers and maps that share a range color the same value alike. Raster and vector layers. On a raster layer, `colorMapCenter` sits between the ends and `colorMapReverse` runs from high to low. Not with `colorMapDomain`. |
 | `colorMapCenter` | Raster layers: the value at the middle of the colormap, which then reaches as far below it as above it. |
@@ -660,9 +657,20 @@ map: { terrain: { dataRef: 'elevation' }, camera: { zoom: 10, pitch: 60, bearing
 
 See the [Terrain](/grammar/examples/map-terrain) example, which raises Manhattan to its elevation.
 
+### Basemaps
+
+A map's `basemap` draws web map tiles underneath the vector and raster layers, fetched as the camera moves. Use a preset string (`'esriWorldImagery'`, `'openStreetMap'`, `'osmLight'`, `'osmDark'`) or an object `{ source, opacity?, title? }` where `source` is a preset or `{ urlTemplate, attribution }`. The tiles are placed from the map's first layer or its terrain, so the map needs at least one of them. The basemap appears in the map's layer list under `title` (`'Basemap'` by default, which must differ from the map's layer titles and `dataRef`s) and shows its provider attribution.
+
+```ts
+map: {
+  basemap: { source: 'esriWorldImagery', opacity: 0.85, title: 'Satellite' },
+  layerRefs: [{ dataRef: 'neighborhoods', opacity: 0.5 }],
+}
+```
+
 ### Map styles
 
-A map's `style` names one of autk-map's styles, `'apple'` by default. autk-map 4.1.1, which this site runs, has `'apple'`, `'default'`, `'light'`, `'google'`, `'osm'`, and `'poster'`, and draws a name it does not know in `'apple'`. A `style` can also give the colors of a style of your own, each `'#rrggbb'`. autk-map takes a style only whole, so a run refuses one that lacks any of the nine colors:
+A map's `style` names one of autk-map's styles, `'apple'` by default: `'apple'`, `'default'`, `'light'`, `'dark'`, `'google'`, and `'osm'`. A `style` can also give the colors of a style of your own, each `'#rrggbb'`. autk-map takes a style only whole, so a run refuses one that lacks any of the nine colors:
 
 | Color | Description |
 |---|---|
@@ -765,7 +773,7 @@ map: { layerRefs: [{ dataRef: 'neighborhoods', isPick: true, pickedComps: [0, 4]
 
 ### Hidden features
 
-A layer's `skippedComps` lists the features it hides, by their positions among the features it draws, as `map:picking` events and `highlightOnMap` give them: a filter the map applies as it is drawn. It hides features of every layer of polygons, lines, points, or buildings. A run refuses it on a raster layer, and a position that is not a whole number from 0 or is past the last feature the layer draws. With autk-map 4.1.1, which this site runs, a hidden feature of a polygons or buildings layer can still be picked.
+A layer's `skippedComps` lists the features it hides, by their positions among the features it draws, as `map:picking` events and `highlightOnMap` give them: a filter the map applies as it is drawn. It hides features of every layer of polygons, lines, points, or buildings. A run refuses it on a raster layer, and a position that is not a whole number from 0 or is past the last feature the layer draws. Hidden features are neither drawn nor picked.
 
 ```ts
 map: { layerRefs: [{ dataRef: 'neighborhoods', skippedComps: [2, 5] }] }
