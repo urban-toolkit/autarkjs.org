@@ -1,6 +1,6 @@
 # Interface: CsvLatLngGeometryColumns
 
-Defined in: [autk-db/src/use-cases/load-csv/interfaces.ts:24](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/load-csv/interfaces.ts#L24)
+Defined in: [autk-db/src/use-cases/load-csv/interfaces.ts:24](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/use-cases/load-csv/interfaces.ts#L24)
 
 Describes how to build point geometry from explicit latitude and longitude columns.
 
@@ -21,7 +21,7 @@ const geometryColumns: CsvLatLngGeometryColumns = {
 
 > **latColumnName**: `string`
 
-Defined in: [autk-db/src/use-cases/load-csv/interfaces.ts:26](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/load-csv/interfaces.ts#L26)
+Defined in: [autk-db/src/use-cases/load-csv/interfaces.ts:26](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/use-cases/load-csv/interfaces.ts#L26)
 
 Name of the column that stores latitude values used to create point geometries.
 
@@ -31,6 +31,6 @@ Name of the column that stores latitude values used to create point geometries.
 
 > **longColumnName**: `string`
 
-Defined in: [autk-db/src/use-cases/load-csv/interfaces.ts:28](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/load-csv/interfaces.ts#L28)
+Defined in: [autk-db/src/use-cases/load-csv/interfaces.ts:28](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/use-cases/load-csv/interfaces.ts#L28)
 
 Name of the column that stores longitude values used to create point geometries.

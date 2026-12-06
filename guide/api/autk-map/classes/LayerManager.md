@@ -1,6 +1,6 @@
 # Class: LayerManager
 
-Defined in: [autk-map/src/layer-manager.ts:43](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer-manager.ts#L43)
+Defined in: [autk-map/src/layer-manager.ts:43](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/layer-manager.ts#L43)
 
 Manages all map layers as a single ordered list.
 
@@ -27,7 +27,7 @@ buildings still render in a separate 3D pass.
 
 > **get** **bounds**(): [`MapBounds`](../type-aliases/MapBounds.md) \| `undefined`
 
-Defined in: [autk-map/src/layer-manager.ts:75](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer-manager.ts#L75)
+Defined in: [autk-map/src/layer-manager.ts:75](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/layer-manager.ts#L75)
 
 World-space bounds `[minX, minY, maxX, maxY]` of the collection that set the origin, or `undefined` before one
 is loaded or when it had no coordinates.
@@ -44,7 +44,7 @@ is loaded or when it had no coordinates.
 
 > **get** **hasOrigin**(): `boolean`
 
-Defined in: [autk-map/src/layer-manager.ts:69](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer-manager.ts#L69)
+Defined in: [autk-map/src/layer-manager.ts:69](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/layer-manager.ts#L69)
 
 Indicates whether the shared scene origin has been initialized.
 
@@ -60,7 +60,7 @@ Indicates whether the shared scene origin has been initialized.
 
 > **get** **layers**(): [`Layer`](Layer.md)[]
 
-Defined in: [autk-map/src/layer-manager.ts:58](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer-manager.ts#L58)
+Defined in: [autk-map/src/layer-manager.ts:58](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/layer-manager.ts#L58)
 
 Registered layers in the order they are drawn, bottom first.
 
@@ -76,7 +76,7 @@ Registered layers in the order they are drawn, bottom first.
 
 > **get** **origin**(): `number`[]
 
-Defined in: [autk-map/src/layer-manager.ts:61](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer-manager.ts#L61)
+Defined in: [autk-map/src/layer-manager.ts:61](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/layer-manager.ts#L61)
 
 World-space origin derived from the current bounding box center.
 
@@ -90,7 +90,7 @@ World-space origin derived from the current bounding box center.
 
 > **addLayer**(`layerInfo`, `layerRender`, `layerData`): [`Layer`](Layer.md) \| `null`
 
-Defined in: [autk-map/src/layer-manager.ts:113](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer-manager.ts#L113)
+Defined in: [autk-map/src/layer-manager.ts:113](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/layer-manager.ts#L113)
 
 Creates, registers, and reorders a layer based on `layerInfo.typeLayer`.
 
@@ -130,7 +130,7 @@ Never throws. Duplicate ids log an error and return `null`.
 
 > **addTileLayer**(`layerInfo`, `layerRender`, `options`): [`TileLayer`](TileLayer.md) \| `null`
 
-Defined in: [autk-map/src/layer-manager.ts:140](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer-manager.ts#L140)
+Defined in: [autk-map/src/layer-manager.ts:140](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/layer-manager.ts#L140)
 
 Adds a tile layer.
 
@@ -172,7 +172,7 @@ If the tile source is invalid.
 
 > **clear**(): `void`
 
-Defined in: [autk-map/src/layer-manager.ts:97](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer-manager.ts#L97)
+Defined in: [autk-map/src/layer-manager.ts:97](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/layer-manager.ts#L97)
 
 Clears all registered layers and resets scene origin metadata.
 
@@ -186,7 +186,7 @@ Clears all registered layers and resets scene origin metadata.
 
 > **initializeOrigin**(`collection`): `void`
 
-Defined in: [autk-map/src/layer-manager.ts:84](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer-manager.ts#L84)
+Defined in: [autk-map/src/layer-manager.ts:84](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/layer-manager.ts#L84)
 
 Computes the shared scene origin from the provided collection.
 
@@ -214,7 +214,7 @@ Never throws.
 
 > **removeLayerById**(`layerId`): `void`
 
-Defined in: [autk-map/src/layer-manager.ts:185](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer-manager.ts#L185)
+Defined in: [autk-map/src/layer-manager.ts:185](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/layer-manager.ts#L185)
 
 Removes the layer matching `layerId` and rebuilds the stack.
 
@@ -242,7 +242,7 @@ Never throws.
 
 > **resetOrigin**(): `void`
 
-Defined in: [autk-map/src/layer-manager.ts:91](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer-manager.ts#L91)
+Defined in: [autk-map/src/layer-manager.ts:91](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/layer-manager.ts#L91)
 
 Resets the shared scene origin and bounds (used on failed initial loads or teardown).
 
@@ -256,7 +256,7 @@ Resets the shared scene origin and bounds (used on failed initial loads or teard
 
 > **searchByLayerId**(`layerId`): [`Layer`](Layer.md) \| `null`
 
-Defined in: [autk-map/src/layer-manager.ts:204](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer-manager.ts#L204)
+Defined in: [autk-map/src/layer-manager.ts:204](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/layer-manager.ts#L204)
 
 Returns the layer with the given `layerId`, or `null` if not found.
 
@@ -284,7 +284,7 @@ Never throws.
 
 > **setLayerOrder**(`ids`): `void`
 
-Defined in: [autk-map/src/layer-manager.ts:173](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer-manager.ts#L173)
+Defined in: [autk-map/src/layer-manager.ts:173](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/layer-manager.ts#L173)
 
 Sets the order the layers are drawn in, bottom first.
 
@@ -318,7 +318,7 @@ Never throws.
 
 > **visibleAttribution**(): [`TileCredit`](../interfaces/TileCredit.md)[]
 
-Defined in: [autk-map/src/layer-manager.ts:214](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/layer-manager.ts#L214)
+Defined in: [autk-map/src/layer-manager.ts:214](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/layer-manager.ts#L214)
 
 Credits of the tile layers that are drawn, without repeats. A hidden or
 removed layer is no longer credited.

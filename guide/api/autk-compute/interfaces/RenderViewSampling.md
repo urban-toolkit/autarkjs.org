@@ -1,6 +1,6 @@
 # Interface: RenderViewSampling
 
-Defined in: [api.ts:35](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-compute/src/api.ts#L35)
+Defined in: [api.ts:35](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-compute/src/api.ts#L35)
 
 Controls how camera viewpoints are sampled from each derived origin.
 
@@ -10,7 +10,7 @@ Controls how camera viewpoints are sampled from each derived origin.
 
 > `optional` **azimuthOffsetDeg?**: `number`
 
-Defined in: [api.ts:40](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-compute/src/api.ts#L40)
+Defined in: [api.ts:40](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-compute/src/api.ts#L40)
 
 Starting azimuth in degrees for the first sample.
 
@@ -26,7 +26,7 @@ Starting azimuth in degrees for the first sample.
 
 > `optional` **directions?**: `number`
 
-Defined in: [api.ts:37](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-compute/src/api.ts#L37)
+Defined in: [api.ts:37](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-compute/src/api.ts#L37)
 
 Number of horizontal render directions per feature; values below 1 are clamped to 1.
 
@@ -36,7 +36,7 @@ Number of horizontal render directions per feature; values below 1 are clamped t
 
 > `optional` **pitchDeg?**: `number`
 
-Defined in: [api.ts:43](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-compute/src/api.ts#L43)
+Defined in: [api.ts:43](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-compute/src/api.ts#L43)
 
 Shared vertical pitch in degrees applied to every sample.
 

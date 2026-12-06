@@ -2,7 +2,7 @@
 
 > **UpdateStrategy** = `"replace"` \| `"update"`
 
-Defined in: [autk-db/src/use-cases/update-table/interfaces.ts:14](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/update-table/interfaces.ts#L14)
+Defined in: [autk-db/src/use-cases/update-table/interfaces.ts:14](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/use-cases/update-table/interfaces.ts#L14)
 
 Strategy for replacing or updating an existing table.
 

@@ -1,6 +1,6 @@
 # Interface: LayerInfo
 
-Defined in: [autk-map/src/types-layers.ts:30](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/types-layers.ts#L30)
+Defined in: [autk-map/src/types-layers.ts:30](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/types-layers.ts#L30)
 
 Static metadata used to identify and order a layer in the map stack.
 
@@ -10,7 +10,7 @@ Static metadata used to identify and order a layer in the map stack.
 
 > **id**: `string`
 
-Defined in: [autk-map/src/types-layers.ts:32](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/types-layers.ts#L32)
+Defined in: [autk-map/src/types-layers.ts:32](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/types-layers.ts#L32)
 
 Stable layer identifier used for lookup and updates.
 
@@ -20,6 +20,6 @@ Stable layer identifier used for lookup and updates.
 
 > **typeLayer**: `LayerType`
 
-Defined in: [autk-map/src/types-layers.ts:34](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/types-layers.ts#L34)
+Defined in: [autk-map/src/types-layers.ts:34](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/types-layers.ts#L34)
 
 Semantic layer type and geometry family handled by the layer.

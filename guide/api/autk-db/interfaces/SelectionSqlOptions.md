@@ -1,6 +1,6 @@
 # Interface: SelectionSqlOptions
 
-Defined in: [autk-db/src/selection-sql.ts:43](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/selection-sql.ts#L43)
+Defined in: [autk-db/src/selection-sql.ts:43](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/selection-sql.ts#L43)
 
 What `selectionSql` reads from the selection.
 
@@ -10,7 +10,7 @@ What `selectionSql` reads from the selection.
 
 > `optional` **at?**: `string`[]
 
-Defined in: [autk-db/src/selection-sql.ts:45](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/selection-sql.ts#L45)
+Defined in: [autk-db/src/selection-sql.ts:45](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/selection-sql.ts#L45)
 
 Names (keys of the layout) where a row must be in the selection's places; with several, in any of them.
 
@@ -20,7 +20,7 @@ Names (keys of the layout) where a row must be in the selection's places; with s
 
 > `optional` **flow?**: \[`from`: `string`, `to`: `string`\]
 
-Defined in: [autk-db/src/selection-sql.ts:47](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/selection-sql.ts#L47)
+Defined in: [autk-db/src/selection-sql.ts:47](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/selection-sql.ts#L47)
 
 Names of a flow's start and end, to include the selection's flows: `['pickup', 'dropoff']`.
 
@@ -30,7 +30,7 @@ Names of a flow's start and end, to include the selection's flows: `['pickup', '
 
 > `optional` **region?**: (`ring`, `at`, `columns`) => `string`
 
-Defined in: [autk-db/src/selection-sql.ts:53](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/selection-sql.ts#L53)
+Defined in: [autk-db/src/selection-sql.ts:53](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/selection-sql.ts#L53)
 
 Writes the condition for a region instead of `regionPredicate`. A page that asks about the same region many
 times can compute its rows once into a table and return `trip_id IN (SELECT trip_id FROM that_table)`.

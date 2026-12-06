@@ -1,6 +1,6 @@
 # autk-map
 
-> Version: `5.0.0-rc.3`
+> Version: `5.0.0`
 
 ## Enumerations
 
@@ -24,6 +24,7 @@
 
 - [ElevationValidationOptions](interfaces/ElevationValidationOptions.md)
 - [ElevationValidationStats](interfaces/ElevationValidationStats.md)
+- [FitBoundsOptions](interfaces/FitBoundsOptions.md)
 - [FrameStatsSnapshot](interfaces/FrameStatsSnapshot.md)
 - [LayerColormap](interfaces/LayerColormap.md)
 - [LayerData](interfaces/LayerData.md)

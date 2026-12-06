@@ -1,6 +1,6 @@
 # Interface: UpdateRasterParams
 
-Defined in: [autk-map/src/api.ts:205](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L205)
+Defined in: [autk-map/src/api.ts:214](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/api.ts#L214)
 
 Parameters for updating a raster layer's values.
 
@@ -15,7 +15,7 @@ to draw the bands as a true-color RGB image.
 
 > **collection**: `FeatureCollection`\<`Geometry` \| `null`\>
 
-Defined in: [autk-map/src/api.ts:209](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L209)
+Defined in: [autk-map/src/api.ts:218](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/api.ts#L218)
 
 GeoTIFF-derived feature collection containing raster payload data.
 
@@ -25,7 +25,7 @@ GeoTIFF-derived feature collection containing raster payload data.
 
 > **property**: `string` \| [`RasterRgbBands`](../type-aliases/RasterRgbBands.md)
 
-Defined in: [autk-map/src/api.ts:219](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L219)
+Defined in: [autk-map/src/api.ts:228](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/api.ts#L228)
 
 Dot-path accessor for the flat raster band array on feature properties.
 
@@ -41,7 +41,7 @@ The bands must have the same length, and the color map and
 
 > `optional` **rgbRange?**: [`RasterRgbRange`](../type-aliases/RasterRgbRange.md)
 
-Defined in: [autk-map/src/api.ts:231](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L231)
+Defined in: [autk-map/src/api.ts:240](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/api.ts#L240)
 
 Band values that map to 0 and 255 for an RGB raster. Defaults to
 `[0, 255]` for 8-bit imagery and to the smallest and largest channel value of complete, finite pixels
@@ -54,7 +54,7 @@ otherwise, so reflectance data may need an explicit range such as
 
 > `optional` **transferFunction?**: `TransferFunction`
 
-Defined in: [autk-map/src/api.ts:224](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L224)
+Defined in: [autk-map/src/api.ts:233](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/api.ts#L233)
 
 Optional transfer function used to derive raster opacity from values.
 Ignored for an RGB raster.

@@ -2,7 +2,7 @@
 
 > **ColorRGB** = `object`
 
-Defined in: [types-colormap.ts:186](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/types-colormap.ts#L186)
+Defined in: [types-colormap.ts:186](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-core/src/types-colormap.ts#L186)
 
 RGBA color representation used by sampling and map styling APIs.
 
@@ -12,7 +12,7 @@ RGBA color representation used by sampling and map styling APIs.
 
 > **alpha**: `number`
 
-Defined in: [types-colormap.ts:194](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/types-colormap.ts#L194)
+Defined in: [types-colormap.ts:194](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-core/src/types-colormap.ts#L194)
 
 Alpha channel value, typically normalized to the 0-1 range.
 
@@ -22,7 +22,7 @@ Alpha channel value, typically normalized to the 0-1 range.
 
 > **b**: `number`
 
-Defined in: [types-colormap.ts:192](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/types-colormap.ts#L192)
+Defined in: [types-colormap.ts:192](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-core/src/types-colormap.ts#L192)
 
 Blue channel value.
 
@@ -32,7 +32,7 @@ Blue channel value.
 
 > **g**: `number`
 
-Defined in: [types-colormap.ts:190](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/types-colormap.ts#L190)
+Defined in: [types-colormap.ts:190](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-core/src/types-colormap.ts#L190)
 
 Green channel value.
 
@@ -42,6 +42,6 @@ Green channel value.
 
 > **r**: `number`
 
-Defined in: [types-colormap.ts:188](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/types-colormap.ts#L188)
+Defined in: [types-colormap.ts:188](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-core/src/types-colormap.ts#L188)
 
 Red channel value.

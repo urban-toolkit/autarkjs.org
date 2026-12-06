@@ -1,6 +1,6 @@
 # Interface: SelectionData
 
-Defined in: [event-emitter.ts:20](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/event-emitter.ts#L20)
+Defined in: [event-emitter.ts:20](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-core/src/event-emitter.ts#L20)
 
 Base payload shared by selection-driven visualization events.
 
@@ -13,6 +13,6 @@ selection interactions follow a consistent contract across the toolkit.
 
 > **selection**: `number`[]
 
-Defined in: [event-emitter.ts:22](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/event-emitter.ts#L22)
+Defined in: [event-emitter.ts:22](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-core/src/event-emitter.ts#L22)
 
 Source feature indices included in the current selection.

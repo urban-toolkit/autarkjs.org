@@ -2,7 +2,7 @@
 
 > **indexedBins**(`labels`, `keys`, `prefix`): `Map`\<`string`, `string`\>
 
-Defined in: [transforms/provenance.ts:50](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/provenance.ts#L50)
+Defined in: [transforms/provenance.ts:50](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/transforms/provenance.ts#L50)
 
 Assigns indexed ids to bins, in mapper order, so empty bins also belong to `D1`.
 

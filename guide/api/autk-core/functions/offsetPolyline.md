@@ -2,7 +2,7 @@
 
 > **offsetPolyline**(`points`, `distance`): \[`number`, `number`\][]
 
-Defined in: [utils-geometry.ts:30](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/utils-geometry.ts#L30)
+Defined in: [utils-geometry.ts:30](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-core/src/utils-geometry.ts#L30)
 
 Builds a closed polygon buffer around a polyline for stroke rendering.
 

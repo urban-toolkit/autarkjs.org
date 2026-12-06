@@ -2,7 +2,7 @@
 
 > **buildCameraMatrices**(`samples`, `origin`, `fovDeg`, `near`, `far`): `Float32Array`
 
-Defined in: [viewpoint.ts:176](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-compute/src/viewpoint.ts#L176)
+Defined in: [viewpoint.ts:176](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-compute/src/viewpoint.ts#L176)
 
 Builds view-projection matrices for sampled viewpoints, shifted by origin.
 

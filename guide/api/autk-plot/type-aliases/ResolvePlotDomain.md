@@ -2,7 +2,7 @@
 
 > **ResolvePlotDomain** = \{(`channel`, `kind`, `field?`): [`NumericPlotDomain`](NumericPlotDomain.md) \| `undefined`; (`channel`, `kind`, `field?`): readonly `string`[] \| `undefined`; (`channel`, `kind`, `field?`): [`PlotScaleDomain`](PlotScaleDomain.md) \| `undefined`; \}
 
-Defined in: [plots/registered.ts:47](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plots/registered.ts#L47)
+Defined in: [plots/registered.ts:47](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plots/registered.ts#L47)
 
 ## Call Signature
 

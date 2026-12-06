@@ -1,6 +1,6 @@
 # Class: AutkMapUi
 
-Defined in: [autk-map/src/map-ui.ts:80](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map-ui.ts#L80)
+Defined in: [autk-map/src/map-ui.ts:80](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map-ui.ts#L80)
 
 Floating DOM UI controller for an `AutkMap` instance.
 
@@ -25,7 +25,7 @@ map.ui.changeActiveLayer(map.layerManager.layers[0] ?? null);
 
 > **new AutkMapUi**(`map`): `AutkMapUi`
 
-Defined in: [autk-map/src/map-ui.ts:120](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map-ui.ts#L120)
+Defined in: [autk-map/src/map-ui.ts:122](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map-ui.ts#L122)
 
 Creates a UI controller bound to a map instance.
 
@@ -51,7 +51,7 @@ Parent map whose canvas, layers, and update APIs are used by the UI.
 
 > **get** **activeLayer**(): [`Layer`](Layer.md) \| `null`
 
-Defined in: [autk-map/src/map-ui.ts:129](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map-ui.ts#L129)
+Defined in: [autk-map/src/map-ui.ts:131](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map-ui.ts#L131)
 
 Layer currently used for legend display and pick activation.
 
@@ -63,7 +63,7 @@ Layer currently used for legend display and pick activation.
 
 > **set** **activeLayer**(`layer`): `void`
 
-Defined in: [autk-map/src/map-ui.ts:131](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map-ui.ts#L131)
+Defined in: [autk-map/src/map-ui.ts:133](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map-ui.ts#L133)
 
 Sets the cached active layer reference used by legend synchronization.
 
@@ -85,7 +85,7 @@ Sets the cached active layer reference used by legend synchronization.
 
 > **get** **map**(): [`AutkMap`](AutkMap.md)
 
-Defined in: [autk-map/src/map-ui.ts:125](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map-ui.ts#L125)
+Defined in: [autk-map/src/map-ui.ts:127](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map-ui.ts#L127)
 
 Parent map reference.
 
@@ -97,7 +97,7 @@ Parent map reference.
 
 > **set** **map**(`map`): `void`
 
-Defined in: [autk-map/src/map-ui.ts:127](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map-ui.ts#L127)
+Defined in: [autk-map/src/map-ui.ts:129](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map-ui.ts#L129)
 
 Updates the parent map reference used by subsequent UI operations.
 
@@ -117,7 +117,7 @@ Updates the parent map reference used by subsequent UI operations.
 
 > **applyConfig**(`config`): `void`
 
-Defined in: [autk-map/src/map-ui.ts:283](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map-ui.ts#L283)
+Defined in: [autk-map/src/map-ui.ts:317](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map-ui.ts#L317)
 
 Applies per-element UI visibility settings, building enabled panels lazily
 and hiding disabled panels without losing map state.
@@ -138,7 +138,7 @@ and hiding disabled panels without losing map state.
 
 > **buildBranding**(): `void`
 
-Defined in: [autk-map/src/map-ui.ts:191](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map-ui.ts#L191)
+Defined in: [autk-map/src/map-ui.ts:225](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map-ui.ts#L225)
 
 Adds linked Autark and provider credits at the bottom left. Branding is
 independent of `showUi`; only the credit strip intercepts pointer events.
@@ -153,7 +153,7 @@ independent of `showUi`; only the credit strip intercepts pointer events.
 
 > **buildUi**(`config?`): `void`
 
-Defined in: [autk-map/src/map-ui.ts:275](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map-ui.ts#L275)
+Defined in: [autk-map/src/map-ui.ts:309](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map-ui.ts#L309)
 
 Builds the map UI overlays according to the active UI configuration.
 
@@ -181,7 +181,7 @@ Ensures the enabled UI DOM structure exists for the current map.
 
 > **changeActiveLayer**(`layer`): `void`
 
-Defined in: [autk-map/src/map-ui.ts:247](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map-ui.ts#L247)
+Defined in: [autk-map/src/map-ui.ts:281](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map-ui.ts#L281)
 
 Activates a layer for picking without overriding an explicit legend selection.
 
@@ -214,7 +214,7 @@ Updates layer render state and refreshes the legend when activation succeeds.
 
 > **destroy**(): `void`
 
-Defined in: [autk-map/src/map-ui.ts:499](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map-ui.ts#L499)
+Defined in: [autk-map/src/map-ui.ts:533](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map-ui.ts#L533)
 
 Removes all UI DOM nodes, listeners, and cached UI state.
 
@@ -233,7 +233,7 @@ Detaches injected elements and clears cached element references.
 
 > **handleLayerRemoved**(`layerId`): `void`
 
-Defined in: [autk-map/src/map-ui.ts:554](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map-ui.ts#L554)
+Defined in: [autk-map/src/map-ui.ts:588](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map-ui.ts#L588)
 
 Clears active-layer UI state after a layer is removed from the map.
 
@@ -260,7 +260,7 @@ Synchronizes legend visibility with the remaining layer state.
 
 > **handleResize**(): `void`
 
-Defined in: [autk-map/src/map-ui.ts:144](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map-ui.ts#L144)
+Defined in: [autk-map/src/map-ui.ts:146](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map-ui.ts#L146)
 
 Repositions floating UI elements to match the canvas location.
 
@@ -280,7 +280,7 @@ Updates the inline position styles of any UI elements that have been built.
 
 > **refreshLayerList**(): `void`
 
-Defined in: [autk-map/src/map-ui.ts:589](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map-ui.ts#L589)
+Defined in: [autk-map/src/map-ui.ts:623](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map-ui.ts#L623)
 
 Rebuilds the layer list when visible layer state changes.
 
@@ -300,7 +300,7 @@ Re-renders the visible layer rows when the submenu is open.
 
 > **refreshLegend**(`layer`): `void`
 
-Defined in: [autk-map/src/map-ui.ts:571](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map-ui.ts#L571)
+Defined in: [autk-map/src/map-ui.ts:605](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map-ui.ts#L605)
 
 Refreshes legend state after layer render settings change.
 
@@ -328,7 +328,7 @@ Recomputes legend visibility and content for the current active layer.
 
 > **refreshSelectionUi**(): `void`
 
-Defined in: [autk-map/src/map-ui.ts:330](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map-ui.ts#L330)
+Defined in: [autk-map/src/map-ui.ts:364](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map-ui.ts#L364)
 
 Synchronizes the vertical icon rail (draw tools and move/undo/delete controls).
 
@@ -342,7 +342,7 @@ Synchronizes the vertical icon rail (draw tools and move/undo/delete controls).
 
 > **setAttribution**(`credits`): `void`
 
-Defined in: [autk-map/src/map-ui.ts:215](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map-ui.ts#L215)
+Defined in: [autk-map/src/map-ui.ts:249](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map-ui.ts#L249)
 
 Sets the data-provider credits shown beside the Autark link. An empty list
 removes provider credits while retaining Autark's credit.
@@ -365,7 +365,7 @@ Credits to show, as plain strings or `{ text, url }` entries.
 
 > **setSelectionStatus**(`message`): `void`
 
-Defined in: [autk-map/src/map-ui.ts:322](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map-ui.ts#L322)
+Defined in: [autk-map/src/map-ui.ts:356](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map-ui.ts#L356)
 
 Updates the selection panel tooltip/aria status without rendering an intrusive flyout bubble.
 
@@ -385,7 +385,7 @@ Updates the selection panel tooltip/aria status without rendering an intrusive f
 
 > **updatePerformance**(`fps`, `frameTimeMs`): `void`
 
-Defined in: [autk-map/src/map-ui.ts:537](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map-ui.ts#L537)
+Defined in: [autk-map/src/map-ui.ts:571](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map-ui.ts#L571)
 
 Updates the on-screen performance overlay.
 

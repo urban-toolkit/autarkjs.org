@@ -2,7 +2,7 @@
 
 > **cumulativeProvenance**(`options`): [`TransformProvenance`](../type-aliases/TransformProvenance.md)
 
-Defined in: [transforms/provenance.ts:358](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/provenance.ts#L358)
+Defined in: [transforms/provenance.ts:358](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/transforms/provenance.ts#L358)
 
 Builds `D0 features → D1 bins → D2 points` for accumulation presets.
 

@@ -2,7 +2,7 @@
 
 > **assessElevationSample**(`value`, `ring`, `spacing`, `options`): [`ElevationAssessment`](../interfaces/ElevationAssessment.md) \| `undefined`
 
-Defined in: [elevation-validation.ts:49](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/elevation-validation.ts#L49)
+Defined in: [elevation-validation.ts:49](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-core/src/elevation-validation.ts#L49)
 
 Assesses a sample against the 16 positions on a radius-two square ring,
 ordered by row then column. Opposite supported positions preserve coherent

@@ -5,9 +5,9 @@ import { test } from 'node:test'
 const sidebar = await readFile('guide/.vitepress/config.ts', 'utf8')
 const modules = ['autk-core', 'autk-db', 'autk-map', 'autk-plot', 'autk-compute']
 for (const module of modules) {
-  test(`${module} documents the pinned RC version`, async () => {
+  test(`${module} documents the pinned 5.0.0 version`, async () => {
     const globals = await readFile(`guide/api/${module}/globals.md`, 'utf8')
-    assert.match(globals, /> Version: `5\.0\.0-rc\.3`/)
+    assert.match(globals, /> Version: `5\.0\.0`/)
     assert.ok(globals.startsWith(`# ${module}\n`))
   })
 }

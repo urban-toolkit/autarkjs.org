@@ -2,7 +2,7 @@
 
 > **unregisterPlot**(`name`): `boolean`
 
-Defined in: [plots/registered.ts:433](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plots/registered.ts#L433)
+Defined in: [plots/registered.ts:433](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plots/registered.ts#L433)
 
 Removes a registered plot.
 

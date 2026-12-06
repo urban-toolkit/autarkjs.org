@@ -2,7 +2,7 @@
 
 > **FlowsTransformConfig** = `object`
 
-Defined in: [api.ts:462](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/api.ts#L462)
+Defined in: [api.ts:462](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/api.ts#L462)
 
 Flows preset config.
 
@@ -18,7 +18,7 @@ nodes. Each row contributes one segment per step, so rows and links relate
 
 > `optional` **options?**: `object`
 
-Defined in: [api.ts:464](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/api.ts#L464)
+Defined in: [api.ts:464](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/api.ts#L464)
 
 #### reducer?
 
@@ -38,4 +38,4 @@ Feature property to aggregate for non-count reducers. Required when `reducer` is
 
 > **preset**: `"flows"`
 
-Defined in: [api.ts:463](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/api.ts#L463)
+Defined in: [api.ts:463](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/api.ts#L463)

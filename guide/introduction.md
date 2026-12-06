@@ -19,18 +19,6 @@
 
 # Introduction
 
-:::warning Autark 5 release candidate
-This site documents **5.0.0-rc.3**, published from source commit `739ac1e2`. Install the exact version, or the `next` dist-tag, to use these APIs:
-
-```bash
-npm install @urban-toolkit/autk@5.0.0-rc.3
-# Equivalent prerelease channel:
-npm install @urban-toolkit/autk@next
-```
-
-An unversioned install still selects stable `latest` (4.1.1). Keep all six Autark packages on the same version, and review the breaking changes before upgrading from 4.x.
-:::
-
 Autark is a serverless toolkit for urban visual analytics. Maps, charts, data, and computation all live in the browser—no server, no uploads, no round trips.
 
 Put your data together. OpenStreetMap extracts and Overpass queries, GeoJSON, CSV, JSON, and GeoTIFF imagery. Give each project its own workspace and coordinate system, then use DuckDB-powered SQL to query, spatially join, aggregate, and export.
@@ -59,17 +47,17 @@ For demonstration and documentation purposes, we provide a large collection of e
 Autark packages are available on [npm](https://www.npmjs.com/package/@urban-toolkit/autk). To install the complete package run:
 
 ```bash
-npm install @urban-toolkit/autk@5.0.0-rc.3
+npm install @urban-toolkit/autk
 ```
 
 Or install individual modules when you only need part of the toolkit:
 
 ```bash
-npm install @urban-toolkit/autk-core@5.0.0-rc.3
-npm install @urban-toolkit/autk-db@5.0.0-rc.3
-npm install @urban-toolkit/autk-map@5.0.0-rc.3
-npm install @urban-toolkit/autk-compute@5.0.0-rc.3
-npm install @urban-toolkit/autk-plot@5.0.0-rc.3
+npm install @urban-toolkit/autk-core
+npm install @urban-toolkit/autk-db
+npm install @urban-toolkit/autk-map
+npm install @urban-toolkit/autk-compute
+npm install @urban-toolkit/autk-plot
 ```
 
 :::info autk-core is automatically bundled

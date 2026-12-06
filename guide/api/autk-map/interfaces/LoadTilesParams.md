@@ -1,6 +1,6 @@
 # Interface: LoadTilesParams
 
-Defined in: [autk-map/src/api.ts:240](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L240)
+Defined in: [autk-map/src/api.ts:249](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/api.ts#L249)
 
 Parameters for loading a tile basemap with [AutkMap.loadTiles](../classes/AutkMap.md#loadtiles).
 
@@ -13,7 +13,7 @@ camera moves and drawn below other layers by default.
 
 > `optional` **maxCachedTiles?**: `number`
 
-Defined in: [autk-map/src/api.ts:251](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L251)
+Defined in: [autk-map/src/api.ts:260](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/api.ts#L260)
 
 Positive safe integer soft cache limit. Defaults to 256. Invalid values are rejected.
 
@@ -23,7 +23,7 @@ Positive safe integer soft cache limit. Defaults to 256. Invalid values are reje
 
 > `optional` **maxTiles?**: `number`
 
-Defined in: [autk-map/src/api.ts:263](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L263)
+Defined in: [autk-map/src/api.ts:272](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/api.ts#L272)
 
 Positive safe integer cap on selected tiles; ancestor preloads add requests.
 Tilted flat views prioritize foreground detail within this budget. If even the
@@ -35,7 +35,7 @@ source's lowest zoom exceeds the cap, only the nearest tiles are selected. Defau
 
 > `optional` **opacity?**: `number`
 
-Defined in: [autk-map/src/api.ts:249](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L249)
+Defined in: [autk-map/src/api.ts:258](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/api.ts#L258)
 
 Layer opacity from 0 to 1. Defaults to 1.
 
@@ -45,7 +45,7 @@ Layer opacity from 0 to 1. Defaults to 1.
 
 > **source**: [`TileSource`](TileSource.md)
 
-Defined in: [autk-map/src/api.ts:247](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L247)
+Defined in: [autk-map/src/api.ts:256](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/api.ts#L256)
 
 Where the tiles come from: a preset from `TILE_SOURCES` or a custom
 URL template. The attribution is required and is shown on the map, as
@@ -58,7 +58,7 @@ responsible for following the provider's terms of use.
 
 > `optional` **zoomBias?**: `number`
 
-Defined in: [autk-map/src/api.ts:257](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L257)
+Defined in: [autk-map/src/api.ts:266](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/api.ts#L266)
 
 Adjusts the zoom chosen for the view. Positive values favor sharper tiles
 and more requests; negative values favor fewer requests.

@@ -2,7 +2,7 @@
 
 > **reprojectBounds**(`bounds`, `sourceCrs`, `targetCrs`): \[`number`, `number`, `number`, `number`\]
 
-Defined in: [crs.ts:189](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/crs.ts#L189)
+Defined in: [crs.ts:192](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-core/src/crs.ts#L192)
 
 Samples a rectangle's footprint for nonlinear CRS conversions; results are approximate, not densified geometry.
 

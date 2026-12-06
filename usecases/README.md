@@ -1,7 +1,7 @@
 # Site demo apps
 
 Source and datasets are mirrored from committed Autark `main` at
-`739ac1e2d0e058fd8d5ae019628a92656b952b26`, matching the published 5.0.0-rc.3
+`739ac1e2d0e058fd8d5ae019628a92656b952b26`, built against the published 5.0.0
 packages. No uncommitted upstream changes are included. `vite.config.ts` adapts
 the build for the site; app sources otherwise remain upstream copies except for
 Niteroi stylesheet whitespace, removing Urbane's own masthead (the site wrapper

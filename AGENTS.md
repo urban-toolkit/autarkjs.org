@@ -61,10 +61,9 @@ npm run preview  # preview the built site locally
 
 ## Autark packages
 
-The six Autark packages are installed from npm at the exact prerelease
-**`5.0.0-rc.3`**; stable `latest` remains 4.1.1. Exact versions keep the site and
-registry artifacts reproducible, while the `next` dist-tag is the equivalent
-channel for users. `npm run test:packages` checks the registry resolution, package
+The six Autark packages are installed from npm at the exact release
+**`5.0.0`**. Exact versions keep the site and registry artifacts reproducible.
+`npm run test:packages` checks the registry resolution, package
 versions, and required public exports. `npm ci` requires no sibling checkout.
 
 Grammar `5.7.0` runs on the same Autark 5 runtime as the rest of the site.
@@ -118,7 +117,7 @@ and built by `gallery/vite.config.ts` into the committed
 upstream example requires no hand-written route.
 
 - `npm run gallery:build` builds the app; `predev`/`prebuild` run it too. The
-  legacy major-version gate accepts the published 5.0.0-rc.3 packages.
+  legacy major-version gate accepts the published 5.0.0 packages.
 - `npm run gallery:pages` rewrites `guide/gallery/examples/*.md` from the catalog.
   Each page hosts its example with `<GalleryExample>` and the `?embed=1` flag. Embed
   mode hides only the app's own top navigation and back link, so its title,
@@ -143,8 +142,8 @@ app, keep the diff limited to documented files (`vite.config.ts`, embed hooks in
 
 ## Full-page use cases
 
-`usecases/src/` and `usecases/public/data/` are mirrored from the same committed
-Autark snapshot as the RC packages; `usecases/manifest.json` records its SHA and
+`usecases/src/` and `usecases/public/data/` are mirrored from the pinned
+Autark snapshot; `usecases/manifest.json` records its SHA and
 source/data hash. `npm run usecases:build` uses the site's pinned npm packages and
 builds them into ignored `guide/public/usecases/apps/`; both `dev` and `build`
 run this first. No sibling Autark checkout is required.

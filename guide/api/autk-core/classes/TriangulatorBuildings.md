@@ -1,6 +1,6 @@
 # Class: TriangulatorBuildings
 
-Defined in: [triangulator-buildings.ts:40](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/triangulator-buildings.ts#L40)
+Defined in: [triangulator-buildings.ts:40](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-core/src/triangulator-buildings.ts#L40)
 
 Builds extruded mesh geometry for OSM-style buildings.
 
@@ -33,7 +33,7 @@ const [mesh, components] = TriangulatorBuildings.buildMesh(buildings, origin);
 
 > `static` **buildMesh**(`geojson`, `origin`, `allowZeroHeightBuildings?`): \[[`LayerGeometry`](../interfaces/LayerGeometry.md)[], [`LayerComponent`](../interfaces/LayerComponent.md)[]\]
 
-Defined in: [triangulator-buildings.ts:54](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/triangulator-buildings.ts#L54)
+Defined in: [triangulator-buildings.ts:54](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-core/src/triangulator-buildings.ts#L54)
 
 Builds extruded building geometry for an OSM-style building collection.
 

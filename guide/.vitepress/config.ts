@@ -114,7 +114,7 @@ gtag('config', 'G-P6EVSF42L8');`],
 
     vite: {
         optimizeDeps: {
-            // External RC modules reach this CommonJS dependency through Turf.
+            // External Autark 5 modules reach this CommonJS dependency through Turf.
             include: ['@turf/turf', 'fast-deep-equal'],
             exclude: ['@urban-toolkit/autk-db', '@urban-toolkit/autk-grammar', '@duckdb/duckdb-wasm'],
         },
@@ -451,6 +451,7 @@ gtag('config', 'G-P6EVSF42L8');`],
                     },
                     {
                         text: 'Interfaces', collapsed: true, items: [
+                            { text: 'FitBoundsOptions', link: '/api/autk-map/interfaces/FitBoundsOptions' },
                             { text: 'LayerColormap', link: '/api/autk-map/interfaces/LayerColormap' },
                             { text: 'LayerData', link: '/api/autk-map/interfaces/LayerData' },
                             { text: 'LayerInfo', link: '/api/autk-map/interfaces/LayerInfo' },

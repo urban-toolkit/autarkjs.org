@@ -62,13 +62,13 @@
     "qs": "^6.16.1"
   },
   "dependencies": {
-    "@urban-toolkit/autk": "5.0.0-rc.3",
-    "@urban-toolkit/autk-compute": "5.0.0-rc.3",
-    "@urban-toolkit/autk-core": "5.0.0-rc.3",
-    "@urban-toolkit/autk-db": "5.0.0-rc.3",
+    "@urban-toolkit/autk": "5.0.0",
+    "@urban-toolkit/autk-compute": "5.0.0",
+    "@urban-toolkit/autk-core": "5.0.0",
+    "@urban-toolkit/autk-db": "5.0.0",
     "@urban-toolkit/autk-grammar": "5.7.0",
-    "@urban-toolkit/autk-map": "5.0.0-rc.3",
-    "@urban-toolkit/autk-plot": "5.0.0-rc.3",
+    "@urban-toolkit/autk-map": "5.0.0",
+    "@urban-toolkit/autk-plot": "5.0.0",
     "highlight.js": "^11.12.0"
   }
 }

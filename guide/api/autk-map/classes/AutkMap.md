@@ -1,6 +1,6 @@
 # Class: AutkMap
 
-Defined in: [autk-map/src/map.ts:141](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L141)
+Defined in: [autk-map/src/map.ts:142](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L142)
 
 Main map controller for rendering, interaction, and layer lifecycle.
 
@@ -25,7 +25,7 @@ map.loadCollection('my_data', { collection: geojsonData });
 
 > **new AutkMap**(`canvas`, `options?`): `AutkMap`
 
-Defined in: [autk-map/src/map.ts:220](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L220)
+Defined in: [autk-map/src/map.ts:221](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L221)
 
 Creates an AutkMap instance bound to a canvas element.
 
@@ -65,7 +65,7 @@ new AutkMap(canvas, { crs: 'EPSG:3857', showUi: false });
 
 > **get** **activeClickLayer**(): [`Layer`](Layer.md) \| `null`
 
-Defined in: [autk-map/src/map.ts:752](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L752)
+Defined in: [autk-map/src/map.ts:753](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L753)
 
 Currently active pick-enabled layer, if any.
 
@@ -81,7 +81,7 @@ Currently active pick-enabled layer, if any.
 
 > **get** **activeHoverLayer**(): [`Layer`](Layer.md) \| `null`
 
-Defined in: [autk-map/src/map.ts:1429](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L1429)
+Defined in: [autk-map/src/map.ts:1430](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L1430)
 
 The layer currently targeted for hover highlighting and events.
 
@@ -97,7 +97,7 @@ The layer currently targeted for hover highlighting and events.
 
 > **get** **activeNamedSelection**(): `NamedSelection` \| `null`
 
-Defined in: [autk-map/src/map.ts:445](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L445)
+Defined in: [autk-map/src/map.ts:446](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L446)
 
 Active named selection edited by the native selection UI, or `null` when none is selected.
 
@@ -113,7 +113,7 @@ Active named selection edited by the native selection UI, or `null` when none is
 
 > **get** **camera**(): `Camera`
 
-Defined in: [autk-map/src/map.ts:285](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L285)
+Defined in: [autk-map/src/map.ts:286](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L286)
 
 View and projection camera.
 
@@ -129,7 +129,7 @@ View and projection camera.
 
 > **get** **canvas**(): `HTMLCanvasElement`
 
-Defined in: [autk-map/src/map.ts:305](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L305)
+Defined in: [autk-map/src/map.ts:306](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L306)
 
 Backing WebGPU canvas element.
 
@@ -145,7 +145,7 @@ Backing WebGPU canvas element.
 
 > **get** **events**(): `EventEmitter`\<[`MapEventRecord`](../interfaces/MapEventRecord.md)\>
 
-Defined in: [autk-map/src/map.ts:747](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L747)
+Defined in: [autk-map/src/map.ts:748](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L748)
 
 Public typed map-event bus (e.g., picking).
 
@@ -161,7 +161,7 @@ Public typed map-event bus (e.g., picking).
 
 > **get** **hasTerrain**(): `boolean`
 
-Defined in: [autk-map/src/map.ts:390](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L390)
+Defined in: [autk-map/src/map.ts:391](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L391)
 
 Whether 3D terrain mode is currently active on this map.
 
@@ -177,7 +177,7 @@ Whether 3D terrain mode is currently active on this map.
 
 > **get** **hoverSampleInterval**(): `number`
 
-Defined in: [autk-map/src/map.ts:1447](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L1447)
+Defined in: [autk-map/src/map.ts:1448](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L1448)
 
 **`Internal`**
 
@@ -195,7 +195,7 @@ Terrain still prepares its visible scene before picks, so sample it less often.
 
 > **get** **layerManager**(): [`LayerManager`](LayerManager.md)
 
-Defined in: [autk-map/src/map.ts:300](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L300)
+Defined in: [autk-map/src/map.ts:301](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L301)
 
 Ordered layer stack manager.
 
@@ -211,7 +211,7 @@ Ordered layer stack manager.
 
 > **get** **namedSelections**(): readonly `NamedSelection`[]
 
-Defined in: [autk-map/src/map.ts:440](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L440)
+Defined in: [autk-map/src/map.ts:441](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L441)
 
 All named selection groups currently managed by the map.
 
@@ -227,7 +227,7 @@ readonly `NamedSelection`[]
 
 > **get** **renderer**(): [`Renderer`](Renderer.md)
 
-Defined in: [autk-map/src/map.ts:295](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L295)
+Defined in: [autk-map/src/map.ts:296](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L296)
 
 WebGPU renderer.
 
@@ -243,7 +243,7 @@ WebGPU renderer.
 
 > **get** **renderStats**(): [`FrameStatsSnapshot`](../interfaces/FrameStatsSnapshot.md)
 
-Defined in: [autk-map/src/map.ts:1027](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L1027)
+Defined in: [autk-map/src/map.ts:1028](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L1028)
 
 CPU time and rate of the frames this map has rendered.
 
@@ -266,7 +266,7 @@ A snapshot of the frame statistics.
 
 > **get** **selectionTool**(): [`SelectionTool`](../type-aliases/SelectionTool.md)
 
-Defined in: [autk-map/src/map.ts:450](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L450)
+Defined in: [autk-map/src/map.ts:451](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L451)
 
 Currently active tool of the native selection editor (`'none'` = normal map pan/zoom).
 
@@ -282,7 +282,7 @@ Currently active tool of the native selection editor (`'none'` = normal map pan/
 
 > **get** **showUi**(): `boolean`
 
-Defined in: [autk-map/src/map.ts:400](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L400)
+Defined in: [autk-map/src/map.ts:401](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L401)
 
 Whether any optional floating map control is enabled; the watermark remains visible.
 
@@ -298,7 +298,7 @@ Whether any optional floating map control is enabled; the watermark remains visi
 
 > **get** **style**(): [`MapStyle`](MapStyle.md)
 
-Defined in: [autk-map/src/map.ts:290](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L290)
+Defined in: [autk-map/src/map.ts:291](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L291)
 
 Instance-specific semantic map style.
 
@@ -314,7 +314,7 @@ Instance-specific semantic map style.
 
 > **get** **tracksHover**(): `boolean`
 
-Defined in: [autk-map/src/map.ts:1450](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L1450)
+Defined in: [autk-map/src/map.ts:1451](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L1451)
 
 **`Internal`**
 
@@ -332,7 +332,7 @@ Whether pointer motion is needed for hover.
 
 > **get** **ui**(): [`AutkMapUi`](AutkMapUi.md)
 
-Defined in: [autk-map/src/map.ts:395](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L395)
+Defined in: [autk-map/src/map.ts:396](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L396)
 
 Map UI controller.
 
@@ -348,7 +348,7 @@ Map UI controller.
 
 > **get** **uiConfig**(): `Readonly`\<`Required`\<[`MapUiConfig`](../interfaces/MapUiConfig.md)\>\>
 
-Defined in: [autk-map/src/map.ts:405](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L405)
+Defined in: [autk-map/src/map.ts:406](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L406)
 
 Resolved per-element visibility of the map's optional floating UI controls.
 
@@ -364,7 +364,7 @@ Resolved per-element visibility of the map's optional floating UI controls.
 
 > **get** **workspaceCrs**(): `string`
 
-Defined in: [autk-map/src/map.ts:259](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L259)
+Defined in: [autk-map/src/map.ts:260](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L260)
 
 Coordinate system shared by normalized data, imagery, and terrain.
 
@@ -378,7 +378,7 @@ Coordinate system shared by normalized data, imagery, and terrain.
 
 > **addNamedSelection**(`selection`, `activate?`): `NamedSelection`
 
-Defined in: [autk-map/src/map.ts:498](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L498)
+Defined in: [autk-map/src/map.ts:499](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L499)
 
 Registers an existing `NamedSelection` on the map so its regions and flow arrows
 render natively and stay synchronized with the selection editor UI.
@@ -403,7 +403,7 @@ render natively and stay synchronized with the selection editor UI.
 
 > **createNamedSelection**(`name?`, `color?`): `NamedSelection`
 
-Defined in: [autk-map/src/map.ts:489](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L489)
+Defined in: [autk-map/src/map.ts:490](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L490)
 
 Creates a new named selection with an automatic label and configured or palette color,
 registers it on the map, and makes it the active selection.
@@ -428,7 +428,7 @@ registers it on the map, and makes it the active selection.
 
 > **destroy**(): `void`
 
-Defined in: [autk-map/src/map.ts:2068](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L2068)
+Defined in: [autk-map/src/map.ts:2075](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L2075)
 
 Tears down map resources, event bindings, and GPU allocations.
 
@@ -454,7 +454,7 @@ map.destroy();
 
 > **draw**(`options?`): `void`
 
-Defined in: [autk-map/src/map.ts:1970](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L1970)
+Defined in: [autk-map/src/map.ts:1977](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L1977)
 
 Starts rendering, either on every frame or only when the picture changes.
 
@@ -500,9 +500,9 @@ map.draw({ onDemand: false }); // redraw continuously at 60 fps
 
 ### fitBounds()
 
-> **fitBounds**(`bounds?`): `void`
+> **fitBounds**(`bounds?`, `options?`): `void`
 
-Defined in: [autk-map/src/map.ts:1918](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L1918)
+Defined in: [autk-map/src/map.ts:1920](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L1920)
 
 Moves the camera, looking straight down, so a rectangle fits the viewport.
 
@@ -520,6 +520,12 @@ calls it for you, so existing maps keep their view.
 
 Optional rectangle `[minX, minY, maxX, maxY]` in the workspace CRS (not the `sourceCrs` of a
 reprojected collection; convert longitude/latitude with `reprojectBounds()` from autk-core).
+
+##### options?
+
+[`FitBoundsOptions`](../interfaces/FitBoundsOptions.md) = `{}`
+
+Optional framing options, such as `height` to fit the rectangle at roof elevation instead of ground level.
 
 #### Returns
 
@@ -545,7 +551,7 @@ map.fitBounds();
 
 > **getLayerOrder**(): `string`[]
 
-Defined in: [autk-map/src/map.ts:1684](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L1684)
+Defined in: [autk-map/src/map.ts:1685](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L1685)
 
 Returns the visible 2D layer IDs in draw order, bottom first.
 
@@ -559,7 +565,7 @@ Returns the visible 2D layer IDs in draw order, bottom first.
 
 > **getTerrainTileStats**(): [`TerrainTileStats`](../interfaces/TerrainTileStats.md) \| `null`
 
-Defined in: [autk-map/src/map.ts:1839](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L1839)
+Defined in: [autk-map/src/map.ts:1840](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L1840)
 
 Statistics of the streamed terrain: the zoom of each window, how many
 tiles are wanted and ready, samples still missing, and the request queue.
@@ -587,7 +593,7 @@ const stats = map.getTerrainTileStats();
 
 > **getTerrainValidationStats**(): [`ElevationValidationStats`](../interfaces/ElevationValidationStats.md) \| `null`
 
-Defined in: [autk-map/src/map.ts:1825](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L1825)
+Defined in: [autk-map/src/map.ts:1826](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L1826)
 
 Validation diagnostics shared by tile and normalized raster terrain. Null when disabled or absent.
 
@@ -601,7 +607,7 @@ Validation diagnostics shared by tile and normalized raster terrain. Null when d
 
 > **getTileStats**(`id`): [`TileLayerStats`](../interfaces/TileLayerStats.md) \| `null`
 
-Defined in: [autk-map/src/map.ts:1012](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L1012)
+Defined in: [autk-map/src/map.ts:1013](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L1013)
 
 Statistics of a tile layer: what the last selection holds, how many
 tiles are ready, drawn from an ancestor or missing, the request queue, the
@@ -637,7 +643,7 @@ if (stats?.idle) console.log('all tiles loaded');
 
 > **handleSelectionPointerCancel**(`event`): `boolean`
 
-Defined in: [autk-map/src/map.ts:713](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L713)
+Defined in: [autk-map/src/map.ts:714](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L714)
 
 **`Internal`**
 
@@ -659,7 +665,7 @@ Forwards document pointercancel from `MouseEvents` to the selection editor.
 
 > **handleSelectionPointerDown**(`event`): `boolean`
 
-Defined in: [autk-map/src/map.ts:698](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L698)
+Defined in: [autk-map/src/map.ts:699](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L699)
 
 **`Internal`**
 
@@ -681,7 +687,7 @@ Forwards canvas pointerdown from `MouseEvents` to the selection editor before ca
 
 > **handleSelectionPointerMove**(`event`): `boolean`
 
-Defined in: [autk-map/src/map.ts:703](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L703)
+Defined in: [autk-map/src/map.ts:704](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L704)
 
 **`Internal`**
 
@@ -703,7 +709,7 @@ Forwards document pointermove from `MouseEvents` to the selection editor.
 
 > **handleSelectionPointerUp**(`event`): `boolean`
 
-Defined in: [autk-map/src/map.ts:708](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L708)
+Defined in: [autk-map/src/map.ts:709](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L709)
 
 **`Internal`**
 
@@ -725,7 +731,7 @@ Forwards document pointerup from `MouseEvents` to the selection editor.
 
 > **init**(): `Promise`\<`void`\>
 
-Defined in: [autk-map/src/map.ts:764](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L764)
+Defined in: [autk-map/src/map.ts:765](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L765)
 
 Initializes renderer resources, event bindings, and UI.
 
@@ -751,7 +757,7 @@ await map.init();
 
 > **loadCollection**(`id`, `params`): `void`
 
-Defined in: [autk-map/src/map.ts:833](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L833)
+Defined in: [autk-map/src/map.ts:834](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L834)
 
 Loads a GeoJSON feature collection as a map layer.
 
@@ -792,7 +798,7 @@ If the layer type cannot be inferred or is invalid, the layer id already exists,
 
 > **loadMesh**(`id`, `params`): `void`
 
-Defined in: [autk-map/src/map.ts:918](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L918)
+Defined in: [autk-map/src/map.ts:919](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L919)
 
 Loads a prebuilt 3D triangle mesh directly into the map.
 
@@ -829,7 +835,7 @@ If the map origin has not been initialized.
 
 > **loadTerrain**(`params`): `void`
 
-Defined in: [autk-map/src/map.ts:1749](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L1749)
+Defined in: [autk-map/src/map.ts:1750](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L1750)
 
 Loads elevation tiles or a normalized raster into the shared terrain renderer.
 Imagery is optional and is loaded independently with loadTiles(). An existing
@@ -867,7 +873,7 @@ map.loadTerrain({ source: TERRAIN_TILE_SOURCES.awsTerrarium });
 
 > **loadTiles**(`id`, `params`): `void`
 
-Defined in: [autk-map/src/map.ts:963](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L963)
+Defined in: [autk-map/src/map.ts:964](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L964)
 
 Loads a tile basemap: satellite imagery or a street map fetched as the
 camera moves.
@@ -915,7 +921,7 @@ map.loadTiles('imagery', { source: TILE_SOURCES.esriWorldImagery });
 
 > **lonLatToScreen**(`longitude`, `latitude`): \[`number`, `number`\] \| `null`
 
-Defined in: [autk-map/src/map.ts:365](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L365)
+Defined in: [autk-map/src/map.ts:366](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L366)
 
 The position on the canvas of a longitude and latitude on the terrain surface (when terrain is active)
 or ground plane (`z = 0`): the inverse of [screenToLonLat](#screentolonlat). Tools use it to draw geographic
@@ -948,7 +954,7 @@ Degrees.
 
 > **onDestroy**(`listener`): () => `void`
 
-Defined in: [autk-map/src/map.ts:2047](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L2047)
+Defined in: [autk-map/src/map.ts:2054](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L2054)
 
 **`Internal`**
 
@@ -970,7 +976,7 @@ Registers a cleanup callback invoked when `destroy()` runs.
 
 > **queueHover**(`x`, `y`, `clientX`, `clientY`): `void`
 
-Defined in: [autk-map/src/map.ts:1453](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L1453)
+Defined in: [autk-map/src/map.ts:1454](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L1454)
 
 **`Internal`**
 
@@ -1004,7 +1010,7 @@ Queues a GPU read for the active hover layer.
 
 > **removeLayer**(`id`): `void`
 
-Defined in: [autk-map/src/map.ts:1628](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L1628)
+Defined in: [autk-map/src/map.ts:1629](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L1629)
 
 Removes all layers matching the provided id.
 
@@ -1032,7 +1038,7 @@ Never throws. Unknown ids are silently ignored.
 
 > **removeNamedSelection**(`selection`): `boolean`
 
-Defined in: [autk-map/src/map.ts:542](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L542)
+Defined in: [autk-map/src/map.ts:543](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L543)
 
 Removes a named selection group from the map and switches active selection if needed.
 
@@ -1052,7 +1058,7 @@ Removes a named selection group from the map and switches active selection if ne
 
 > **removeTerrain**(): `void`
 
-Defined in: [autk-map/src/map.ts:1726](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L1726)
+Defined in: [autk-map/src/map.ts:1727](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L1727)
 
 Removes elevation while preserving imagery, data layers, origin, and camera.
 
@@ -1066,7 +1072,7 @@ Removes elevation while preserving imagery, data layers, origin, and camera.
 
 > **requestPickingFrame**(): `void`
 
-Defined in: [autk-map/src/map.ts:2036](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L2036)
+Defined in: [autk-map/src/map.ts:2043](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L2043)
 
 **`Internal`**
 
@@ -1082,7 +1088,7 @@ Schedules input readback; a pending scene redraw always takes priority.
 
 > **requestRender**(): `void`
 
-Defined in: [autk-map/src/map.ts:2029](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L2029)
+Defined in: [autk-map/src/map.ts:2036](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L2036)
 
 Schedules one frame when the map renders on demand.
 
@@ -1119,7 +1125,7 @@ map.requestRender();
 
 > **resetCamera**(): `void`
 
-Defined in: [autk-map/src/map.ts:1896](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L1896)
+Defined in: [autk-map/src/map.ts:1897](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L1897)
 
 Resets the camera for the active render mode.
 
@@ -1148,7 +1154,7 @@ map.resetCamera();
 
 > **resetHover**(): `void`
 
-Defined in: [autk-map/src/map.ts:1477](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L1477)
+Defined in: [autk-map/src/map.ts:1478](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L1478)
 
 **`Internal`**
 
@@ -1164,7 +1170,7 @@ Clears transient hover state and invalidates queued and in-flight reads.
 
 > **resetTerrainTileTiming**(): `void`
 
-Defined in: [autk-map/src/map.ts:1851](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L1851)
+Defined in: [autk-map/src/map.ts:1852](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L1852)
 
 Forgets the terrain timings recorded so far, so the next ones describe one scenario.
 
@@ -1190,7 +1196,7 @@ map.resetTerrainTileTiming(); // then pan, then read map.getTerrainTileStats()?.
 
 > **screenToLonLat**(`px`, `py`): \[`number`, `number`\] \| `null`
 
-Defined in: [autk-map/src/map.ts:323](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L323)
+Defined in: [autk-map/src/map.ts:324](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L324)
 
 The longitude and latitude under a position on the canvas, where the view ray meets the ground plane
 (elevation 0; terrain is not followed). For tools that work on the map, such as drawing a region.
@@ -1231,7 +1237,7 @@ canvas.addEventListener('click', event => {
 
 > **setActiveNamedSelection**(`selection`): `void`
 
-Defined in: [autk-map/src/map.ts:528](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L528)
+Defined in: [autk-map/src/map.ts:529](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L529)
 
 Switches the active named selection (registering it first if needed).
 
@@ -1251,7 +1257,7 @@ Switches the active named selection (registering it first if needed).
 
 > **setHover**(`id`, `selection`): `void`
 
-Defined in: [autk-map/src/map.ts:1505](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L1505)
+Defined in: [autk-map/src/map.ts:1506](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L1506)
 
 Highlights a feature as hovered, as pointer movement would, and emits `MapEvent.HOVER`.
 
@@ -1295,7 +1301,7 @@ plot.events.on(PlotEvent.HOVER, ({ selection }) => map.setHover('neighborhoods',
 
 > **setLayerOrder**(`ids`): `void`
 
-Defined in: [autk-map/src/map.ts:1676](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L1676)
+Defined in: [autk-map/src/map.ts:1677](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L1677)
 
 Sets the order the map draws its layers in, bottom first.
 
@@ -1355,7 +1361,7 @@ map.setLayerOrder(['stops', 'surface']);
 
 > **setSelection**(`id`, `selection`): `void`
 
-Defined in: [autk-map/src/map.ts:1698](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L1698)
+Defined in: [autk-map/src/map.ts:1699](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L1699)
 
 Replaces the highlighted selection of a supported layer, independently of click-picking state.
 
@@ -1389,7 +1395,7 @@ Never throws.
 
 > **setSelectionTool**(`tool`): `void`
 
-Defined in: [autk-map/src/map.ts:455](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L455)
+Defined in: [autk-map/src/map.ts:456](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L456)
 
 Sets the active tool of the native selection editor.
 
@@ -1409,7 +1415,7 @@ Sets the active tool of the native selection editor.
 
 > **setSkipped**(`id`, `selection`): `void`
 
-Defined in: [autk-map/src/map.ts:1715](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L1715)
+Defined in: [autk-map/src/map.ts:1716](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L1716)
 
 Replaces the hidden components of a vector layer.
 
@@ -1443,7 +1449,7 @@ Never throws.
 
 > **setTooltip**(`layerId`, `provider`): `void`
 
-Defined in: [autk-map/src/map.ts:1434](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L1434)
+Defined in: [autk-map/src/map.ts:1435](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L1435)
 
 Sets or removes a tooltip for a layer. It only appears while that layer is hovered.
 
@@ -1467,7 +1473,7 @@ Sets or removes a tooltip for a layer. It only appears while that layer is hover
 
 > **setView**(`__namedParameters`): `void`
 
-Defined in: [autk-map/src/map.ts:267](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L267)
+Defined in: [autk-map/src/map.ts:268](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L268)
 
 Sets a geographic center and zoom without loading data or changing an existing origin.
 On an empty map the projected center establishes the shared origin.
@@ -1493,7 +1499,7 @@ If the center, zoom, projection, or viewport is invalid.
 
 > **toggleTerrainOverlayBoundsDebug**(): `void`
 
-Defined in: [autk-map/src/map.ts:1937](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L1937)
+Defined in: [autk-map/src/map.ts:1944](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L1944)
 
 Toggles terrain overlay bounds debug rendering.
 
@@ -1521,7 +1527,7 @@ map.toggleTerrainOverlayBoundsDebug();
 
 > **updateColorMap**(`id`, `params`): `void`
 
-Defined in: [autk-map/src/map.ts:1344](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L1344)
+Defined in: [autk-map/src/map.ts:1345](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L1345)
 
 Updates color-map configuration for a layer.
 
@@ -1557,7 +1563,7 @@ If the layer does not exist, or if the custom palette, its domain, or RGB decodi
 
 > **updateRaster**(`id`, `params`): `void`
 
-Defined in: [autk-map/src/map.ts:1238](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L1238)
+Defined in: [autk-map/src/map.ts:1239](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L1239)
 
 Updates raster layer values and color domain.
 
@@ -1589,7 +1595,7 @@ If the layer does not exist, is not a raster layer, or the raster payload/bands/
 
 > **updateRenderInfo**(`id`, `params`): `void`
 
-Defined in: [autk-map/src/map.ts:1568](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L1568)
+Defined in: [autk-map/src/map.ts:1569](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L1569)
 
 Updates one or more render properties of a layer.
 
@@ -1623,7 +1629,7 @@ If the layer does not exist.
 
 > **updateTerrainDebug**(`options`): `void`
 
-Defined in: [autk-map/src/map.ts:1876](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L1876)
+Defined in: [autk-map/src/map.ts:1877](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L1877)
 
 Updates debug options for the active terrain render path.
 
@@ -1659,7 +1665,7 @@ map.updateTerrainDebug({ showMesh: true, enableCulling: false });
 
 > **updateThematic**(`id`, `params`): `void`
 
-Defined in: [autk-map/src/map.ts:1049](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L1049)
+Defined in: [autk-map/src/map.ts:1050](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L1050)
 
 Updates the thematic (color-mapped) values of a layer from a feature collection.
 
@@ -1700,7 +1706,7 @@ If the layer does not exist, does not support thematic updates, the collection i
 
 > **updateUi**(`config`): `void`
 
-Defined in: [autk-map/src/map.ts:419](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/map.ts#L419)
+Defined in: [autk-map/src/map.ts:420](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/map.ts#L420)
 
 Dynamically updates the visibility of individual floating UI elements.
 

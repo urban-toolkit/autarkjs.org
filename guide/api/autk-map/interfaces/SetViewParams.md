@@ -1,6 +1,6 @@
 # Interface: SetViewParams
 
-Defined in: [autk-map/src/api.ts:65](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L65)
+Defined in: [autk-map/src/api.ts:65](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/api.ts#L65)
 
 Geographic navigation independent of imagery, vectors, and elevation sources.
 
@@ -10,7 +10,7 @@ Geographic navigation independent of imagery, vectors, and elevation sources.
 
 > **center**: `object`
 
-Defined in: [autk-map/src/api.ts:67](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L67)
+Defined in: [autk-map/src/api.ts:67](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/api.ts#L67)
 
 WGS84 center in named latitude/longitude degrees, regardless of workspace CRS.
 
@@ -28,7 +28,7 @@ WGS84 center in named latitude/longitude degrees, regardless of workspace CRS.
 
 > `optional` **projection?**: `CameraProjection`
 
-Defined in: [autk-map/src/api.ts:71](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L71)
+Defined in: [autk-map/src/api.ts:71](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/api.ts#L71)
 
 Projection for the new view. Omit to keep the persistent projection.
 
@@ -38,6 +38,6 @@ Projection for the new view. Omit to keep the persistent projection.
 
 > `optional` **zoom?**: `number`
 
-Defined in: [autk-map/src/api.ts:69](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L69)
+Defined in: [autk-map/src/api.ts:69](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/api.ts#L69)
 
 Web Mercator zoom using a 256-pixel reference tile; defaults to 12.

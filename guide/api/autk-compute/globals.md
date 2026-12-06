@@ -1,6 +1,6 @@
 # autk-compute
 
-> Version: `5.0.0-rc.3`
+> Version: `5.0.0`
 
 ## Classes
 

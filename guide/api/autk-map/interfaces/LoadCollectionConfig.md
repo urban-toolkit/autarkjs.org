@@ -1,6 +1,6 @@
 # Interface: LoadCollectionConfig
 
-Defined in: [autk-map/src/api.ts:100](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L100)
+Defined in: [autk-map/src/api.ts:109](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/api.ts#L109)
 
 Parameters for loading a feature collection as a map layer.
 
@@ -20,7 +20,7 @@ selects the band array stored on the raster feature properties (for example
 
 > `optional` **buildingsZeroHeight?**: `boolean`
 
-Defined in: [autk-map/src/api.ts:104](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L104)
+Defined in: [autk-map/src/api.ts:113](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/api.ts#L113)
 
 Optional flag to preserve buildings that lack valid height metadata.
 
@@ -30,7 +30,7 @@ Optional flag to preserve buildings that lack valid height metadata.
 
 > `optional` **rgbRange?**: [`RasterRgbRange`](../type-aliases/RasterRgbRange.md)
 
-Defined in: [autk-map/src/api.ts:111](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L111)
+Defined in: [autk-map/src/api.ts:120](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/api.ts#L120)
 
 Band values that map to 0 and 255 when a raster layer is drawn as an RGB
 image (`property` given as three bands). Defaults to `[0, 255]` for 8-bit

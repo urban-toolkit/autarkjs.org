@@ -2,7 +2,7 @@
 
 > **normalizeBuildingFeature**(`feature`): `Feature`\<`GeometryCollection`\<`Geometry`\>\>
 
-Defined in: [building-feature.ts:18](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/building-feature.ts#L18)
+Defined in: [building-feature.ts:18](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-core/src/building-feature.ts#L18)
 
 Normalizes one building to its original component geometries and explicit part indices.
 Does not union, repair, clone coordinates, or group independent features.

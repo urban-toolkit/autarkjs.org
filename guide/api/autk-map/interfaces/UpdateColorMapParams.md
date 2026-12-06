@@ -1,6 +1,6 @@
 # Interface: UpdateColorMapParams
 
-Defined in: [autk-map/src/api.ts:334](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L334)
+Defined in: [autk-map/src/api.ts:343](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/api.ts#L343)
 
 Parameters for patching a layer's color-map configuration.
 
@@ -13,6 +13,6 @@ existing color-map state rather than replacing the full configuration.
 
 > **colorMap**: `ColorMapOptions`
 
-Defined in: [autk-map/src/api.ts:338](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L338)
+Defined in: [autk-map/src/api.ts:347](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/api.ts#L347)
 
 Partial color-map patch merged with the existing layer color-map state.

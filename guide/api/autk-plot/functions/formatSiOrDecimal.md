@@ -2,7 +2,7 @@
 
 > **formatSiOrDecimal**(`value`, `si`, `decimal`): `string`
 
-Defined in: [number-format.ts:23](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/number-format.ts#L23)
+Defined in: [number-format.ts:23](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/number-format.ts#L23)
 
 Writes a value with an SI format, or with a decimal format where the SI format would give a
 value under one a prefix: 1500 reads "1.5k", and 0.5 reads "0.5" where the SI format gives "500m".

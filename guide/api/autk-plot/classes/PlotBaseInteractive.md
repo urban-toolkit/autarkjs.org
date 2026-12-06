@@ -1,6 +1,6 @@
 # Abstract Class: PlotBaseInteractive
 
-Defined in: [plot-base-interactive.ts:59](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L59)
+Defined in: [plot-base-interactive.ts:59](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L59)
 
 Interactive plot base class.
 
@@ -17,7 +17,7 @@ highlighting behavior shared by interactive plots.
 
 > **new PlotBaseInteractive**(`config`): `PlotBaseInteractive`
 
-Defined in: [plot-base-interactive.ts:116](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L116)
+Defined in: [plot-base-interactive.ts:116](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L116)
 
 Initializes interactive plot state on top of the shared data lifecycle.
 
@@ -47,7 +47,7 @@ If configured bindings are missing or invalid (delegated to `PlotBaseData`).
 
 > `protected` **\_autoWidth**: `boolean` = `false`
 
-Defined in: [plot-base-data.ts:91](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L91)
+Defined in: [plot-base-data.ts:91](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L91)
 
 Whether the width follows the host element (`width: 'auto'`).
 
@@ -61,7 +61,7 @@ Whether the width follows the host element (`width: 'auto'`).
 
 > `protected` **\_axisLabels**: `string`[]
 
-Defined in: [plot-base-data.ts:78](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L78)
+Defined in: [plot-base-data.ts:78](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L78)
 
 User-facing axis labels.
 
@@ -75,7 +75,7 @@ User-facing axis labels.
 
 > `protected` **\_colorProperty**: `"fill"` \| `"stroke"` = `'fill'`
 
-Defined in: [plot-base-interactive.ts:63](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L63)
+Defined in: [plot-base-interactive.ts:63](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L63)
 
 CSS property used when applying colors to marks.
 
@@ -85,7 +85,7 @@ CSS property used when applying colors to marks.
 
 > `protected` **\_colorScale**: `CustomColorPalette` \| `ColorMapInterpolator` = `ColorMapInterpolator.SEQ_REDS`
 
-Defined in: [plot-base-data.ts:121](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L121)
+Defined in: [plot-base-data.ts:121](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L121)
 
 Scale selected for the current rendered color domain.
 
@@ -99,7 +99,7 @@ Scale selected for the current rendered color domain.
 
 > `protected` **\_data**: (`object` & `object`)[]
 
-Defined in: [plot-base-data.ts:71](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L71)
+Defined in: [plot-base-data.ts:71](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L71)
 
 Normalized render rows bound to marks.
 
@@ -113,7 +113,7 @@ Normalized render rows bound to marks.
 
 > `protected` **\_defaultNumericInterpolator**: `ColorMapInterpolator` = `ColorMapInterpolator.SEQ_REDS`
 
-Defined in: [plot-base-data.ts:117](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L117)
+Defined in: [plot-base-data.ts:117](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L117)
 
 Default interpolator for numeric color encoding when the caller does not supply a scale.
 
@@ -127,7 +127,7 @@ Default interpolator for numeric color encoding when the caller does not supply 
 
 > `protected` **\_div**: `HTMLElement`
 
-Defined in: [plot-base-data.ts:66](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L66)
+Defined in: [plot-base-data.ts:66](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L66)
 
 Host element where the plot is rendered.
 
@@ -141,7 +141,7 @@ Host element where the plot is rendered.
 
 > `protected` **\_enabledEvents**: [`PlotEvent`](../enumerations/PlotEvent.md)[] = `[]`
 
-Defined in: [plot-base-interactive.ts:61](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L61)
+Defined in: [plot-base-interactive.ts:61](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L61)
 
 Interaction events explicitly enabled for the plot instance.
 
@@ -151,7 +151,7 @@ Interaction events explicitly enabled for the plot instance.
 
 > `protected` **\_filter**: [`FilterCondition`](../type-aliases/FilterCondition.md)[] = `[]`
 
-Defined in: [plot-base-data.ts:110](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L110)
+Defined in: [plot-base-data.ts:110](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L110)
 
 Conditions every source feature must pass before the transform, if any.
 
@@ -165,7 +165,7 @@ Conditions every source feature must pass before the transform, if any.
 
 > `protected` **\_height**: `number` = `500`
 
-Defined in: [plot-base-data.ts:93](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L93)
+Defined in: [plot-base-data.ts:93](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L93)
 
 Outer plot height in pixels.
 
@@ -179,7 +179,7 @@ Outer plot height in pixels.
 
 > `protected` **\_hoverFeatureIds**: `Set`\<`number`\>
 
-Defined in: [plot-base-interactive.ts:83](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L83)
+Defined in: [plot-base-interactive.ts:83](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L83)
 
 Source feature ids hovered from another view.
 
@@ -189,7 +189,7 @@ Source feature ids hovered from another view.
 
 > `protected` **\_margins**: [`PlotMargins`](../type-aliases/PlotMargins.md)
 
-Defined in: [plot-base-data.ts:95](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L95)
+Defined in: [plot-base-data.ts:95](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L95)
 
 Plot margins in pixels.
 
@@ -203,7 +203,7 @@ Plot margins in pixels.
 
 > `protected` **\_MODE**: `"and"` \| `"or"` = `'and'`
 
-Defined in: [plot-base-interactive.ts:108](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L108)
+Defined in: [plot-base-interactive.ts:108](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L108)
 
 Brush combine mode for multi-brush interactions.
 
@@ -216,7 +216,7 @@ brush to include it.
 
 > `protected` **\_provenance**: [`ProvenanceModel`](ProvenanceModel.md)
 
-Defined in: [plot-base-data.ts:104](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L104)
+Defined in: [plot-base-data.ts:104](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L104)
 
 Provenance graph of the current draw cycle, from source features to rendered rows.
 
@@ -230,7 +230,7 @@ Provenance graph of the current draw cycle, from source features to rendered row
 
 > `protected` **\_resolvedDomain**: `ResolvedDomain` \| `undefined` = `undefined`
 
-Defined in: [plot-base-data.ts:98](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L98)
+Defined in: [plot-base-data.ts:98](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L98)
 
 Resolved color domain, computed from data after each transform.
 
@@ -244,7 +244,7 @@ Resolved color domain, computed from data after each transform.
 
 > `protected` **\_rowIds**: `WeakMap`\<`object`, `string`\>
 
-Defined in: [plot-base-data.ts:106](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L106)
+Defined in: [plot-base-data.ts:106](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L106)
 
 Provenance id of each rendered row object in `_data`.
 
@@ -258,7 +258,7 @@ Provenance id of each rendered row object in `_data`.
 
 > `protected` **\_selectionOrigin**: `"local"` \| `"external"` \| `null` = `null`
 
-Defined in: [plot-base-interactive.ts:70](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L70)
+Defined in: [plot-base-interactive.ts:70](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L70)
 
 Tracks whether the current selection came from local or external input.
 
@@ -268,7 +268,7 @@ Tracks whether the current selection came from local or external input.
 
 > `protected` `optional` **\_seriesByRowId?**: `ReadonlyMap`\<`string`, `string`\>
 
-Defined in: [plot-base-interactive.ts:87](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L87)
+Defined in: [plot-base-interactive.ts:87](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L87)
 
 Series identity of each grouped rendered row, independent of its palette color.
 
@@ -278,7 +278,7 @@ Series identity of each grouped rendered row, independent of its palette color.
 
 > `protected` **\_sourceFeatures**: `Feature`\<`Geometry` \| `null`, `GeoJsonProperties`\>[]
 
-Defined in: [plot-base-data.ts:69](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L69)
+Defined in: [plot-base-data.ts:69](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L69)
 
 Original source features from the input collection, indexed by source feature id.
 
@@ -292,7 +292,7 @@ Original source features from the input collection, indexed by source feature id
 
 > `protected` **\_style**: \{ `barPadding?`: `number`; `colorMap?`: `ColorMapOptions`; `columnFormats?`: `Record`\<`string`, `string`\>; `radius?`: `number`; \} \| `undefined`
 
-Defined in: [plot-base-data.ts:119](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L119)
+Defined in: [plot-base-data.ts:119](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L119)
 
 Appearance overrides from the plot configuration.
 
@@ -342,7 +342,7 @@ hit-testable. A negative or nonfinite value keeps the default.
 
 > `protected` **\_title**: `string`
 
-Defined in: [plot-base-data.ts:86](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L86)
+Defined in: [plot-base-data.ts:86](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L86)
 
 Plot title text.
 
@@ -356,7 +356,7 @@ Plot title text.
 
 > `protected` **\_topK**: [`TopKConfig`](../type-aliases/TopKConfig.md) \| `undefined` = `undefined`
 
-Defined in: [plot-base-data.ts:114](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L114)
+Defined in: [plot-base-data.ts:114](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L114)
 
 Top-k cut applied to rendered rows after the transform, if any.
 
@@ -370,7 +370,7 @@ Top-k cut applied to rendered rows after the transform, if any.
 
 > `protected` **\_transformAttributes**: `string`[] \| `undefined` = `undefined`
 
-Defined in: [plot-base-data.ts:76](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L76)
+Defined in: [plot-base-data.ts:76](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L76)
 
 Dot-path attributes used to read values from transformed rows, when applicable.
 
@@ -384,7 +384,7 @@ Dot-path attributes used to read values from transformed rows, when applicable.
 
 > `protected` **\_transformColorAttribute**: `string` \| `null` \| `undefined` = `undefined`
 
-Defined in: [plot-base-data.ts:83](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L83)
+Defined in: [plot-base-data.ts:83](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L83)
 
 Dot-path attribute used for color encoding on transformed rows, when applicable.
 
@@ -398,7 +398,7 @@ Dot-path attribute used for color encoding on transformed rows, when applicable.
 
 > `protected` `optional` **\_transformConfig?**: [`PlotTransformConfig`](../type-aliases/PlotTransformConfig.md)
 
-Defined in: [plot-base-data.ts:101](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L101)
+Defined in: [plot-base-data.ts:101](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L101)
 
 Transform configuration, if any.
 
@@ -412,7 +412,7 @@ Transform configuration, if any.
 
 > `protected` **\_width**: `number` = `DEFAULT_WIDTH`
 
-Defined in: [plot-base-data.ts:89](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L89)
+Defined in: [plot-base-data.ts:89](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L89)
 
 Outer plot width in pixels.
 
@@ -428,7 +428,7 @@ Outer plot width in pixels.
 
 > **get** `protected` **aggregatesRows**(): `boolean`
 
-Defined in: [plot-base-interactive.ts:424](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L424)
+Defined in: [plot-base-interactive.ts:424](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L424)
 
 Whether rendered rows aggregate features (`aggregated` projection) rather than being one per feature.
 
@@ -444,7 +444,7 @@ Whether rendered rows aggregate features (`aggregated` projection) rather than b
 
 > **get** **events**(): `EventEmitter`\<[`PlotEventRecord`](../type-aliases/PlotEventRecord.md)\>
 
-Defined in: [plot-base-interactive.ts:227](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L227)
+Defined in: [plot-base-interactive.ts:227](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L227)
 
 Returns the typed event emitter used by this plot instance.
 
@@ -460,7 +460,7 @@ Returns the typed event emitter used by this plot instance.
 
 > **get** `protected` **highlightColor**(): `string`
 
-Defined in: [plot-base-interactive.ts:440](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L440)
+Defined in: [plot-base-interactive.ts:440](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L440)
 
 Highlight color of the plot: the provenance color for plots with the
 segregated view, the plain highlight color for plots without it.
@@ -477,7 +477,7 @@ segregated view, the plain highlight color for plots without it.
 
 > **get** **provenance**(): [`ProvenanceModel`](ProvenanceModel.md)
 
-Defined in: [plot-base-data.ts:256](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L256)
+Defined in: [plot-base-data.ts:256](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L256)
 
 Provenance graph of the current draw cycle.
 
@@ -500,7 +500,7 @@ Stages run from `D0` (source features) through the transform stages to
 
 > **get** `protected` **renderAxisAttributes**(): `string`[]
 
-Defined in: [plot-base-data.ts:496](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L496)
+Defined in: [plot-base-data.ts:496](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L496)
 
 Returns the active axis bindings for rendered rows.
 
@@ -520,7 +520,7 @@ Returns the active axis bindings for rendered rows.
 
 > **get** `protected` **renderColorAttribute**(): `string` \| `undefined`
 
-Defined in: [plot-base-data.ts:503](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L503)
+Defined in: [plot-base-data.ts:503](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L503)
 
 Returns the active color binding for rendered rows.
 
@@ -540,7 +540,7 @@ Returns the active color binding for rendered rows.
 
 > **get** `protected` **segregatedActive**(): `boolean`
 
-Defined in: [plot-base-interactive.ts:453](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L453)
+Defined in: [plot-base-interactive.ts:453](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L453)
 
 Whether marks currently show only their selected part (segregated view).
 
@@ -562,7 +562,7 @@ selection picks whole marks, so it keeps the whole-mark highlight.
 
 > **get** `protected` **segregatedEnabled**(): `boolean`
 
-Defined in: [plot-base-interactive.ts:432](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L432)
+Defined in: [plot-base-interactive.ts:432](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L432)
 
 Whether the plot draws the segregated view, regardless of the current
 selection. Plots may use it to lay out scales that fit partial marks.
@@ -579,7 +579,7 @@ selection. Plots may use it to lay out scales that fit partial marks.
 
 > **get** **selection**(): `number`[]
 
-Defined in: [plot-base-interactive.ts:220](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L220)
+Defined in: [plot-base-interactive.ts:220](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L220)
 
 Returns the active selection as source feature ids.
 
@@ -595,7 +595,7 @@ Returns the active selection as source feature ids.
 
 > **get** **selectionPath**(): \{ `direction`: `"direct"` \| `"inverse"`; `path`: [`ProvenancePath`](../type-aliases/ProvenancePath.md); \} \| `null`
 
-Defined in: [plot-base-interactive.ts:357](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L357)
+Defined in: [plot-base-interactive.ts:357](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L357)
 
 Provenance path of the current selection.
 
@@ -615,7 +615,7 @@ Query direction and reached stages, or `null` without a selection.
 
 > `protected` **afterDataRefresh**(): `void`
 
-Defined in: [plot-base-interactive.ts:322](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L322)
+Defined in: [plot-base-interactive.ts:322](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L322)
 
 Rehydrates local aggregated mark selection after `_data` is rebuilt.
 
@@ -633,7 +633,7 @@ Rehydrates local aggregated mark selection after `_data` is rebuilt.
 
 > `protected` **afterRender**(): `void`
 
-Defined in: [plot-base-interactive.ts:330](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L330)
+Defined in: [plot-base-interactive.ts:330](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L330)
 
 Registers the rendered `.autkMark` nodes as provenance stage `M` and
 redraws segregated marks for the new geometry.
@@ -652,7 +652,7 @@ redraws segregated marks for the new geometry.
 
 > `protected` **applyMarkStyles**(`svgs`): `void`
 
-Defined in: [plot-base-interactive.ts:1044](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L1044)
+Defined in: [plot-base-interactive.ts:1044](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L1044)
 
 Applies interaction-aware styling to rendered marks.
 
@@ -674,7 +674,7 @@ Selection containing rendered mark nodes.
 
 > `protected` **brushEvent**(): `void`
 
-Defined in: [plot-base-interactive.ts:890](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L890)
+Defined in: [plot-base-interactive.ts:890](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L890)
 
 Enables 2D rectangular brushing interactions.
 
@@ -688,7 +688,7 @@ Enables 2D rectangular brushing interactions.
 
 > `protected` **brushExtent**(`pixels`, `dimension?`): [`BrushExtent`](../type-aliases/BrushExtent.md)
 
-Defined in: [plot-base-interactive.ts:883](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L883)
+Defined in: [plot-base-interactive.ts:883](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L883)
 
 Adds axis data bounds to brush-local SVG bounds when the renderer knows the scales.
 
@@ -712,7 +712,7 @@ Adds axis data bounds to brush-local SVG bounds when the renderer knows the scal
 
 > `protected` **brushXEvent**(): `void`
 
-Defined in: [plot-base-interactive.ts:925](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L925)
+Defined in: [plot-base-interactive.ts:925](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L925)
 
 Enables horizontal brushing interactions.
 
@@ -726,7 +726,7 @@ Enables horizontal brushing interactions.
 
 > `protected` **brushYEvent**(): `void`
 
-Defined in: [plot-base-interactive.ts:968](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L968)
+Defined in: [plot-base-interactive.ts:968](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L968)
 
 Enables vertical brushing interactions.
 
@@ -740,7 +740,7 @@ Enables vertical brushing interactions.
 
 > `protected` **clickEvent**(): `void`
 
-Defined in: [plot-base-interactive.ts:719](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L719)
+Defined in: [plot-base-interactive.ts:719](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L719)
 
 Enables click-based selection for `.autkMark` nodes and clear overlays.
 
@@ -754,7 +754,7 @@ Enables click-based selection for `.autkMark` nodes and clear overlays.
 
 > `protected` **computeColorDomain**(): `void`
 
-Defined in: [plot-base-data.ts:527](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L527)
+Defined in: [plot-base-data.ts:527](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L527)
 
 Computes and caches the active color domain from rendered rows.
 
@@ -772,7 +772,7 @@ Computes and caches the active color domain from rendered rows.
 
 > **configureSignalListeners**(): `void`
 
-Defined in: [plot-base-interactive.ts:604](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L604)
+Defined in: [plot-base-interactive.ts:604](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L604)
 
 Attaches interaction handlers requested by the plot configuration.
 
@@ -790,7 +790,7 @@ Never throws.
 
 > `protected` **configureTouchInteractionStyles**(): `void`
 
-Defined in: [plot-base-interactive.ts:625](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L625)
+Defined in: [plot-base-interactive.ts:625](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L625)
 
 Prevents browser touch gestures from stealing plot interactions.
 
@@ -804,7 +804,7 @@ Prevents browser touch gestures from stealing plot interactions.
 
 > **destroy**(): `void`
 
-Defined in: [plot-base-interactive.ts:132](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L132)
+Defined in: [plot-base-interactive.ts:132](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L132)
 
 Stops following the host size, detaches host listeners, and removes the plot from its host.
 
@@ -822,7 +822,7 @@ Never throws.
 
 > **draw**(): `void`
 
-Defined in: [plot-base-interactive.ts:1025](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L1025)
+Defined in: [plot-base-interactive.ts:1025](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L1025)
 
 Refreshes rendered marks to reflect the current selection state.
 
@@ -840,7 +840,7 @@ Refreshes rendered marks to reflect the current selection state.
 
 > `protected` **executeTransform**(`rows`, `config`, `columns`): [`ExecutedPlotTransform`](../type-aliases/ExecutedPlotTransform.md)
 
-Defined in: [plot-base-data.ts:385](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L385)
+Defined in: [plot-base-data.ts:385](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L385)
 
 Executes a transform on the filtered source rows.
 
@@ -872,7 +872,7 @@ Executes a transform on the filtered source rows.
 
 > `protected` **externalFeaturesOf**(`row`): `ReadonlySet`\<`number`\>
 
-Defined in: [plot-base-interactive.ts:460](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L460)
+Defined in: [plot-base-interactive.ts:460](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L460)
 
 Feature IDs eligible for an external highlight of this row's series.
 
@@ -892,7 +892,7 @@ Feature IDs eligible for an external highlight of this row's series.
 
 > `protected` **getMarkColor**(`d`): `string`
 
-Defined in: [plot-base-interactive.ts:640](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L640)
+Defined in: [plot-base-interactive.ts:640](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L640)
 
 Resolves the color for a rendered mark datum.
 
@@ -918,7 +918,7 @@ CSS color string for the mark.
 
 > `protected` **hostWidth**(): `number`
 
-Defined in: [plot-base-data.ts:243](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L243)
+Defined in: [plot-base-data.ts:243](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L243)
 
 Content width of the host element (without its padding), or the default
 width while it has no layout.
@@ -939,7 +939,7 @@ Width in pixels, at least `MIN_AUTO_WIDTH`.
 
 > `protected` **hoverParts**(): [`SegregatedPart`](../type-aliases/SegregatedPart.md)[]
 
-Defined in: [plot-base-interactive.ts:551](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L551)
+Defined in: [plot-base-interactive.ts:551](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L551)
 
 Parts of the marks produced by the hovered features, for an aggregated plot.
 
@@ -953,7 +953,7 @@ Parts of the marks produced by the hovered features, for an aggregated plot.
 
 > `protected` **isMarkHighlighted**(`d`): `boolean`
 
-Defined in: [plot-base-interactive.ts:688](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L688)
+Defined in: [plot-base-interactive.ts:688](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L688)
 
 Returns whether a rendered mark should be highlighted.
 
@@ -977,7 +977,7 @@ Bound datum for the mark.
 
 > `protected` **markIntersectsRect**(`node`, `x0`, `y0`, `x1`, `y1`): `boolean`
 
-Defined in: [plot-base-interactive.ts:1094](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L1094)
+Defined in: [plot-base-interactive.ts:1094](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L1094)
 
 Tests whether a rendered mark intersects the supplied brush rectangle.
 
@@ -1025,7 +1025,7 @@ Second rectangle y coordinate.
 
 > `protected` **nodeIntersectsRect**(`node`, `x0`, `y0`, `x1`, `y1`): `boolean`
 
-Defined in: [plot-base-interactive.ts:1112](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L1112)
+Defined in: [plot-base-interactive.ts:1112](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L1112)
 
 Tests a generic SVG geometry node against a brush rectangle.
 
@@ -1073,7 +1073,7 @@ Second rectangle y coordinate.
 
 > `protected` **onSelectionUpdated**(): `void`
 
-Defined in: [plot-base-interactive.ts:1051](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L1051)
+Defined in: [plot-base-interactive.ts:1051](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L1051)
 
 Hook invoked after mark selection styles have been refreshed.
 
@@ -1087,7 +1087,7 @@ Hook invoked after mark selection styles have been refreshed.
 
 > `abstract` **render**(): `void`
 
-Defined in: [plot-base-data.ts:475](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L475)
+Defined in: [plot-base-data.ts:475](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L475)
 
 Renders plot DOM, SVG, or HTML nodes for the current internal state.
 
@@ -1105,7 +1105,7 @@ Renders plot DOM, SVG, or HTML nodes for the current internal state.
 
 > `protected` **renderHoverParts**(): `void`
 
-Defined in: [plot-base-interactive.ts:539](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L539)
+Defined in: [plot-base-interactive.ts:539](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L539)
 
 Draws or clears the partial marks of a hover from another view.
 
@@ -1119,7 +1119,7 @@ Draws or clears the partial marks of a hover from another view.
 
 > `protected` **renderProvenancePath**(): `void`
 
-Defined in: [plot-base-interactive.ts:374](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L374)
+Defined in: [plot-base-interactive.ts:374](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L374)
 
 Draws, updates, or removes the provenance path widget under the plot.
 
@@ -1133,7 +1133,7 @@ Draws, updates, or removes the provenance path widget under the plot.
 
 > `protected` **renderSegregatedMarks**(): `void`
 
-Defined in: [plot-base-interactive.ts:536](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L536)
+Defined in: [plot-base-interactive.ts:536](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L536)
 
 Draws, updates, or clears the partial marks of the segregated view from
 `segregatedSelection` (`RegisteredPlot` overrides it).
@@ -1148,7 +1148,7 @@ Draws, updates, or clears the partial marks of the segregated view from
 
 > `protected` **renderSelection**(): `void`
 
-Defined in: [plot-base-interactive.ts:1030](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L1030)
+Defined in: [plot-base-interactive.ts:1030](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L1030)
 
 #### Returns
 
@@ -1160,7 +1160,7 @@ Defined in: [plot-base-interactive.ts:1030](https://github.com/urban-toolkit/aut
 
 > `protected` **resolveSelectionFromRects**(`activeBrushes`): `number`[]
 
-Defined in: [plot-base-interactive.ts:1059](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L1059)
+Defined in: [plot-base-interactive.ts:1059](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L1059)
 
 Resolves selected source ids by testing rendered marks against brush rectangles.
 
@@ -1184,7 +1184,7 @@ Selected source feature ids.
 
 > `protected` **resolveSize**(): `void`
 
-Defined in: [plot-base-data.ts:233](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L233)
+Defined in: [plot-base-data.ts:233](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L233)
 
 Resolves the plot size before a draw. With `width: 'auto'` the width is
 the content width of the host element.
@@ -1203,7 +1203,7 @@ the content width of the host element.
 
 > `protected` **resolveTransformResult**(`result`): [`ResolvedPlotTransform`](../type-aliases/ResolvedPlotTransform.md)
 
-Defined in: [plot-base-data.ts:483](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L483)
+Defined in: [plot-base-data.ts:483](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L483)
 
 Maps an executed transform into the rendered row schema that the plot draws.
 
@@ -1231,7 +1231,7 @@ Normalized rendered rows plus any transformed binding metadata.
 
 > `protected` **rowIdOf**(`d`): `string` \| `undefined`
 
-Defined in: [plot-base-data.ts:356](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L356)
+Defined in: [plot-base-data.ts:356](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L356)
 
 Returns the provenance id of a rendered row.
 
@@ -1259,7 +1259,7 @@ Row id, or `undefined` when the datum is not a rendered row.
 
 > `protected` **segregatedParts**(): [`SegregatedPart`](../type-aliases/SegregatedPart.md)[]
 
-Defined in: [plot-base-interactive.ts:567](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L567)
+Defined in: [plot-base-interactive.ts:567](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L567)
 
 #### Returns
 
@@ -1271,7 +1271,7 @@ Defined in: [plot-base-interactive.ts:567](https://github.com/urban-toolkit/auta
 
 > `protected` **selectionEventData**(): [`PlotEventData`](../type-aliases/PlotEventData.md)
 
-Defined in: [plot-base-interactive.ts:496](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L496)
+Defined in: [plot-base-interactive.ts:496](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L496)
 
 Builds the event payload for the current selection.
 
@@ -1290,7 +1290,7 @@ Selected source IDs, plus coverage and/or series membership when available.
 
 > **setHover**(`selection`): `void`
 
-Defined in: [plot-base-interactive.ts:847](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L847)
+Defined in: [plot-base-interactive.ts:847](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L847)
 
 Highlights the marks of these source features with the hover color, without changing selection.
 
@@ -1312,7 +1312,7 @@ Source feature ids to hover; an empty list clears the external hover.
 
 > `protected` **setRenderColorAttribute**(`attribute`): `void`
 
-Defined in: [plot-base-data.ts:515](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L515)
+Defined in: [plot-base-data.ts:515](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L515)
 
 Updates the active render-time color binding.
 
@@ -1338,7 +1338,7 @@ Dot-path attribute to use for color, or `undefined` to clear it.
 
 > **setSelection**(`selection`, `shares?`): `void`
 
-Defined in: [plot-base-interactive.ts:302](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L302)
+Defined in: [plot-base-interactive.ts:302](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L302)
 
 Applies an externally authored selection to the plot.
 
@@ -1366,7 +1366,7 @@ Optional selected series and coverage, keyed by feature index.
 
 > `protected` **supportsSegregatedView**(): `boolean`
 
-Defined in: [plot-base-interactive.ts:528](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L528)
+Defined in: [plot-base-interactive.ts:528](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L528)
 
 Whether the plot draws segregated marks. An extension hook for subclasses;
 `RegisteredPlot` overrides it.
@@ -1383,7 +1383,7 @@ Whether the plot draws segregated marks. An extension hook for subclasses;
 
 > `protected` **supportsTopK**(): `boolean`
 
-Defined in: [plot-base-data.ts:201](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-data.ts#L201)
+Defined in: [plot-base-data.ts:201](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-data.ts#L201)
 
 Whether the plot can render a top-k cut of its rows. An extension hook for
 subclasses; `RegisteredPlot` overrides it.
@@ -1404,7 +1404,7 @@ subclasses; `RegisteredPlot` overrides it.
 
 > **updateCollection**(`collection`): `void`
 
-Defined in: [plot-base-interactive.ts:240](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/plot-base-interactive.ts#L240)
+Defined in: [plot-base-interactive.ts:240](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/plot-base-interactive.ts#L240)
 
 Replaces the source collection, clears interaction and hover state, and redraws.
 

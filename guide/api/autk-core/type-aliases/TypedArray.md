@@ -2,7 +2,7 @@
 
 > **TypedArray** = `Float32Array` \| `Float64Array` \| `Int8Array` \| `Int16Array` \| `Int32Array` \| `Uint8Array` \| `Uint8ClampedArray` \| `Uint16Array` \| `Uint32Array`
 
-Defined in: [types-buffer.ts:17](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/types-buffer.ts#L17)
+Defined in: [types-buffer.ts:17](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-core/src/types-buffer.ts#L17)
 
 Supported TypedArray views for shared binary data buffers.
 

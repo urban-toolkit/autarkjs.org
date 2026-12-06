@@ -2,7 +2,7 @@
 
 > **ReduceBucketsOptions** = `object`
 
-Defined in: [transforms/kernel.ts:37](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/kernel.ts#L37)
+Defined in: [transforms/kernel.ts:37](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/transforms/kernel.ts#L37)
 
 Aggregation options shared by `reduceBuckets` and `collectBuckets`.
 
@@ -12,7 +12,7 @@ Aggregation options shared by `reduceBuckets` and `collectBuckets`.
 
 > **bucketOf**: (`row`) => `string` \| `null`
 
-Defined in: [transforms/kernel.ts:41](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/kernel.ts#L41)
+Defined in: [transforms/kernel.ts:41](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/transforms/kernel.ts#L41)
 
 Assigns a bucket key to each row; return `null` to skip the row.
 
@@ -32,7 +32,7 @@ Assigns a bucket key to each row; return `null` to skip the row.
 
 > **reducer**: [`TransformReducer`](TransformReducer.md)
 
-Defined in: [transforms/kernel.ts:45](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/kernel.ts#L45)
+Defined in: [transforms/kernel.ts:45](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/transforms/kernel.ts#L45)
 
 Aggregation strategy applied within each bucket.
 
@@ -42,7 +42,7 @@ Aggregation strategy applied within each bucket.
 
 > **rows**: [`Row`](Row.md)[]
 
-Defined in: [transforms/kernel.ts:39](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/kernel.ts#L39)
+Defined in: [transforms/kernel.ts:39](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/transforms/kernel.ts#L39)
 
 Input rows to aggregate.
 
@@ -52,7 +52,7 @@ Input rows to aggregate.
 
 > `optional` **valueOf?**: (`row`) => `number` \| `null`
 
-Defined in: [transforms/kernel.ts:43](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/kernel.ts#L43)
+Defined in: [transforms/kernel.ts:43](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/transforms/kernel.ts#L43)
 
 Optional numeric extractor used for non-count reducers.
 

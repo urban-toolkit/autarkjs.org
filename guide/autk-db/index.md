@@ -52,7 +52,7 @@ console.log(geojson)
 
 <div class="introduction-page">
 
-<h1 id="autk-db" class="package-title">autk-db <a class="pkg-badge" href="https://www.npmjs.com/package/@urban-toolkit/autk-db"><img alt="autk-db npm version" src="https://img.shields.io/npm/v/@urban-toolkit/autk-db/next?label=npm&color=f59e0b&logo=npm&labelColor=111827"></a></h1>
+<h1 id="autk-db" class="package-title">autk-db <a class="pkg-badge" href="https://www.npmjs.com/package/@urban-toolkit/autk-db"><img alt="autk-db npm version" src="https://img.shields.io/npm/v/@urban-toolkit/autk-db?label=npm&color=f59e0b&logo=npm&labelColor=111827"></a></h1>
 
 `autk-db` is a browser-native spatial database powered by [DuckDB](https://duckdb.org/docs/current/clients/wasm/overview). It lets you load, query, and transform urban data entirely on the browser.
 
@@ -68,13 +68,13 @@ console.log(geojson)
 To install `autk-db`, use its [npm package](https://www.npmjs.com/package/@urban-toolkit/autk-db):
 
 ```bash
-npm install @urban-toolkit/autk-db@5.0.0-rc.3
+npm install @urban-toolkit/autk-db
 ```
 
 You can also have access to the library by installing the complete Autark package.
 
 ```bash
-npm install @urban-toolkit/autk@5.0.0-rc.3
+npm install @urban-toolkit/autk
 ```
 
 ## Initialization

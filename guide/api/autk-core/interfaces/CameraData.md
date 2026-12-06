@@ -1,6 +1,6 @@
 # Interface: CameraData
 
-Defined in: [camera.ts:21](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/camera.ts#L21)
+Defined in: [camera.ts:21](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-core/src/camera.ts#L21)
 
 ## Extended by
 
@@ -12,7 +12,7 @@ Defined in: [camera.ts:21](https://github.com/urban-toolkit/autark/blob/3fe71be8
 
 > **eye**: `number`[]
 
-Defined in: [camera.ts:25](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/camera.ts#L25)
+Defined in: [camera.ts:25](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-core/src/camera.ts#L25)
 
 Initial eye (camera) position in world space.
 
@@ -22,7 +22,7 @@ Initial eye (camera) position in world space.
 
 > **lookAt**: `number`[]
 
-Defined in: [camera.ts:27](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/camera.ts#L27)
+Defined in: [camera.ts:27](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-core/src/camera.ts#L27)
 
 Point the camera looks at in world space.
 
@@ -32,6 +32,6 @@ Point the camera looks at in world space.
 
 > **up**: `number`[]
 
-Defined in: [camera.ts:23](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/camera.ts#L23)
+Defined in: [camera.ts:23](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-core/src/camera.ts#L23)
 
 World-space up vector.

@@ -1,6 +1,6 @@
 # Interface: UpdateRenderInfoParams
 
-Defined in: [autk-map/src/api.ts:347](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L347)
+Defined in: [autk-map/src/api.ts:356](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/api.ts#L356)
 
 Parameters for updating one or more render properties of a layer.
 
@@ -13,6 +13,6 @@ or other supported layer render flags without rebuilding the layer.
 
 > **renderInfo**: `Partial`\<[`LayerRenderInfo`](LayerRenderInfo.md)\>
 
-Defined in: [autk-map/src/api.ts:351](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L351)
+Defined in: [autk-map/src/api.ts:360](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/api.ts#L360)
 
 Partial render-state patch applied to the target layer.

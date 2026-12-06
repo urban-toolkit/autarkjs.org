@@ -2,7 +2,7 @@
 
 > **OsmNamedArea** = `object`
 
-Defined in: [autk-db/src/use-cases/load-osm-overpass/interfaces.ts:54](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/load-osm-overpass/interfaces.ts#L54)
+Defined in: [autk-db/src/use-cases/load-osm-overpass/interfaces.ts:54](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/use-cases/load-osm-overpass/interfaces.ts#L54)
 
 Exact OSM boundary names (including boundary=place), scoped by member nodes inside a named region.
 Both sources apply this scope when available. PBF warns and falls back to exact
@@ -14,7 +14,7 @@ area names if the extract lacks a usable region boundary.
 
 > **areas**: `string`[]
 
-Defined in: [autk-db/src/use-cases/load-osm-overpass/interfaces.ts:54](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/load-osm-overpass/interfaces.ts#L54)
+Defined in: [autk-db/src/use-cases/load-osm-overpass/interfaces.ts:54](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/use-cases/load-osm-overpass/interfaces.ts#L54)
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: [autk-db/src/use-cases/load-osm-overpass/interfaces.ts:54](https://g
 
 > **geocodeArea**: `string`
 
-Defined in: [autk-db/src/use-cases/load-osm-overpass/interfaces.ts:54](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/load-osm-overpass/interfaces.ts#L54)
+Defined in: [autk-db/src/use-cases/load-osm-overpass/interfaces.ts:54](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/use-cases/load-osm-overpass/interfaces.ts#L54)

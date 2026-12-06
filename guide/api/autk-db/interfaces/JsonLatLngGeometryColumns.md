@@ -1,6 +1,6 @@
 # Interface: JsonLatLngGeometryColumns
 
-Defined in: [autk-db/src/use-cases/load-json/interfaces.ts:19](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/load-json/interfaces.ts#L19)
+Defined in: [autk-db/src/use-cases/load-json/interfaces.ts:19](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/use-cases/load-json/interfaces.ts#L19)
 
 Describes how to build point geometry from explicit latitude and longitude JSON fields.
 
@@ -16,7 +16,7 @@ const columns: JsonLatLngGeometryColumns = { latColumnName: 'lat', longColumnNam
 
 > **latColumnName**: `string`
 
-Defined in: [autk-db/src/use-cases/load-json/interfaces.ts:21](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/load-json/interfaces.ts#L21)
+Defined in: [autk-db/src/use-cases/load-json/interfaces.ts:21](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/use-cases/load-json/interfaces.ts#L21)
 
 Name of the field that stores latitude values used to create point geometries.
 
@@ -26,6 +26,6 @@ Name of the field that stores latitude values used to create point geometries.
 
 > **longColumnName**: `string`
 
-Defined in: [autk-db/src/use-cases/load-json/interfaces.ts:23](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/use-cases/load-json/interfaces.ts#L23)
+Defined in: [autk-db/src/use-cases/load-json/interfaces.ts:23](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/use-cases/load-json/interfaces.ts#L23)
 
 Name of the field that stores longitude values used to create point geometries.

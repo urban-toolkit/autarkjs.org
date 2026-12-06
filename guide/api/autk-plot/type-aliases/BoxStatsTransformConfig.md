@@ -2,7 +2,7 @@
 
 > **BoxStatsTransformConfig** = `object`
 
-Defined in: [api.ts:481](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/api.ts#L481)
+Defined in: [api.ts:481](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/api.ts#L481)
 
 Box-stats preset config.
 
@@ -17,7 +17,7 @@ Use `'@transform'` in `axis[2]` to mark the output slot.
 
 > `optional` **options?**: `object`
 
-Defined in: [api.ts:483](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/api.ts#L483)
+Defined in: [api.ts:483](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/api.ts#L483)
 
 #### whisker?
 
@@ -31,4 +31,4 @@ Whisker length as a multiple of the interquartile range. Defaults to `1.5`.
 
 > **preset**: `"box-stats"`
 
-Defined in: [api.ts:482](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/api.ts#L482)
+Defined in: [api.ts:482](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/api.ts#L482)

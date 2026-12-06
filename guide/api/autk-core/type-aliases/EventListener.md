@@ -2,7 +2,7 @@
 
 > **EventListener**\<`T`\> = (`event`) => `void`
 
-Defined in: [event-emitter.ts:12](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/event-emitter.ts#L12)
+Defined in: [event-emitter.ts:12](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-core/src/event-emitter.ts#L12)
 
 Listener callback for a single typed event payload.
 

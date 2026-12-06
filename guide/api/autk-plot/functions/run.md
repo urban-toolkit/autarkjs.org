@@ -2,7 +2,7 @@
 
 > **run**(`rows`, `config`, `columns`): [`ExecutedPlotTransform`](../type-aliases/ExecutedPlotTransform.md)
 
-Defined in: [transforms/index.ts:100](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/index.ts#L100)
+Defined in: [transforms/index.ts:100](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/transforms/index.ts#L100)
 
 Runs the transform of a plot configuration: the registered definition named
 by `preset` (or by `name`, for `preset: 'registered'`), built-in or user.

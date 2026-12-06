@@ -1,6 +1,6 @@
 # Interface: ElevationValidationOptions
 
-Defined in: [elevation-validation.ts:2](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/elevation-validation.ts#L2)
+Defined in: [elevation-validation.ts:2](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-core/src/elevation-validation.ts#L2)
 
 Region-independent, conservative validation of isolated raster elevation errors.
 
@@ -10,7 +10,7 @@ Region-independent, conservative validation of isolated raster elevation errors.
 
 > `optional` **madMultiplier?**: `number`
 
-Defined in: [elevation-validation.ts:8](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/elevation-validation.ts#L8)
+Defined in: [elevation-validation.ts:8](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-core/src/elevation-validation.ts#L8)
 
 Multiplier for the neighborhood's scaled median absolute deviation. Default: 8.
 
@@ -20,7 +20,7 @@ Multiplier for the neighborhood's scaled median absolute deviation. Default: 8.
 
 > `optional` **maxSlope?**: `number`
 
-Defined in: [elevation-validation.ts:6](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/elevation-validation.ts#L6)
+Defined in: [elevation-validation.ts:6](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-core/src/elevation-validation.ts#L6)
 
 Allowed vertical departure per meter of sample spacing. Default: 8.
 
@@ -30,6 +30,6 @@ Allowed vertical departure per meter of sample spacing. Default: 8.
 
 > `optional` **minDeviation?**: `number`
 
-Defined in: [elevation-validation.ts:4](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/elevation-validation.ts#L4)
+Defined in: [elevation-validation.ts:4](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-core/src/elevation-validation.ts#L4)
 
 Smallest suspicious vertical departure, in meters. Default: 100.

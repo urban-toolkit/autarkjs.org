@@ -1,6 +1,6 @@
 # Class: RegionDrawer
 
-Defined in: [autk-map/src/region-drawer.ts:68](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/region-drawer.ts#L68)
+Defined in: [autk-map/src/region-drawer.ts:68](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/region-drawer.ts#L68)
 
 A drawing tool over the map: polygons, rectangles and arrows, reported as longitude and latitude.
 
@@ -10,7 +10,7 @@ A drawing tool over the map: polygons, rectangles and arrows, reported as longit
 
 > **new RegionDrawer**(`map`, `host`, `options?`): `RegionDrawer`
 
-Defined in: [autk-map/src/region-drawer.ts:99](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/region-drawer.ts#L99)
+Defined in: [autk-map/src/region-drawer.ts:99](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/region-drawer.ts#L99)
 
 #### Parameters
 
@@ -42,7 +42,7 @@ Drawing options.
 
 > `readonly` **events**: `EventEmitter`\<[`RegionDrawerEvents`](../interfaces/RegionDrawerEvents.md)\>
 
-Defined in: [autk-map/src/region-drawer.ts:70](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/region-drawer.ts#L70)
+Defined in: [autk-map/src/region-drawer.ts:70](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/region-drawer.ts#L70)
 
 The shapes the drawer reports.
 
@@ -54,7 +54,7 @@ The shapes the drawer reports.
 
 > **get** **tool**(): [`DrawTool`](../type-aliases/DrawTool.md)
 
-Defined in: [autk-map/src/region-drawer.ts:132](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/region-drawer.ts#L132)
+Defined in: [autk-map/src/region-drawer.ts:132](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/region-drawer.ts#L132)
 
 The active tool.
 
@@ -68,7 +68,7 @@ The active tool.
 
 > **cancel**(): `boolean`
 
-Defined in: [autk-map/src/region-drawer.ts:145](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/region-drawer.ts#L145)
+Defined in: [autk-map/src/region-drawer.ts:145](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/region-drawer.ts#L145)
 
 Drops the shape in progress. Returns whether there was one.
 
@@ -82,7 +82,7 @@ Drops the shape in progress. Returns whether there was one.
 
 > **destroy**(): `void`
 
-Defined in: [autk-map/src/region-drawer.ts:157](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/region-drawer.ts#L157)
+Defined in: [autk-map/src/region-drawer.ts:157](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/region-drawer.ts#L157)
 
 Removes the overlay and its listeners. The drawer cannot be used afterwards.
 
@@ -96,7 +96,7 @@ Removes the overlay and its listeners. The drawer cannot be used afterwards.
 
 > **setTool**(`tool`): `void`
 
-Defined in: [autk-map/src/region-drawer.ts:137](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/region-drawer.ts#L137)
+Defined in: [autk-map/src/region-drawer.ts:137](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/region-drawer.ts#L137)
 
 Switches tools, dropping any shape in progress. `none` gives the pointer back to the map.
 

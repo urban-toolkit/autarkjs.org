@@ -2,7 +2,7 @@
 
 > **FoldTransformConfig** = `object`
 
-Defined in: [api.ts:418](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/api.ts#L418)
+Defined in: [api.ts:418](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/api.ts#L418)
 
 Fold preset config.
 
@@ -17,7 +17,7 @@ Use `'@transform'` after the measures to mark the output slot.
 
 > `optional` **options?**: `object`
 
-Defined in: [api.ts:420](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/api.ts#L420)
+Defined in: [api.ts:420](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/api.ts#L420)
 
 #### normalize?
 
@@ -37,4 +37,4 @@ Reducer applied within each category and measure. Defaults to `'avg'`.
 
 > **preset**: `"fold"`
 
-Defined in: [api.ts:419](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/api.ts#L419)
+Defined in: [api.ts:419](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/api.ts#L419)

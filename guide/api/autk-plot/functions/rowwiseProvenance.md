@@ -2,7 +2,7 @@
 
 > **rowwiseProvenance**(`rows`): [`TransformProvenance`](../type-aliases/TransformProvenance.md)
 
-Defined in: [transforms/provenance.ts:409](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/provenance.ts#L409)
+Defined in: [transforms/provenance.ts:409](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/transforms/provenance.ts#L409)
 
 Builds `D0 features → D1 rows` for presets that keep one row per feature.
 

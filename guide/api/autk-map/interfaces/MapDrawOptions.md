@@ -1,6 +1,6 @@
 # Interface: MapDrawOptions
 
-Defined in: [autk-map/src/api.ts:360](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L360)
+Defined in: [autk-map/src/api.ts:369](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/api.ts#L369)
 
 Options for starting map rendering with `AutkMap.draw`.
 
@@ -13,7 +13,7 @@ Set `onDemand: false` or provide `fps` to use a continuous loop.
 
 > `optional` **fps?**: `number`
 
-Defined in: [autk-map/src/api.ts:366](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L366)
+Defined in: [autk-map/src/api.ts:375](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/api.ts#L375)
 
 Target frames per second of the continuous loop (default `60`).
 
@@ -25,7 +25,7 @@ Pass `0` to render as fast as possible. Ignored when `onDemand` is `true`.
 
 > `optional` **onDemand?**: `boolean`
 
-Defined in: [autk-map/src/api.ts:376](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/api.ts#L376)
+Defined in: [autk-map/src/api.ts:385](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/api.ts#L385)
 
 Draws only when the picture changes (default `true` unless `fps` is provided).
 

@@ -2,7 +2,7 @@
 
 > **BrushExtent** = `object`
 
-Defined in: [types-events.ts:56](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/types-events.ts#L56)
+Defined in: [types-events.ts:56](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/types-events.ts#L56)
 
 Bounds of the brush that emitted an event, separate from the combined selection.
 
@@ -12,7 +12,7 @@ Bounds of the brush that emitted an event, separate from the combined selection.
 
 > `optional` **data?**: `Partial`\<`Record`\<`"x"` \| `"y"`, [`BrushAxisExtent`](BrushAxisExtent.md)\>\>
 
-Defined in: [types-events.ts:60](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/types-events.ts#L60)
+Defined in: [types-events.ts:60](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/types-events.ts#L60)
 
 Data bounds on axes whose scales are available.
 
@@ -22,7 +22,7 @@ Data bounds on axes whose scales are available.
 
 > `optional` **dimension?**: `string`
 
-Defined in: [types-events.ts:62](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/types-events.ts#L62)
+Defined in: [types-events.ts:62](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/types-events.ts#L62)
 
 The named dimension for brushes on their own axes (e.g. parallel coordinates).
 
@@ -32,6 +32,6 @@ The named dimension for brushes on their own axes (e.g. parallel coordinates).
 
 > **pixels**: `Partial`\<`Record`\<`"x"` \| `"y"`, \[`number`, `number`\]\>\>
 
-Defined in: [types-events.ts:58](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/types-events.ts#L58)
+Defined in: [types-events.ts:58](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/types-events.ts#L58)
 
 Bounds in the brush group's local SVG coordinates, on the brushed axes only.

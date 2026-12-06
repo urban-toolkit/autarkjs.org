@@ -1,6 +1,6 @@
 # Interface: TileStoreStats
 
-Defined in: [autk-map/src/tile-store.ts:53](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/tile-store.ts#L53)
+Defined in: [autk-map/src/tile-store.ts:53](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/tile-store.ts#L53)
 
 Counters and queue state of a TileStore.
 
@@ -10,7 +10,7 @@ Counters and queue state of a TileStore.
 
 > **cachedTiles**: `number`
 
-Defined in: [autk-map/src/tile-store.ts:61](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/tile-store.ts#L61)
+Defined in: [autk-map/src/tile-store.ts:61](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/tile-store.ts#L61)
 
 Tiles holding a loaded value.
 
@@ -20,7 +20,7 @@ Tiles holding a loaded value.
 
 > **cacheLimit**: `number`
 
-Defined in: [autk-map/src/tile-store.ts:63](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/tile-store.ts#L63)
+Defined in: [autk-map/src/tile-store.ts:63](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/tile-store.ts#L63)
 
 Soft limit on the number of tiles held.
 
@@ -30,7 +30,7 @@ Soft limit on the number of tiles held.
 
 > **cacheReuses**: `number`
 
-Defined in: [autk-map/src/tile-store.ts:57](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/tile-store.ts#L57)
+Defined in: [autk-map/src/tile-store.ts:57](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/tile-store.ts#L57)
 
 Times a tile became wanted again while its value was still held, so no request was needed.
 
@@ -40,7 +40,7 @@ Times a tile became wanted again while its value was still held, so no request w
 
 > **evictions**: `number`
 
-Defined in: [autk-map/src/tile-store.ts:59](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/tile-store.ts#L59)
+Defined in: [autk-map/src/tile-store.ts:59](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/tile-store.ts#L59)
 
 Values dropped because the cache needed room. Teardown is not counted.
 
@@ -50,7 +50,7 @@ Values dropped because the cache needed room. Teardown is not counted.
 
 > **inFlight**: `number`
 
-Defined in: [autk-map/src/tile-store.ts:67](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/tile-store.ts#L67)
+Defined in: [autk-map/src/tile-store.ts:67](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/tile-store.ts#L67)
 
 Requests loading right now.
 
@@ -60,7 +60,7 @@ Requests loading right now.
 
 > **queued**: `number`
 
-Defined in: [autk-map/src/tile-store.ts:69](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/tile-store.ts#L69)
+Defined in: [autk-map/src/tile-store.ts:69](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/tile-store.ts#L69)
 
 Requests ready to start, waiting for a free slot.
 
@@ -70,7 +70,7 @@ Requests ready to start, waiting for a free slot.
 
 > **readyBytes**: `number`
 
-Defined in: [autk-map/src/tile-store.ts:65](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/tile-store.ts#L65)
+Defined in: [autk-map/src/tile-store.ts:65](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/tile-store.ts#L65)
 
 Sum of `sizeOf` over the held values.
 
@@ -80,7 +80,7 @@ Sum of `sizeOf` over the held values.
 
 > **requests**: `number`
 
-Defined in: [autk-map/src/tile-store.ts:55](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/tile-store.ts#L55)
+Defined in: [autk-map/src/tile-store.ts:55](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/tile-store.ts#L55)
 
 Load attempts started over the store's lifetime, retries included. Says nothing about network transfers: the browser may answer from its HTTP cache.
 
@@ -90,6 +90,6 @@ Load attempts started over the store's lifetime, retries included. Says nothing 
 
 > **waitingRetries**: `number`
 
-Defined in: [autk-map/src/tile-store.ts:71](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-map/src/tile-store.ts#L71)
+Defined in: [autk-map/src/tile-store.ts:71](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-map/src/tile-store.ts#L71)
 
 Tiles waiting out a retry delay, in the loader or in the store's cooldown.

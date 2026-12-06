@@ -1,6 +1,6 @@
 # Class: AutkDb
 
-Defined in: [autk-db/src/db.ts:77](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/db.ts#L77)
+Defined in: [autk-db/src/db.ts:77](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/db.ts#L77)
 
 DuckDB-backed spatial database for loading, querying, and managing urban datasets.
 
@@ -37,7 +37,7 @@ await db.loadOsm({
 
 > **buildHeatmap**(`params`): `Promise`\<[`Table`](../type-aliases/Table.md)\>
 
-Defined in: [autk-db/src/db.ts:1135](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/db.ts#L1135)
+Defined in: [autk-db/src/db.ts:1135](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/db.ts#L1135)
 
 Builds a heatmap table by creating a grid internally and aggregating source values into its cells.
 
@@ -79,7 +79,7 @@ const heatmap = await db.buildHeatmap({
 
 > **destroy**(): `Promise`\<`void`\>
 
-Defined in: [autk-db/src/db.ts:203](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/db.ts#L203)
+Defined in: [autk-db/src/db.ts:203](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/db.ts#L203)
 
 Closes the active DuckDB connection, terminates the underlying engine/worker, and releases in-memory metadata and raster payloads.
 
@@ -97,7 +97,7 @@ Resolves when owned resources have been released.
 
 > **getBoundingBoxFromLayer**(`layerName`): `Promise`\<`BoundingBox`\>
 
-Defined in: [autk-db/src/db.ts:918](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/db.ts#L918)
+Defined in: [autk-db/src/db.ts:918](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/db.ts#L918)
 
 Computes the bounding box of a layer from its geometry column.
 
@@ -132,7 +132,7 @@ console.log(bbox.minLon, bbox.maxLon);
 
 > **getCurrentWorkspace**(): `string`
 
-Defined in: [autk-db/src/db.ts:396](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/db.ts#L396)
+Defined in: [autk-db/src/db.ts:396](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/db.ts#L396)
 
 Returns the name of the workspace currently selected for operations.
 
@@ -160,7 +160,7 @@ console.log(db.getCurrentWorkspace()); // 'autk'
 
 > **getLayer**(`layerTableName`, `options?`): `Promise`\<`FeatureCollection`\<`Geometry` \| `null`, `GeoJsonProperties`\>\>
 
-Defined in: [autk-db/src/db.ts:867](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/db.ts#L867)
+Defined in: [autk-db/src/db.ts:867](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/db.ts#L867)
 
 Exports a loaded layer as a GeoJSON FeatureCollection with an automatically computed bounding box.
 
@@ -203,7 +203,7 @@ map.loadCollection('buildings', { collection: buildings, type: 'buildings' });
 
 > **getLayersMetadata**(): ([`Table`](../type-aliases/Table.md) & `object`)[]
 
-Defined in: [autk-db/src/db.ts:953](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/db.ts#L953)
+Defined in: [autk-db/src/db.ts:953](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/db.ts#L953)
 
 Returns metadata for all vector layers in the current workspace.
 
@@ -230,7 +230,7 @@ for (const l of layers) await map.loadCollection(l.name, { collection: await db.
 
 > **getRaster**(`tableName`): `Promise`\<`FeatureCollection`\<`null`, `GeoJsonProperties`\>\>
 
-Defined in: [autk-db/src/db.ts:843](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/db.ts#L843)
+Defined in: [autk-db/src/db.ts:843](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/db.ts#L843)
 
 Exports a compact raster table as a packed raster FeatureCollection for rendering.
 
@@ -273,7 +273,7 @@ map.loadCollection('temperature', {
 
 > **getRastersMetadata**(): ([`Table`](../type-aliases/Table.md) & `object`)[]
 
-Defined in: [autk-db/src/db.ts:965](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/db.ts#L965)
+Defined in: [autk-db/src/db.ts:965](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/db.ts#L965)
 
 Returns metadata for all raster tables in the current workspace.
 
@@ -293,7 +293,7 @@ If the active workspace is missing from the internal registry.
 
 > **getTable**(`tableName`): `Promise`\<[`GetTableOutput`](../type-aliases/GetTableOutput.md)\>
 
-Defined in: [autk-db/src/db.ts:981](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/db.ts#L981)
+Defined in: [autk-db/src/db.ts:981](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/db.ts#L981)
 
 Reads all rows from a table as plain JavaScript objects.
 
@@ -328,7 +328,7 @@ console.log(rows[0]);
 
 > **getTablesMetadata**(): [`Table`](../type-aliases/Table.md)[]
 
-Defined in: [autk-db/src/db.ts:167](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/db.ts#L167)
+Defined in: [autk-db/src/db.ts:167](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/db.ts#L167)
 
 Returns metadata for all tables in the current workspace.
 
@@ -357,7 +357,7 @@ console.log(tables.map((table) => table.name));
 
 > **getWorkspaceConfiguration**(): [`WorkspaceConfiguration`](../interfaces/WorkspaceConfiguration.md)
 
-Defined in: [autk-db/src/db.ts:405](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/db.ts#L405)
+Defined in: [autk-db/src/db.ts:405](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/db.ts#L405)
 
 Returns the CRS and precision grid used for stored vectors and spatial results in the active workspace.
 
@@ -373,7 +373,7 @@ A copy of the active workspace configuration.
 
 > **getWorkspaces**(): `string`[]
 
-Defined in: [autk-db/src/db.ts:382](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/db.ts#L382)
+Defined in: [autk-db/src/db.ts:382](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/db.ts#L382)
 
 Returns the names of all workspaces known to this instance.
 
@@ -402,7 +402,7 @@ console.log(names); // ['autk', 'analysis-a']
 
 > **init**(`options?`): `Promise`\<`void`\>
 
-Defined in: [autk-db/src/db.ts:183](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/db.ts#L183)
+Defined in: [autk-db/src/db.ts:183](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/db.ts#L183)
 
 Initializes DuckDB and the spatial extension for use by the database wrapper.
 
@@ -438,7 +438,7 @@ await db.init();
 
 > **loadCsv**(`params`): `Promise`\<[`CsvTable`](../interfaces/CsvTable.md)\>
 
-Defined in: [autk-db/src/db.ts:671](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/db.ts#L671)
+Defined in: [autk-db/src/db.ts:671](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/db.ts#L671)
 
 Loads a CSV file into the database, optionally creating geometry from coordinate or WKT columns.
 
@@ -480,7 +480,7 @@ const table = await db.loadCsv({
 
 > **loadGeojson**(`params`): `Promise`\<[`GeojsonTable`](../interfaces/GeojsonTable.md)\>
 
-Defined in: [autk-db/src/db.ts:764](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/db.ts#L764)
+Defined in: [autk-db/src/db.ts:764](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/db.ts#L764)
 
 Loads a GeoJSON FeatureCollection as a spatial layer. The first geometry table loaded into a workspace sets its
 spatial extent; subsequent geometry tables are filtered or clipped to that extent (use `setWorkspace()` for an independent extent).
@@ -522,7 +522,7 @@ const neighborhoods = await db.loadGeojson({
 
 > **loadGeoTiff**(`params`): `Promise`\<[`GeotiffTable`](../interfaces/GeotiffTable.md)\>
 
-Defined in: [autk-db/src/db.ts:794](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/db.ts#L794)
+Defined in: [autk-db/src/db.ts:794](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/db.ts#L794)
 
 Loads a GeoTIFF raster as a compact raster table with metadata and flat in-memory band arrays.
 
@@ -561,7 +561,7 @@ const raster = await db.loadGeoTiff({
 
 > **loadJson**(`params`): `Promise`\<[`JsonTable`](../interfaces/JsonTable.md)\>
 
-Defined in: [autk-db/src/db.ts:699](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/db.ts#L699)
+Defined in: [autk-db/src/db.ts:699](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/db.ts#L699)
 
 Loads a JSON array into the database, optionally creating geometry from coordinate or WKT fields.
 
@@ -603,7 +603,7 @@ const table = await db.loadJson({
 
 > **loadOsm**(`params`): `Promise`\<[`OsmLoadTimings`](../interfaces/OsmLoadTimings.md)\>
 
-Defined in: [autk-db/src/db.ts:433](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/db.ts#L433)
+Defined in: [autk-db/src/db.ts:433](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/db.ts#L433)
 
 Loads OpenStreetMap data from the Overpass API or a PBF file and extracts thematic layers.
 
@@ -651,7 +651,7 @@ const timings = await db.loadOsm({
 
 > **rawQuery**\<`T`\>(`params`): `Promise`\<[`Table`](../type-aliases/Table.md) \| `T`\>
 
-Defined in: [autk-db/src/db.ts:1075](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/db.ts#L1075)
+Defined in: [autk-db/src/db.ts:1075](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/db.ts#L1075)
 
 Executes one SELECT/CTE query against the current workspace. This is not a sandbox for untrusted SQL;
 SELECT expressions and table functions can access external resources or have side effects.
@@ -694,7 +694,7 @@ const result = await db.rawQuery({
 
 > **removeLayer**(`tableName`): `Promise`\<`void`\>
 
-Defined in: [autk-db/src/db.ts:1097](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/db.ts#L1097)
+Defined in: [autk-db/src/db.ts:1097](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/db.ts#L1097)
 
 Drops a table from DuckDB and unregisters it from the active workspace.
 
@@ -730,7 +730,7 @@ await db.removeLayer('osm_raw');
 
 > **setWorkspace**(`name`, `configuration?`): `Promise`\<`void`\>
 
-Defined in: [autk-db/src/db.ts:341](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/db.ts#L341)
+Defined in: [autk-db/src/db.ts:341](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/db.ts#L341)
 
 Switches to a workspace, creating its schema and cache entry if needed.
 
@@ -773,7 +773,7 @@ await db.loadCsv({ csvFileUrl: '/data.csv', outputTableName: 'points' });
 
 > **spatialQuery**(`params`): `Promise`\<[`Table`](../type-aliases/Table.md)\>
 
-Defined in: [autk-db/src/db.ts:1052](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/db.ts#L1052)
+Defined in: [autk-db/src/db.ts:1052](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/db.ts#L1052)
 
 Performs a spatial join between two tables using predicates like INTERSECT or NEAR.
 
@@ -813,7 +813,7 @@ await db.spatialQuery({
 
 > **updateTable**(`params`): `Promise`\<[`Table`](../type-aliases/Table.md)\>
 
-Defined in: [autk-db/src/db.ts:1004](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-db/src/db.ts#L1004)
+Defined in: [autk-db/src/db.ts:1004](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-db/src/db.ts#L1004)
 
 Updates an existing table with new data using a replace or record-level update strategy.
 

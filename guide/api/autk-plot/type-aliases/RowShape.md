@@ -2,7 +2,7 @@
 
 > **RowShape** = `"category-value"` \| `"series"` \| `"sort"` \| `"binning-2d"` \| `"binning-hex"` \| `"box-stats"` \| `"flows"` \| `"hierarchy"` \| `"cumulative"` \| `"fold"` \| `"density"`
 
-Defined in: [transforms/registry.ts:33](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-plot/src/transforms/registry.ts#L33)
+Defined in: [transforms/registry.ts:33](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-plot/src/transforms/registry.ts#L33)
 
 Output row families. Each built-in transform defines one, so a user
 transform that yields rows of the same family is read by the same plots.

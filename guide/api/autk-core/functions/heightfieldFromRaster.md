@@ -2,7 +2,7 @@
 
 > **heightfieldFromRaster**(`collection`, `property`, `origin`, `preserveNoData?`): [`Heightfield`](../interfaces/Heightfield.md)
 
-Defined in: [heightfield.ts:59](https://github.com/urban-toolkit/autark/blob/3fe71be83d35e7f565a1c799ed428321afb445b1/autk-core/src/heightfield.ts#L59)
+Defined in: [heightfield.ts:59](https://github.com/urban-toolkit/autark/blob/27750076fdacf02151cc8eb27947717d54d32c59/autk-core/src/heightfield.ts#L59)
 
 Builds a local-space heightfield from a raster feature collection.
 
