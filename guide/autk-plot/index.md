@@ -117,9 +117,52 @@ categoricalPlot.draw();
 // Apply the initial unselected color state.
 categoricalPlot.setSelection([]);
 `
+const linkedGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_neighs.geojson',
+      outputTableName: 'neighborhoods',
+      coordinateFormat: 'EPSG:4326',
+    },
+  ],
+  map: {
+    id: 'map1',
+    layerRefs: [{ dataRef: 'neighborhoods', isPick: true }],
+  },
+  plot: {
+    id: 'area_hist',
+    dataRef: 'neighborhoods',
+    mark: 'bar',
+    axis: ['shape_area', '@transform'],
+    transform: { preset: 'binning-1d', options: { bins: 8, reducer: 'count' } },
+    title: 'Neighborhood area distribution',
+    width: 600,
+    events: ['brush'],
+  },
+  links: [{ from: 'area_hist', to: 'map1', layer: 'neighborhoods' }],
+  layout: { type: 'vertical' },
+}`
+
+const linkedPython = `import pyautark as ak
+
+neighborhoods = ak.GeoJSON("neighborhoods", url="/data/mnt_neighs.geojson", coordinate_format="EPSG:4326")
+brush = ak.interval("area_hist")
+
+spec = ak.Spec(
+    data=[neighborhoods],
+    views=[
+        ak.Map(layers=[ak.Layer(neighborhoods, id="neighborhoods_layer")]),
+        ak.Histogram(source=neighborhoods, x="shape_area", bins=8, selection=brush),
+    ],
+    links=[ak.Link(brush, target="neighborhoods_layer")],
+    layout=ak.Layout(type="vertical"),
+)
+spec.widget()
+`
 </script>
 
-<h1 id="autk-plot" class="package-title">autk-plot <a class="pkg-badge" href="https://www.npmjs.com/package/@urban-toolkit/autk-plot"><img alt="autk-plot npm version" src="https://img.shields.io/npm/v/@urban-toolkit/autk-plot?label=npm&color=8b5cf6&logo=npm&labelColor=111827"></a></h1>
+<h1 id="autk-plot" class="package-title">autk-plot <PackageBadge pkg="autk-plot" color="8b5cf6" /></h1>
 
 `autk-plot` is a D3-based chart library that takes a GeoJSON `FeatureCollection` as input and turns `feature.properties` into interactive charts. Because it shares the same data model as [`autk-db`](../autk-db/) and [`autk-map`](../autk-map/), it is straightforward to build coordinated visualizations where charts and maps selection stay in sync.
 
@@ -136,13 +179,41 @@ The library is also extensible. Built-in plots and transforms are registered wit
 
 ## Installation
 
+<ApiTabs>
+  <template #js>
+
 ```bash
 npm install @urban-toolkit/autk-plot
+# or full toolkit
+npm install @urban-toolkit/autk
 ```
+
+  </template>
+  <template #grammar>
+
+```bash
+npm install @urban-toolkit/autk-grammar
+```
+
+  </template>
+  <template #python>
+
+```bash
+pip install pyautark
+pip install "pyautark[widget]"      # Jupyter widget (anywidget)
+pip install "pyautark[validation]"  # JSON Schema validation
+pip install "pyautark[desktop]"     # Native desktop window (pywebview)
+```
+
+  </template>
+</ApiTabs>
 
 ## Basic usage
 
-Every chart is created through the unified [`AutkPlot`](../api/autk-plot/classes/AutkPlot.md) constructor. Pass the host element as the first argument and a configuration object as the second:
+Charts read attributes straight from GeoJSON feature properties with no separate data-frame abstraction.
+
+<ApiTabs>
+  <template #js>
 
 ```typescript
 import { AutkPlot } from '@urban-toolkit/autk-plot';
@@ -160,7 +231,46 @@ const plot = new AutkPlot(div, {
 });
 ```
 
-The `collection` is a standard GeoJSON `FeatureCollection`. Each feature becomes one data row, and property names are mapped to visual channels through `attributes`.
+  </template>
+  <template #grammar>
+
+```ts
+const spec = {
+  data: [{ type: 'geojson', outputTableName: 'neighborhoods', geojsonFileUrl: '/data/mnt_neighs.geojson' }],
+  plot: {
+    dataRef: 'neighborhoods',
+    mark: 'scatter',
+    axis: ['shape_leng', 'shape_area'],
+    axisTitles: ['Perimeter', 'Area'],
+    title: 'Neighborhood area vs perimeter',
+    width: 600,
+  },
+}
+```
+
+  </template>
+  <template #python>
+
+```python
+import pyautark as ak
+
+neighborhoods = ak.GeoJSON("neighborhoods", url="/data/mnt_neighs.geojson")
+spec = ak.Spec(
+    data=[neighborhoods],
+    views=[
+        ak.Scatterplot(
+            source=neighborhoods,
+            x="shape_leng",
+            y="shape_area",
+            title="Neighborhood area vs perimeter",
+            width=600,
+        )
+    ],
+)
+```
+
+  </template>
+</ApiTabs>
 
 ::: tip Property names are just strings
 `attributes.axis` accepts the property keys found in `feature.properties`. There is no data-frame abstraction — the chart reads directly from GeoJSON.
@@ -171,7 +281,7 @@ The `collection` is a standard GeoJSON `FeatureCollection`. Each feature becomes
 The example below loads the same neighborhood layer into a map and a histogram. The bars are created with a `binning-1d` transform; clicking or brushing a bin highlights every neighborhood that falls inside that area range on the map.
 
 <ClientOnly>
-  <CodePlayground :code="linkedCode" out="both" :auto-run="true" :canvas-height="500" :mounts="[{ name: 'plot', height: 420 }]" />
+  <CodePlayground :code="linkedCode" :grammar-spec="linkedGrammar" :python-code="linkedPython" out="both" :auto-run="false" :canvas-height="500" :mounts="[{ name: 'plot', height: 420 }]" />
 </ClientOnly>
 
 ## Common configuration

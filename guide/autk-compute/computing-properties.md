@@ -96,6 +96,61 @@ map.updateThematic("table_osm_roads", {
 map.updateRenderInfo("table_osm_roads", { isColorMap: true });
 map.draw();
 `;
+const compactnessGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_neighs.geojson',
+      outputTableName: 'neighborhoods',
+      coordinateFormat: 'EPSG:4326',
+    },
+  ],
+  compute: [
+    {
+      dataRef: 'neighborhoods',
+      outputColumnName: 'compactness',
+      attributes: { area: 'shape_area', perim: 'shape_leng' },
+      wgslFunction: 'return (4.0 * 3.14159265 * area) / (perim * perim);',
+    },
+  ],
+  map: {
+    layerRefs: [
+      {
+        dataRef: 'neighborhoods',
+        getFnv: 'compute.compactness',
+        colorMapInterpolator: 'interpolateViridis',
+        legend: true,
+      },
+    ],
+  },
+}`
+
+const compactnessPython = `import pyautark as ak
+
+neighborhoods = ak.GeoJSON("neighborhoods", url="/data/mnt_neighs.geojson", coordinate_format="EPSG:4326")
+
+compactness = ak.Compute.gpgpu(
+    source=neighborhoods,
+    variable_mapping={"area": "shape_area", "perim": "shape_leng"},
+    wgsl_body="return (4.0 * 3.14159265 * area) / (perim * perim);",
+    result_field="compactness",
+)
+
+spec = ak.Spec(
+    data=[neighborhoods],
+    transforms=[compactness],
+    views=[
+        ak.Map(
+            layers=[
+                ak.Layer(neighborhoods).encode(
+                    color=ak.field("compute.compactness", ak.Scale(scheme="viridis"))
+                )
+            ]
+        )
+    ],
+)
+spec.widget()
+`
 </script>
 
 # Property computation
@@ -128,7 +183,7 @@ The returned collection is a copy of the input collection with computed values a
 This example computes a compactness-like score from neighborhood area and perimeter, then sends the result directly to the map as thematic data.
 
 <ClientOnly>
-  <CodePlayground :code="compactnessCode" out="dom" :auto-run="true" />
+  <CodePlayground :code="compactnessCode" :grammar-spec="compactnessGrammar" :python-code="compactnessPython" out="dom" :auto-run="false" />
 </ClientOnly>
 
 ## Variable mapping

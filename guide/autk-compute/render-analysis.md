@@ -84,6 +84,70 @@ map.updateRenderInfo("table_osm_roads", { isColorMap: true });
 map.updateRenderInfo("table_osm_buildings", { opacity: 0.85 });
 map.draw();
 `;
+const skyExposureGrammar = `{
+  data: [
+    {
+      type: 'osm',
+      pbfFileUrl: '/data/lower_mnt.osm.pbf',
+      outputTableName: 'mnt',
+      queryArea: { bbox: [-74.015, 40.703, -74.003, 40.713] },
+      autoLoadLayers: { layers: ['roads', 'buildings'] },
+    },
+  ],
+  compute: [
+    {
+      type: 'render',
+      outputTableName: 'sky',
+      layers: [{ id: 'buildings', dataRef: 'mnt_buildings', type: 'buildings' }],
+      viewpoints: { dataRef: 'mnt_roads', sampling: { directions: 8 } },
+      aggregation: { type: 'classes', includeBackground: true },
+      tileSize: 64,
+    },
+  ],
+  map: {
+    camera: { zoom: 14, pitch: 45 },
+    layerRefs: [
+      { dataRef: 'mnt_buildings', color: '#bbbbbb', opacity: 0.35 },
+      { dataRef: 'sky', getFnv: 'compute.render.classes.background', colorMapInterpolator: 'interpolateBlues', width: 14, legend: true },
+    ],
+  },
+}`
+
+const skyExposurePython = `import pyautark as ak
+
+osm = ak.OSM(
+    "mnt",
+    bbox=(-74.015, 40.703, -74.003, 40.713),
+    layers=["roads", "buildings"],
+    source="pbf",
+    pbf_file_url="/data/lower_mnt.osm.pbf",
+)
+
+sky = ak.Compute.render(
+    output="sky",
+    layers=[{"id": "buildings", "source": "mnt_buildings", "type": "buildings"}],
+    viewpoints={"source": "mnt_roads", "sampling": {"directions": 8}},
+    aggregation={"type": "classes", "includeBackground": True},
+    tile_size=64,
+)
+
+spec = ak.Spec(
+    data=[osm],
+    transforms=[sky],
+    views=[
+        ak.Map(
+            camera=ak.Camera(zoom=14, pitch=45),
+            layers=[
+                ak.Layer("mnt_buildings", id="buildings").style(color="#bbbbbb", opacity=0.35),
+                ak.Layer("sky", id="sky exposure")
+                .encode(color=ak.field("compute.render.classes.background", ak.Scale(scheme="blues")))
+                .style(width=14),
+            ],
+        )
+    ],
+)
+spec.widget()
+`
 </script>
 
 # Render analysis
@@ -118,7 +182,7 @@ For the centroid strategy used here, the returned collection is a copy of the vi
 This example follows the existing gallery pattern. Roads act as viewpoints, buildings act as occluders, and the transparent background is counted as `sky`.
 
 <ClientOnly>
-  <CodePlayground :code="skyExposureCode" out="dom" :auto-run="true" />
+  <CodePlayground :code="skyExposureCode" :grammar-spec="skyExposureGrammar" :python-code="skyExposurePython" out="dom" :auto-run="false" />
 </ClientOnly>
 
 ## Core inputs

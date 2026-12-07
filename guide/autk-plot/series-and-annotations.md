@@ -82,6 +82,21 @@ for (const event of [PlotEvent.CLICK, PlotEvent.BRUSH_X]) {
 
 # Series and annotations
 
+<ApiOnly mode="grammar">
+
+:::info JavaScript API feature
+Grouped series (`attributes.series`) and reference annotations (`setAnnotations()`) are part of the direct `autark` JavaScript API.
+:::
+
+</ApiOnly>
+<ApiOnly mode="python">
+
+:::info JavaScript API feature
+Grouped series (`attributes.series`) and reference annotations (`setAnnotations()`) are part of the direct `autark` JavaScript API.
+:::
+
+</ApiOnly>
+
 Compare groups on shared scales with `attributes.series`, then add reference marks with `setAnnotations()`. Both preserve source-feature selection and provenance: a series is an encoding, not a second collection.
 
 ## Grouped bars, scatterplots, and bubbles

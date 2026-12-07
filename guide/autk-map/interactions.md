@@ -27,6 +27,22 @@ map.events.on(MapEvent.CLICK, ({ selection, layerId }) => {
 map.draw();
 `;
 
+const pickingGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_neighs.geojson',
+      outputTableName: 'neighborhoods',
+      coordinateFormat: 'EPSG:4326',
+    },
+  ],
+  map: {
+    layerRefs: [
+      { dataRef: 'neighborhoods', isPick: true },
+    ],
+  },
+}`
+
 const hoverCode = `
 import { AutkMap, MapEvent } from "@urban-toolkit/autk-map";
 
@@ -62,22 +78,32 @@ const collection = await fetch("/data/mnt_neighs_proj.geojson")
   .then((res) => res.json());
 
 map.loadCollection("neighborhoods", { collection });
+map.updateRenderInfo("neighborhoods", { isClick: true });
+map.setSkipped("neighborhoods", [5, 8, 13, 18, 20, 25]);
+map.setSelection("neighborhoods", [10, 12, 15]);
 map.draw();
-
-setTimeout(() => {
-  map.setSkipped("neighborhoods", [5, 8, 13, 18, 20, 25]);
-  console.log("Skipping....");
-}, 800);
-
-setTimeout(() => {
-  map.setSelection("neighborhoods", [10, 12, 15]);
-  console.log("Selecting....");
-}, 1600);
-
-setTimeout(() => {
-  map.setHover("neighborhoods", [30]);
-}, 2400);
 `;
+
+const highlightGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_neighs.geojson',
+      outputTableName: 'neighborhoods',
+      coordinateFormat: 'EPSG:4326',
+    },
+  ],
+  map: {
+    layerRefs: [
+      {
+        dataRef: 'neighborhoods',
+        isPick: true,
+        skippedComps: [5, 8, 13, 18, 20, 25],
+        pickedComps: [10, 12, 15],
+      },
+    ],
+  },
+}`
 
 const visibilityCode = `
 import { AutkMap } from "@urban-toolkit/autk-map";
@@ -90,53 +116,120 @@ const [neighborhoods, points] = await Promise.all([
   fetch("/data/mnt_noise_proj.geojson").then((res) => res.json())
 ]);
 
-map.loadCollection("neighborhoods", {
-  collection: neighborhoods,
-  type: "polygons"
-});
-map.loadCollection("points", {
-  collection: points,
-  type: "points"
-});
-map.updateRenderInfo("points", { renderInfo: { pointSize: 120 } });
+map.loadCollection("neighborhoods", { collection: neighborhoods, type: "polygons" });
+map.loadCollection("points", { collection: points, type: "points" });
+map.updateRenderInfo("points", { renderInfo: { pointSize: 120 }, isSkip: true });
 map.draw();
-
-setTimeout(() => map.updateRenderInfo("points", { isSkip: true }), 800);
-setTimeout(() => map.updateRenderInfo("points", { isSkip: false }), 1600);
 `;
 
+const visibilityGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_neighs.geojson',
+      outputTableName: 'neighborhoods',
+      coordinateFormat: 'EPSG:4326',
+    },
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_noise_proj.geojson',
+      outputTableName: 'points',
+      coordinateFormat: 'EPSG:3395',
+    },
+  ],
+  map: {
+    layerRefs: [
+      { dataRef: 'neighborhoods' },
+      { dataRef: 'points', pointSize: 120, isSkip: true },
+    ],
+  },
+}`
+
+const visibilityPython = `import pyautark as ak
+
+neighborhoods = ak.GeoJSON("neighborhoods", url="/data/mnt_neighs.geojson", coordinate_format="EPSG:4326")
+points = ak.GeoJSON("points", url="/data/mnt_noise_proj.geojson", coordinate_format="EPSG:3395")
+
+spec = ak.Spec(
+    data=[neighborhoods, points],
+    views=[
+        ak.Map(
+            layers=[
+                ak.Layer(neighborhoods),
+                ak.Layer(points, visible=False).style(size=120),
+            ]
+        )
+    ],
+)
+spec.widget()
+`
+
 const cameraCode = `
+import { AutkDb } from '@urban-toolkit/autk-db';
 import { AutkMap } from '@urban-toolkit/autk-map';
 
-const neighborhoods = await fetch('/data/mnt_neighs_proj.geojson').then(res => res.json());
+const db = new AutkDb();
+await db.init();
+await db.loadOsm({
+  pbfFileUrl: '/data/lower_mnt.osm.pbf',
+  queryArea: { geocodeArea: 'New York', areas: ['Financial District'] },
+  autoLoadLayers: { layers: ['surface', 'roads', 'buildings'] },
+});
+
 const map = new AutkMap(canvas);
 await map.init();
-map.loadCollection('neighborhoods', { collection: neighborhoods });
-map.fitBounds();
-map.draw();
+for (const { name, type } of db.getLayersMetadata()) {
+  map.loadCollection(name, { collection: await db.getLayer(name), type });
+}
 
-output('<button type="button" data-action="rotate">Rotate and tilt</button> <button type="button" data-action="ortho">Orthographic</button> <button type="button" data-action="save">Save and restore</button> <button type="button" data-action="reset">Reset camera</button>');
-mount.querySelector('[data-action="rotate"]').addEventListener('click', () => {
-  map.camera.yaw(Math.PI / 4);
-  map.camera.pitch(-0.2);
-  map.camera.update();
-});
-let saved = null;
-mount.querySelector('[data-action="ortho"]').addEventListener('click', () => {
-  map.camera.setProjection('orthographic');
-});
-mount.querySelector('[data-action="save"]').addEventListener('click', () => {
-  if (saved) {
-    map.camera.restoreState(saved);
-    saved = null;
-  } else {
-    saved = map.camera.saveState();
-    map.camera.zoom(4, 0.5, 0.5);
-  }
-});
-mount.querySelector('[data-action="reset"]').addEventListener('click', () => {
-  map.resetCamera();
-});
+const center = map.camera.getLookAt();
+const distance = 10000 / Math.pow(2, 14 - 10); // zoom 14
+const pitch = (50 * Math.PI) / 180;
+const bearing = (30 * Math.PI) / 180;
+const h = distance * Math.sin(pitch);
+map.camera.resetCamera(
+  [0, 0, 1],
+  center,
+  [center[0] - h * Math.sin(bearing), center[1] - h * Math.cos(bearing), center[2] + distance * Math.cos(pitch)],
+);
+map.camera.update();
+map.draw();
+`
+
+const cameraGrammar = `{
+  data: [
+    {
+      type: 'osm',
+      pbfFileUrl: '/data/lower_mnt.osm.pbf',
+      outputTableName: 'osm',
+      queryArea: { geocodeArea: 'New York', areas: ['Financial District'] },
+      autoLoadLayers: { layers: ['surface', 'roads', 'buildings'] },
+    },
+  ],
+  map: {
+    camera: { pitch: 50, bearing: 30, zoom: 14 },
+    layerRefs: [
+      { dataRef: 'osm_surface' },
+      { dataRef: 'osm_roads' },
+      { dataRef: 'osm_buildings' },
+    ],
+  },
+}`
+
+const cameraPython = `import pyautark as ak
+
+osm = ak.OSM("osm", pbf_file_url="/data/lower_mnt.osm.pbf", area="New York", areas=["Financial District"], layers=["surface", "roads", "buildings"])
+
+spec = ak.Spec(
+    data=[osm],
+    views=[
+        ak.Map(
+            camera=ak.Camera(zoom=14, pitch=50, bearing=30),
+            layers=[ak.Layer("osm_surface"), ak.Layer("osm_roads"), ak.Layer("osm_buildings")],
+        )
+    ],
+)
+spec.widget()
 `
 </script>
 
@@ -151,7 +244,8 @@ mount.querySelector('[data-action="reset"]').addEventListener('click', () => {
 
 .package-page table th:first-child,
 .package-page table td:first-child {
-  width: 35%;
+  width: 22%;
+  white-space: nowrap;
 }
 </style>
 
@@ -159,81 +253,161 @@ mount.querySelector('[data-action="reset"]').addEventListener('click', () => {
 
 # Interactions
 
-`autk-map` separates transient pointer feedback from persistent state. Clicking selects, hovering previews, and both can target different layers without overwriting each other. Programmatic selection and skipping reuse the same state, so a chart, a filter, or any external store can drive the map.
-
-1. **Click and hover** — pointer events through `map.events.on()`.
-2. **Programmatic selection, hover, and skip** — direct control over which components stand out or are hidden.
-3. **Layer visibility and order** — show, hide, restack, or fully remove a layer.
+Autark separates transient pointer feedback from persistent selection state. Clicking selects features, hovering previews them, and both can target different layers without overwriting each other. Programmatic selection and skipping reuse the same component IDs, so linked charts, filters, or external state can drive the map directly.
 
 ## Click
 
-Enable clicking on a layer with `isClick` and subscribe to `MapEvent.CLICK`. The event keeps the established **double-click** gesture, and only the enabled layer emits:
+Double-clicking selects components on a clickable layer.
 
 <ClientOnly>
-  <CodePlayground :code="pickingCode" out="both" :auto-run="true" />
+  <CodePlayground :code="pickingCode" :grammar-spec="pickingGrammar" out="both" :auto-run="false" />
 </ClientOnly>
+
+<ApiOnly mode="js">
+
+Enable clicking with `isClick: true` and subscribe to `MapEvent.CLICK`. `map.activeClickLayer` reports the active clickable layer; enabling a second layer moves clicking there, and `isClick: false` clears its selection.
 
 | Field | Description |
 |---|---|
-| `layerId` | The layer that produced the event. Layers without `isClick: true` never emit. |
-| `selection` | Selected component ids in that layer; an empty array means the user clicked outside any clickable feature. |
+| `layerId` | Layer that produced the event. Layers without `isClick: true` never emit. |
+| `selection` | Selected component IDs in that layer; an empty array means the user clicked outside any feature. |
 
-`map.activeClickLayer` reports the layer currently configured for clicking. Clicking and hovering can target different layers, and each is exclusive: enabling a second layer moves the capability there. `isClick: false` stops clicking and clears that layer's selection.
+</ApiOnly>
 
-:::tip Migrating from 4.x
-`MapEvent.PICKING` is now `MapEvent.CLICK`, `isPick` is now `isClick`, and `activePickingLayer` is now `activeClickLayer`. The gesture is unchanged: a double click.
+<ApiOnly mode="grammar">
+
+Set `isPick: true` on a `map.layerRefs` entry to allow interactive double-click selection. Link selections to plots via `links` or inspect them from JavaScript.
+
+</ApiOnly>
+
+<ApiOnly mode="python">
+
+:::info pyautark support
+Interactive click selection on standalone maps is wired through `ak.point()` and `ak.Link()` when linking a map to a plot, and selected IDs are exposed on the Jupyter widget's `w.picked` trait.
 :::
+
+</ApiOnly>
 
 ## Hover and tooltips
 
-Hover is independent of selection: it highlights one feature temporarily and leaves the click selection intact. Enable it with `isHover` and listen to `MapEvent.HOVER`:
+Hover highlights one feature temporarily without overwriting the click selection, and optional tooltips appear while that layer is hovered.
 
 <ClientOnly>
-  <CodePlayground :code="hoverCode" out="both" :auto-run="true" />
+  <CodePlayground :code="hoverCode" out="both" :auto-run="false" />
 </ClientOnly>
 
-The payload is `{ layerId, selection, source }`. `source` is `pointer` for pointer movement and `api` for `setHover()`; a view that mirrors pointer hover should ignore `api` echoes to avoid a feedback loop. `selection` holds one id on a hit and `[]` when the pointer leaves.
+<ApiOnly mode="js">
 
-Add tooltips with `map.setTooltip(layerId, id => string)`. They appear only while that layer is hovered, and `setTooltip(layerId, null)` removes them without disabling hover. Use `map.style.setHighlightColor()` and `map.style.setHoverColor()` to change the selection and hover colors.
+Enable hover with `isHover: true` and listen to `MapEvent.HOVER`, which emits `{ layerId, selection, source }` (`source` is `'pointer'` for pointer movement and `'api'` for `setHover()`). Attach tooltips with `map.setTooltip(layerId, (id) => string)` and remove them with `setTooltip(layerId, null)`. Customize selection and hover colors with `map.style.setHighlightColor()` and `map.style.setHoverColor()`.
+
+</ApiOnly>
+
+<ApiOnly :mode="['grammar', 'python']">
+
+:::info Hover and tooltip support
+Custom hover listeners and tooltip callbacks (`isHover`, `setTooltip`) are currently available in `autark` and will be exposed in `autk-grammar` and `pyautark` in a future release.
+:::
+
+</ApiOnly>
 
 ## Selection and skip
 
-`setSelection(id, ids)` replaces the highlighted components and `[]` clears them. `setSkipped(id, ids)` hides components, including point layers, and also takes the **full set** of ids to hide; it is not a toggle. Hidden components cannot be clicked or hovered.
+Programmatic selection emphasizes specific components while keeping them visible, and skipping hides individual components so they cannot be clicked or hovered. Both use the same zero-based component IDs as the loaded collection.
 
 <ClientOnly>
-  <CodePlayground :code="highlightCode" out="both" :auto-run="true" />
+  <CodePlayground :code="highlightCode" :grammar-spec="highlightGrammar" out="dom" :auto-run="false" />
 </ClientOnly>
 
-- `setSelection()` emphasizes components while keeping them visible.
-- `setSkipped()` hides components without removing the layer; `[]` shows all of them again.
-- `setHover()` highlights components as hovered and emits `MapEvent.HOVER` with `source: 'api'`; `[]` clears it.
+<ApiOnly mode="js">
 
-Selection, hover, and skip all use the same component ids as the loaded collection, which is why a plot selection can be passed straight to `map.setSelection()` and vice versa.
+- `map.setSelection(id, ids)` replaces highlighted components (`[]` clears).
+- `map.setSkipped(id, ids)` hides the given component IDs (`[]` shows all again).
+- `map.setHover(id, ids)` highlights components as hovered and emits `MapEvent.HOVER` with `source: 'api'`.
+
+</ApiOnly>
+
+<ApiOnly mode="grammar">
+
+Pass initial component indices directly on a `map.layerRefs` entry via `pickedComps` and `skippedComps`.
+
+</ApiOnly>
+
+<ApiOnly mode="python">
+
+:::info pyautark support
+Initial `pickedComps` and `skippedComps` arrays are currently available in `autark` and `autk-grammar` and will be added to `pyautark` in a future release.
+:::
+
+</ApiOnly>
 
 ## Layer visibility
 
-For layer-level visibility, use `updateRenderInfo()` with `isSkip`. To fully detach a layer from the map, call `removeLayer()`. The latter also frees its GPU resources.
+Layers can be hidden without removing them from the map so they can be toggled back on immediately from code or the layer menu. The example below loads `points` hidden initially; open the map's layer menu to toggle it on.
 
 <ClientOnly>
-  <CodePlayground :code="visibilityCode" out="dom" :auto-run="true" />
+  <CodePlayground :code="visibilityCode" :grammar-spec="visibilityGrammar" :python-code="visibilityPython" out="dom" :auto-run="false" />
 </ClientOnly>
 
-Use `map.setLayerOrder(ids)` to restack the visible 2D layers, bottom first, and `map.getLayerOrder()` to read the result. A partial list is enough; buildings are drawn separately in 3D, and hidden layers are excluded.
+<ApiOnly mode="js">
+
+Toggle layer visibility with `map.updateRenderInfo(id, { isSkip: true | false })`, or detach a layer and free its GPU resources with `map.removeLayer(id)`. Restack visible 2D layers bottom-first with `map.setLayerOrder(ids)` and read the current order with `map.getLayerOrder()`.
+
+</ApiOnly>
+
+<ApiOnly mode="grammar">
+
+Set `isSkip: true` on a `map.layerRefs` entry to load the layer hidden (still toggleable from the layer menu).
+
+</ApiOnly>
+
+<ApiOnly mode="python">
+
+Set `visible=False` on `ak.Layer(...)` to load the layer hidden (still toggleable from the layer menu).
+
+</ApiOnly>
 
 ## Camera controls
 
-Use `setView({ center, zoom })` to position the camera independently of loading data. The center is always WGS84, with named `latitude`/`longitude` fields, and zoom uses a 256-pixel Web Mercator reference tile. On an empty map it also establishes the projected origin; later calls preserve it. Pass `projection: 'orthographic' | 'perspective'` to choose the mode, or omit it to keep the current one.
-
-`fitBounds(bounds?)` frames a rectangle in workspace CRS coordinates, by default the first loaded collection, looking straight down (use [`reprojectBounds()`](/api/autk-core/functions/reprojectBounds) to convert longitude/latitude bounds). Loading layers does **not** fit automatically: a map without `fitBounds()` starts at a fixed height over the middle of the first layer, and a tile-only or terrain-only map starts from `setView()`.
+Camera controls position the viewpoint, tilt and rotate around the scene, and frame loaded layers.
 
 <ClientOnly>
-  <CodePlayground :code="cameraCode" out="dom" :auto-run="false" />
+  <CodePlayground :code="cameraCode" :grammar-spec="cameraGrammar" :python-code="cameraPython" out="dom" :auto-run="false" />
 </ClientOnly>
 
-[`map.camera`](/api/autk-core/classes/Camera) extends the shared `autk-core` camera and exposes translation, zoom, projection, and framing controls. With on-demand rendering, its navigation methods and supported map updates request the next frame automatically; there is no need for a render loop. `camera.update()` rebuilds matrices but does not itself request a frame. Prefer the navigation methods over directly mutating camera arrays.
+<ApiOnly mode="js">
 
-A camera can be stored and restored: `camera.saveState()` returns a serializable snapshot and `camera.restoreState(state)` restores the projection, pose, framing scale, near distance, minimum far distance, and fixed orthographic bounds together. The receiving camera keeps its viewport and uses its own aspect ratio, so restore into the same map origin and coordinate system. `camera.setProjection('orthographic')` keeps zoom, pan, tilt, and `resetCamera()` working; `setOrthographicBounds(l, r, b, t)` is a separate fixed-rectangle view until reset.
+Use `map.setView({ center, zoom, projection })` (WGS84 `{ latitude, longitude }` center, 256 px Web Mercator zoom, `'perspective' | 'orthographic'`) to position the camera independently of loading data, or `map.fitBounds(bounds?)` to frame a workspace-CRS rectangle (defaulting to the first loaded collection).
 
-See [Initialization and lifecycle](./#initialization-and-lifecycle) for hiding the floating map interface and cleaning up a map when its component is removed.
+[`map.camera`](/api/autk-core/classes/Camera) exposes `yaw()`, `pitch()`, `zoom()`, `setProjection()`, `saveState()`, and `restoreState()`, while `map.resetCamera()` restores the default view. Navigation methods request frames automatically in on-demand rendering mode.
+
+</ApiOnly>
+
+<ApiOnly mode="grammar">
+
+Configure the initial camera on a `map` entry using `camera`.
+
+| Option | Type | Description |
+|---|---|---|
+| `center` | `[lon, lat]` | WGS84 point the camera looks at. |
+| `zoom` | `number` | Zoom level (each step doubles the scale). |
+| `pitch` | `number` | Tilt from straight down in degrees (`0` to `< 90`). |
+| `bearing` | `number` | Compass heading in degrees clockwise from north (`0`–`360`). |
+| `motion` | `CameraMotionStep[]` | Optional sequential camera tour played after drawing. |
+
+</ApiOnly>
+
+<ApiOnly mode="python">
+
+Pass `camera=ak.Camera(...)` to `ak.Map(...)`.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `zoom` | `float` | Zoom level. |
+| `pitch` | `float` | Tilt from straight down in degrees (`0` to `< 90`). |
+| `bearing` | `float` | Compass heading in degrees clockwise from north (`0`–`360`). |
+
+</ApiOnly>
+
+See [UI options and lifecycle](./#ui-options-and-lifecycle) for hiding the floating map interface and cleaning up a map when its component is removed.
 
 </div>

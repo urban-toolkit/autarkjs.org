@@ -98,6 +98,67 @@ const chart = new AutkPlot(plot, {
   margins: { left: 64, right: 30, top: 50, bottom: 64 },
 })
 `
+const barGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_neighs.geojson',
+      outputTableName: 'neighborhoods',
+      coordinateFormat: 'EPSG:4326',
+    },
+  ],
+  plot: {
+    dataRef: 'neighborhoods',
+    mark: 'bar',
+    axis: ['shape_area', '@transform'],
+    transform: { preset: 'binning-1d', options: { bins: 8, reducer: 'count' } },
+    title: 'Neighborhood area histogram',
+    width: 600,
+  },
+}`
+
+const barPython = `import pyautark as ak
+
+neighborhoods = ak.GeoJSON("neighborhoods", url="/data/mnt_neighs.geojson", coordinate_format="EPSG:4326")
+
+spec = ak.Spec(
+    data=[neighborhoods],
+    views=[
+        ak.Histogram(source=neighborhoods, x="shape_area", bins=8, title="Neighborhood area histogram", width=600)
+    ],
+)
+spec.widget()
+`
+
+const tableGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_neighs.geojson',
+      outputTableName: 'neighborhoods',
+      coordinateFormat: 'EPSG:4326',
+    },
+  ],
+  plot: {
+    dataRef: 'neighborhoods',
+    mark: 'table',
+    axis: ['ntaname', 'shape_area', 'shape_leng'],
+    width: 600,
+  },
+}`
+
+const tablePython = `import pyautark as ak
+
+neighborhoods = ak.GeoJSON("neighborhoods", url="/data/mnt_neighs.geojson", coordinate_format="EPSG:4326")
+
+spec = ak.Spec(
+    data=[neighborhoods],
+    views=[
+        ak.Table(source=neighborhoods, columns=["ntaname", "shape_area", "shape_leng"], width=600)
+    ],
+)
+spec.widget()
+`
 </script>
 
 # Transformations
@@ -140,7 +201,7 @@ All twelve presets are registered through the same public API as user-defined tr
 A bar chart expects a categorical first axis and a numeric second axis. Pair it with `binning-1d` to turn a numeric attribute into a histogram: each bar becomes an area range, and the height shows how many features fall inside it.
 
 <ClientOnly>
-  <CodePlayground :code="barCode" out="dom" :auto-run="true" :render-canvas="false" :mounts="[{ name: 'plot', height: 420 }]" />
+  <CodePlayground :code="barCode" :grammar-spec="barGrammar" :python-code="barPython" out="dom" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 420 }]" />
 </ClientOnly>
 
 ::: tip Sorted bars
@@ -164,7 +225,7 @@ If you start from raw event rows, use `binning-events` to bucket them into a dai
 The table chart displays raw feature properties. Adding a `sort` transform orders the rows by any column, which is often more useful than the original GeoJSON order.
 
 <ClientOnly>
-  <CodePlayground :code="tableCode" out="dom" :auto-run="true" :render-canvas="false" :mounts="[{ name: 'plot', height: 420 }]" />
+  <CodePlayground :code="tableCode" :grammar-spec="tableGrammar" :python-code="tablePython" out="dom" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 420 }]" />
 </ClientOnly>
 
 ## Heat matrix

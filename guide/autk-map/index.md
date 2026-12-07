@@ -17,30 +17,89 @@ map.loadCollection("neighborhoods", { collection: geojson });
 
 map.draw();
 `
-const renderModeCode = `
+
+const introGrammarSpec = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_neighs_proj.geojson',
+      outputTableName: 'neighborhoods',
+      coordinateFormat: 'EPSG:3395',
+    },
+  ],
+  map: {
+    layerRefs: [{ dataRef: 'neighborhoods' }],
+  },
+}`
+
+const introPythonCode = `import pyautark as ak
+
+neighborhoods = ak.GeoJSON(
+    "neighborhoods",
+    url="/data/mnt_neighs_proj.geojson",
+    coordinate_format="EPSG:3395",
+)
+
+spec = ak.Spec(
+    data=[neighborhoods],
+    views=[
+        ak.Map(layers=[ak.Layer(neighborhoods)])
+    ],
+)
+
+spec.widget()
+`
+
+const crsMapCode = `
+import { DEFAULT_WORKSPACE_CRS } from '@urban-toolkit/autk-core';
 import { AutkMap } from '@urban-toolkit/autk-map';
 
-const neighborhoods = await fetch('/data/mnt_neighs_proj.geojson').then(res => res.json());
-const map = new AutkMap(canvas);
-await map.init();
-map.loadCollection('neighborhoods', { collection: neighborhoods });
-map.draw(); // On demand: an idle map does not schedule continuous frames.
+const res = await fetch('/data/mnt_neighs.geojson');
+const collection = await res.json();
 
-output('<button type="button" data-mode="demand">On demand</button> <button type="button" data-mode="continuous">Continuous (30 fps)</button> <button type="button" data-action="borders">Toggle borders</button>');
-mount.querySelector('[data-mode="demand"]').addEventListener('click', () => map.draw());
-mount.querySelector('[data-mode="continuous"]').addEventListener('click', () => map.draw({ fps: 30 }));
-let borders = true;
-mount.querySelector('[data-action="borders"]').addEventListener('click', () => {
-  borders = !borders;
-  // Supported setters request a frame automatically, even in on-demand mode.
-  map.updateRenderInfo('neighborhoods', { showBorders: borders });
-});
+const map = new AutkMap(canvas, { crs: DEFAULT_WORKSPACE_CRS });
+await map.init();
+
+map.loadCollection('neighborhoods', { collection, sourceCrs: 'EPSG:4326' });
+map.draw();
+`
+
+const crsMapGrammar = `{
+  workspaces: [
+    { coordinateFormat: 'EPSG:3395', precisionGrid: 0.01 },
+  ],
+  data: [
+    {
+      type: 'geojson',
+      outputTableName: 'neighborhoods',
+      geojsonFileUrl: '/data/mnt_neighs.geojson',
+      coordinateFormat: 'EPSG:4326',
+    },
+  ],
+  map: {
+    layerRefs: [{ dataRef: 'neighborhoods' }],
+  },
+}`
+
+const crsMapPython = `import pyautark as ak
+
+neighborhoods = ak.GeoJSON(
+    "neighborhoods",
+    url="/data/mnt_neighs.geojson",
+    coordinate_format="EPSG:4326",
+)
+
+spec = ak.Spec(
+    data=[neighborhoods],
+    views=[ak.Map(layers=[ak.Layer(neighborhoods)])],
+)
+spec.widget()
 `
 
 const lifecycleCode = `
 import { AutkMap } from '@urban-toolkit/autk-map';
 
-const neighborhoods = await fetch('/data/mnt_neighs_proj.geojson').then(res => res.json());
+const neighborhoods = await fetch('/data/mnt_neighs_proj.geojson').then((res) => res.json());
 const map = new AutkMap(canvas, { showUi: false });
 await map.init();
 map.loadCollection('neighborhoods', { collection: neighborhoods });
@@ -55,6 +114,21 @@ button.addEventListener('click', () => {
   button.textContent = 'Map destroyed — click Run to create another';
 });
 `
+
+const lifecycleGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_neighs_proj.geojson',
+      outputTableName: 'neighborhoods',
+      coordinateFormat: 'EPSG:3395',
+    },
+  ],
+  map: {
+    showUi: false,
+    layerRefs: [{ dataRef: 'neighborhoods' }],
+  },
+}`
 </script>
 
 <style scoped>
@@ -70,100 +144,171 @@ button.addEventListener('click', () => {
 
 <div class="package-page">
 
-<h1 id="autk-map" class="package-title">autk-map <a class="pkg-badge" href="https://www.npmjs.com/package/@urban-toolkit/autk-map"><img alt="autk-map npm version" src="https://img.shields.io/npm/v/@urban-toolkit/autk-map?label=npm&color=0ea5e9&logo=npm&labelColor=111827"></a></h1>
+<h1 id="autk-map" class="package-title">autk-map <PackageBadge pkg="autk-map" color="0ea5e9" /></h1>
 
-`autk-map` is a geospatial data renderer powered by [WebGPU](https://webgpu.org/). It can handle [GeoJSON](https://geojson.org/), semantic [OpenStreetMap](https://www.openstreetmap.org/) layer types, and can display thematic values without a tile server.
+Autark renders geospatial data directly in the browser with [WebGPU](https://webgpu.org/). It handles [GeoJSON](https://geojson.org/), semantic [OpenStreetMap](https://www.openstreetmap.org/) layer types, rasters, terrain, and thematic color scales without requiring a tile server.
 
-**Key capabilities:**
+**Key capabilities**
 
-- Render **2D and 3D layers** with WebGPU: buildings, roads, parks, water, surface, points, lines, polygons, and rasters.
+- Render **2D and 3D layers** with WebGPU including buildings, roads, parks, water, surface, points, lines, polygons, and rasters.
 - Load [GeoJSON](https://geojson.org/) in any coordinate system and reproject it into the map's **workspace CRS**.
 - Color layers by attribute with **sequential, diverging, or categorical** maps, legends, and custom palettes.
-- Explore with **click, hover, tooltips, selection, and skipping**, all using the same feature ids as charts.
+- Explore with **click, hover, tooltips, selection, and skipping**, sharing the same feature IDs as linked charts.
 - Add **satellite or street imagery**, **streamed elevation**, and true-color **RGB rasters** to the scene.
 
 ## Package installation
 
-To install `autk-map`, you must install its [NPM package](https://www.npmjs.com/package/@urban-toolkit/autk-map).
+<ApiTabs>
+  <template #js>
 
 ```bash
 npm install @urban-toolkit/autk-map
-```
-
-You can also install the full toolkit:
-
-```bash
+# or full toolkit
 npm install @urban-toolkit/autk
 ```
 
+  </template>
+  <template #grammar>
+
+```bash
+npm install @urban-toolkit/autk-grammar
+```
+
+  </template>
+  <template #python>
+
+```bash
+pip install pyautark
+pip install "pyautark[widget]"      # Jupyter widget (anywidget)
+pip install "pyautark[validation]"  # JSON Schema validation
+pip install "pyautark[desktop]"     # Native desktop window (pywebview)
+```
+
+  </template>
+</ApiTabs>
+
 ## Initialization
 
-The entry point of **autk-map** is the `AutkMap` class. To create a map, you must pass to the constructor a HTML canvas as paramenter. After instantiating the map, you must await `init()`, load one or more layers, and finally call `draw()`.
+Creating a map loads one or more geospatial layers into a shared workspace coordinate system and renders them with WebGPU.
 
-:::tip Coordinate system
-Each map has one workspace CRS, set in the constructor and shared by every layer, imagery and terrain source. It defaults to [`EPSG:3395`](/api/autk-db/variables/DEFAULT_WORKSPACE_CRS) (World Mercator), the same default as `autk-db`. Pass `{ crs }` to use another horizontal CRS. Data loaded with `sourceCrs` is reprojected on load; data without it is assumed to already be in the workspace CRS. See [Coordinate systems](/introduction#coordinate-systems).
-:::
+<ApiOnly mode="js">
+
+With `autark`, create an `AutkMap` with an HTML `<canvas>`, await `init()`, load your collections, and call `draw()`.
+
+</ApiOnly>
+
+<ApiOnly mode="grammar">
+
+With `autk-grammar`, declare your sources in `data` and list the layers to draw under `map.layerRefs`.
+
+</ApiOnly>
+
+<ApiOnly mode="python">
+
+With `pyautark`, build data sources (`ak.GeoJSON`, `ak.OSM`, …), wrap layers in `ak.Map(layers=[...])`, and display with `spec.widget()`, `spec.window()`, or `spec.save_html()`.
+
+</ApiOnly>
 
 <ClientOnly>
-  <CodePlayground :code="introCode" out="dom" :auto-run="true" />
+  <CodePlayground
+    :code="introCode"
+    :grammar-spec="introGrammarSpec"
+    :python-code="introPythonCode"
+    out="dom"
+    :auto-run="false"
+  />
 </ClientOnly>
 
 :::warning WebGPU required
-`autk-map` requires WebGPU. Use a recent **Chrome**, **Edge**, or **Safari**. See the browser support table in the [Introduction](/introduction).
+Map rendering requires WebGPU. Use a recent **Chrome**, **Edge**, **Firefox**, or **Safari**. See the browser support table in [Getting started](/introduction).
 :::
 
-## Rendering mode
+## Coordinate systems
 
-`map.draw()` renders once, then again only when something changes. Camera moves, resizes, layer loads, render-state updates, styles, clicking, hovering, and terrain changes each request the next frame.
-
-Run it to switch between on-demand rendering and a continuous 30 fps loop. **Toggle borders** redraws automatically in either mode:
+Every map renders in one **workspace CRS**, defaulting to [`EPSG:3395`](/api/autk-db/variables/DEFAULT_WORKSPACE_CRS) (World Mercator in meters). Incoming vector datasets in another coordinate system (such as `EPSG:4326` longitude and latitude) are reprojected into the workspace CRS on load.
 
 <ClientOnly>
-  <CodePlayground :code="renderModeCode" out="dom" :auto-run="false" />
+  <CodePlayground
+    :code="crsMapCode"
+    :grammar-spec="crsMapGrammar"
+    :python-code="crsMapPython"
+    out="dom"
+    :auto-run="false"
+  />
 </ClientOnly>
 
-Use `map.draw(30)` or `map.draw({ fps: 30 })` for a continuous 30 fps loop; `map.draw({ onDemand: false })` uses 60 fps. Calling `draw()` again replaces the active mode. Continuous rendering is useful for animation or other work that changes every frame.
+<ApiOnly mode="js">
 
-Direct writes to GPU resources are not observed; call [`map.requestRender()`](/api/autk-map/classes/AutkMap#requestrender) afterward. Direct edits to cached uniforms/render state or CPU geometry also need `layer.makeLayerRenderInfoDirty()` or `layer.makeLayerDataDirty()`, respectively. These dirty marks already request a frame for attached layers. `requestRender()` alone does not upload CPU buffers or refresh cached uniforms; prefer the public update methods.
+Keep the database and map on the same workspace `crs`, otherwise features land in the wrong place. Data exported by `db.getLayer()` is already projected, so load it **without** `sourceCrs`. Custom Proj4js definitions can be registered beforehand with `registerCrs()` from `@urban-toolkit/autk-core`. On the map, only `map.loadCollection()` accepts `sourceCrs` for vector layers; raster collections, imagery, terrain, and `map.loadMesh()` always use the workspace `crs`.
 
-:::warning Migrating from 4.0
-`map.draw()` no longer starts a continuous loop. Applications with unobserved per-frame mutations must request frames explicitly or opt into continuous rendering. Numeric FPS calls retain their previous continuous behavior.
+</ApiOnly>
+
+<ApiOnly mode="grammar">
+
+In `autk-grammar`, both workspace and source coordinate systems use `coordinateFormat`. Each entry in `workspaces` requires both `coordinateFormat` and a positive `precisionGrid`.
+
+</ApiOnly>
+
+<ApiOnly mode="python">
+
+In `pyautark`, pass `coordinate_format` on `ak.GeoJSON`, `ak.CSV`, `ak.JSON`, or `ak.GeoTIFF` sources when the input is not in `EPSG:4326`. `ak.GeoJSON.from_geopandas()` reprojects GeoDataFrames to `EPSG:4326` automatically.
+
+:::info pyautark support
+Custom workspace CRS overrides are not yet exposed on `ak.Spec`; `pyautark` maps currently render in the default `EPSG:3395` workspace projection.
 :::
 
-## Initialization and lifecycle
+</ApiOnly>
 
-The optional second constructor argument is an options object: `{ showUi, crs }`. Pass `showUi: false` when your application provides its own controls:
+Reprojection is horizontal only and does not densify geometry, resample rasters, or convert vertical datums. Terrain requires projected, linear coordinates, so a geographic workspace cannot display it.
+
+## UI options and lifecycle
+
+Maps include optional floating controls (layer menu, legend, and selection tools) alongside a compact bottom-left credit strip (**Made with Autark** plus attribution for any visible tile imagery). Hiding the floating UI does not disable programmatic layer, selection, or camera controls.
 
 <ClientOnly>
-  <CodePlayground :code="lifecycleCode" out="dom" :auto-run="false" />
+  <CodePlayground :code="lifecycleCode" :grammar-spec="lifecycleGrammar" out="dom" :auto-run="false" />
 </ClientOnly>
 
-`showUi` reports whether any optional control is enabled. You can also pass `{ showUi: { menu, legend, selection } }` and change visibility later with `updateUi()`; `uiConfig` exposes the resolved settings. See [Selections and region editing](./selections) for the native editor and the difference between constructor defaults and partial updates. Hiding the UI does not disable programmatic layer, selection, or camera controls. Every map still includes a bottom-left credit strip, even with `showUi: false`: a text-only **Made with Autark** link, plus the attribution of any visible tile imagery. The strip follows canvas resizing, and only its links intercept pointer events; `destroy()` removes it.
+<ApiOnly mode="js">
 
-When removing the canvas or leaving the page, call [`destroy()`](/api/autk-map/classes/AutkMap#destroy):
+Pass `{ showUi: false }` or `{ showUi: { menu, legend, selection } }` as the second `AutkMap` constructor argument, and change visibility later with `updateUi()` (`uiConfig` exposes the resolved settings).
 
-The **Destroy map** button above demonstrates disposal. After destroying the map, click **Run** to create a new instance.
+When removing the canvas or leaving the page, call [`map.destroy()`](/api/autk-map/classes/AutkMap#destroy) to cancel the render loop, remove event bindings and floating UI, and release GPU resources. Calling it again is safe, though a destroyed map should not be reused. If a component can unmount while `init()` is pending, defer cleanup until that promise settles.
 
-This cancels the render loop, removes event bindings and floating UI, and releases layer/renderer GPU resources. Calling it again is safe, but a destroyed map should not be reused: create a new instance for the next mount. Also destroy the instance if initialization fails. If a component can unmount while `init()` is pending, defer final cleanup until that promise settles and do not load layers or start rendering after unmount.
+### Explicit mutation errors
+
+Invalid `loadCollection()`, `loadTiles()`, `updateThematic()`, `updateRaster()`, `updateRenderInfo()`, and `updateColorMap()` calls throw synchronous errors instead of failing silently, leaving the previous map state intact. `removeLayer('missing')` and repeated `destroy()` calls remain idempotent no-ops.
+
+</ApiOnly>
+
+<ApiOnly mode="grammar">
+
+Set `showUi: false` on a `map` entry to hide the floating layer menu and legend. Call `grammar.destroy()` when unmounting to dispose of all maps, plots, and GPU resources created by the spec.
+
+</ApiOnly>
+
+<ApiOnly mode="python">
+
+:::info pyautark support
+Hiding the floating map UI via `showUi` is not yet exposed on `ak.Map` and will be added in a future release. Widget cleanup is handled automatically when a Jupyter output cell or desktop window closes.
+:::
+
+</ApiOnly>
 
 For navigation and resetting the view, see [Camera controls](./interactions#camera-controls).
 
-## Explicit mutation errors
-
-Invalid `loadCollection()`, `loadTiles()`, `updateThematic()`, `updateRaster()`, `updateRenderInfo()`, and `updateColorMap()` calls throw synchronous errors instead of logging and silently returning. Duplicate layer IDs and unknown update targets are errors; the previous map state is preserved. Catch these errors at your application's interaction boundary. `removeLayer('missing')` and repeated `destroy()` calls remain idempotent no-ops.
-
 ## Core concepts
 
-Autark rests on a few core concepts.
+Map rendering in Autark builds on seven core concepts, each covered in its own page.
 
-- **Layer ids** — a unique string identifies each layer, and later updates to thematic data or render state address it by that id.
-- **Layer types** — physical types such as `surface`, `parks`, `water`, `roads`, and `buildings` build the map context; generic types such as `points`, `polylines`, `polygons`, and `raster` carry custom datasets.
-- **Render state** — opacity, visibility, clicking, hovering, point size, line width, borders, and thematic coloring live in each layer's render state and change without reloading it.
-- **Thematic data** — a color map and a property path turn attributes into colors.
-- **Interactions** — clicking, hovering, selecting, and skipping explore a layer without changing its data.
-- **Terrain data** — a heightfield from an elevation raster or streamed tiles drapes the loaded layers over real topography.
-- **Imagery** — a tile basemap can sit under the vector layers.
+- **Layer IDs** uniquely identify each layer so later updates to thematic data or render state can target it.
+- **Layer types** distinguish semantic urban context (`surface`, `parks`, `water`, `roads`, `buildings`) from generic datasets (`points`, `polylines`, `polygons`, `raster`).
+- **Render state** controls opacity, visibility, picking, point size, line width, borders, and thematic coloring without reloading geometry.
+- **Thematic data** pairs a color scale with a feature property path to color attributes.
+- **Interactions** add click, hover, tooltips, selection, and skipping without modifying layer data.
+- **Terrain data** drapes loaded layers over real topography from an elevation raster or streamed tiles.
+- **Imagery** places a web tile basemap beneath vector layers.
 
-Each concept has its own page: [Layers data](./layers), [Styling](./styling), [Thematic data](./thematic), [Interactions](./interactions), [Terrain data](./terrain), and [Imagery](./imagery).
+Explore each topic in [Layers data](./layers), [Styling](./styling), [Thematic data](./thematic), [Interactions](./interactions), [Terrain data](./terrain), and [Imagery data](./imagery).
 
 </div>

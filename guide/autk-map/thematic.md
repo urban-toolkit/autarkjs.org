@@ -39,6 +39,138 @@ map.updateRenderInfo("roads", { isColorMap: true });
 map.draw();
 `
 
+const categoricalGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_roads_categorized.geojson',
+      outputTableName: 'roads',
+      coordinateFormat: 'EPSG:4326',
+    },
+  ],
+  map: {
+    layerRefs: [
+      {
+        dataRef: 'roads',
+        width: 18,
+        getFnv: 'compute.highwayGroup',
+        colorMapInterpolator: 'schemeObservable10',
+        colorMapDomain: ['primary', 'secondary', 'other'],
+        catchAllCategory: 'other',
+        legend: true,
+      },
+    ],
+  },
+}`
+
+const categoricalPython = `import pyautark as ak
+
+roads = ak.GeoJSON("roads", url="/data/mnt_roads_categorized.geojson", coordinate_format="EPSG:4326")
+
+spec = ak.Spec(
+    data=[roads],
+    views=[
+        ak.Map(
+            layers=[
+                ak.Layer(roads)
+                .style(width=18)
+                .encode(
+                    color=ak.field(
+                        "compute.highwayGroup",
+                        ak.Scale(type="categorical", scheme="observable10", domain=["primary", "secondary", "other"]),
+                    )
+                )
+            ]
+        )
+    ],
+)
+spec.widget()
+`
+
+const customPaletteCode = `
+import { ColorMapDomainStrategy } from "@urban-toolkit/autk-core";
+import { AutkMap } from "@urban-toolkit/autk-map";
+
+const map = new AutkMap(canvas);
+await map.init();
+
+const collection = await fetch("/data/mnt_roads_categorized_proj.geojson")
+  .then((res) => res.json());
+map.loadCollection("roads", { collection, type: "polylines" });
+map.updateRenderInfo("roads", { renderInfo: { polylinesWidth: 18 } });
+
+map.updateColorMap("roads", {
+  colorMap: {
+    type: "categorical",
+    colors: ["#e11d48", "#f59e0b", "#94a3b8"],
+    domainSpec: {
+      type: ColorMapDomainStrategy.USER,
+      params: ["primary", "secondary", "other"]
+    }
+  }
+});
+
+map.updateThematic("roads", {
+  collection,
+  property: "properties.compute.highwayGroup"
+});
+map.updateRenderInfo("roads", { isColorMap: true });
+
+map.draw();
+`
+
+const customPaletteGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_roads_categorized.geojson',
+      outputTableName: 'roads',
+      coordinateFormat: 'EPSG:4326',
+    },
+  ],
+  map: {
+    layerRefs: [
+      {
+        dataRef: 'roads',
+        width: 18,
+        getFnv: 'compute.highwayGroup',
+        colorMapDomain: ['primary', 'secondary', 'other'],
+        colorMapCategoryColors: ['#e11d48', '#f59e0b', '#94a3b8'],
+        catchAllCategory: 'other',
+        legend: true,
+      },
+    ],
+  },
+}`
+
+const customPalettePython = `import pyautark as ak
+
+roads = ak.GeoJSON("roads", url="/data/mnt_roads_categorized.geojson", coordinate_format="EPSG:4326")
+
+spec = ak.Spec(
+    data=[roads],
+    views=[
+        ak.Map(
+            layers=[
+                ak.Layer(roads)
+                .style(width=18)
+                .encode(
+                    color=ak.field(
+                        "compute.highwayGroup",
+                        ak.Scale(
+                            type="categorical",
+                            domain=["primary", "secondary", "other"],
+                            colors=["#e11d48", "#f59e0b", "#94a3b8"],
+                        ),
+                    )
+                )
+            ]
+        )
+    ],
+)
+spec.widget()
+`
+
 const divergingCode = `
 import {
   ColorMapDomainStrategy,
@@ -70,12 +202,51 @@ map.updateRenderInfo("neighborhoods", { isColorMap: true });
 map.draw();
 `
 
-const spatialJoinBuildingsCode = `
-import {
-  ColorMapDomainStrategy,
-  ColorMapInterpolator
-} from "@urban-toolkit/autk-core";
+const divergingGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_neighs.geojson',
+      outputTableName: 'neighborhoods',
+      coordinateFormat: 'EPSG:4326',
+    },
+  ],
+  map: {
+    layerRefs: [
+      {
+        dataRef: 'neighborhoods',
+        getFnv: 'shape_area',
+        colorMapInterpolator: 'interpolateRdBu',
+        normalization: { mode: 'percentile', lowerPercentile: 5, upperPercentile: 95 },
+        legend: true,
+      },
+    ],
+  },
+}`
 
+const divergingPython = `import pyautark as ak
+
+neighborhoods = ak.GeoJSON("neighborhoods", url="/data/mnt_neighs.geojson", coordinate_format="EPSG:4326")
+
+spec = ak.Spec(
+    data=[neighborhoods],
+    views=[
+        ak.Map(
+            layers=[
+                ak.Layer(neighborhoods).encode(
+                    color=ak.field(
+                        "shape_area",
+                        ak.Scale(scheme="rdbu", domain_strategy="percentile"),
+                    )
+                )
+            ]
+        )
+    ],
+)
+spec.widget()
+`
+
+const spatialJoinBuildingsCode = `
 import { AutkDb } from "@urban-toolkit/autk-db";
 import { AutkMap } from "@urban-toolkit/autk-map";
 
@@ -108,10 +279,9 @@ await db.removeLayer("noise");
 const map = new AutkMap(canvas);
 await map.init();
 
-for (const layer of db.getLayersMetadata()) {
-  const {name, type} = layer;
+for (const { name, type } of db.getLayersMetadata()) {
   const collection = await db.getLayer(name);
-  map.loadCollection(name, {collection, type });
+  map.loadCollection(name, { collection, type });
 }
 
 const buildings = await db.getLayer("table_osm_buildings");
@@ -119,18 +289,81 @@ map.updateThematic("table_osm_buildings", {
   collection: buildings,
   property: "properties.sjoin.count.noise"
 });
-map.updateRenderInfo("table_osm_buildings", { 
-  isColorMap: true 
-});
+map.updateRenderInfo("table_osm_buildings", { isColorMap: true });
 map.draw();
 `
 
-const spatialJoinRoadsCode = `
-import {
-  ColorMapDomainStrategy,
-  ColorMapInterpolator
-} from "@urban-toolkit/autk-core";
+const spatialJoinBuildingsGrammar = `{
+  data: [
+    {
+      type: 'osm',
+      pbfFileUrl: '/data/lower_mnt.osm.pbf',
+      outputTableName: 'osm',
+      queryArea: { geocodeArea: 'New York', areas: ['Battery Park City', 'Financial District'] },
+      autoLoadLayers: { layers: ['surface', 'parks', 'water', 'roads', 'buildings'] },
+    },
+    {
+      type: 'csv',
+      csvFileUrl: '/data/mnt_noise.csv',
+      outputTableName: 'noise',
+      geometryColumns: { latColumnName: 'latitude', longColumnName: 'longitude' },
+    },
+    {
+      type: 'join',
+      dataRef: 'osm_buildings',
+      joinDataRef: 'noise',
+      near: { distance: 1000 },
+      groupBy: [{ column: 'key', aggregateFn: 'count' }],
+    },
+  ],
+  map: {
+    layerRefs: [
+      { dataRef: 'osm_surface' },
+      { dataRef: 'osm_parks' },
+      { dataRef: 'osm_water' },
+      { dataRef: 'osm_roads' },
+      { dataRef: 'osm_buildings', getFnv: 'sjoin.count.noise', legend: true },
+    ],
+  },
+}`
 
+const spatialJoinBuildingsPython = `import pyautark as ak
+
+osm = ak.OSM(
+    "osm",
+    pbf_file_url="/data/lower_mnt.osm.pbf",
+    area="New York",
+    areas=["Battery Park City", "Financial District"],
+    layers=["surface", "parks", "water", "roads", "buildings"],
+)
+noise = ak.CSV("noise", url="/data/mnt_noise.csv", geometry=ak.latlng("latitude", "longitude", coordinate_format="EPSG:4326"))
+
+spec = ak.Spec(
+    data=[osm, noise],
+    transforms=[
+        ak.SpatialJoin(
+            root=osm.layer_source("buildings"),
+            join=noise,
+            near=ak.Near(distance=1000),
+            group_by=[ak.count("key")],
+        )
+    ],
+    views=[
+        ak.Map(
+            layers=[
+                ak.Layer(osm.layer_source("surface")),
+                ak.Layer(osm.layer_source("parks")),
+                ak.Layer(osm.layer_source("water")),
+                ak.Layer(osm.layer_source("roads")),
+                ak.Layer(osm.layer_source("buildings")).encode(color=ak.field("sjoin.count.noise")),
+            ]
+        )
+    ],
+)
+spec.widget()
+`
+
+const spatialJoinRoadsCode = `
 import { AutkDb } from "@urban-toolkit/autk-db";
 import { AutkMap } from "@urban-toolkit/autk-map";
 
@@ -163,10 +396,9 @@ await db.removeLayer("noise");
 const map = new AutkMap(canvas);
 await map.init();
 
-for (const layer of db.getLayersMetadata()) {
-  const {name, type} = layer;
+for (const { name, type } of db.getLayersMetadata()) {
   const collection = await db.getLayer(name);
-  map.loadCollection(name, {collection, type });
+  map.loadCollection(name, { collection, type });
 }
 
 const roads = await db.getLayer("table_osm_roads");
@@ -174,10 +406,76 @@ map.updateThematic("table_osm_roads", {
   collection: roads,
   property: "properties.sjoin.count.noise"
 });
-map.updateRenderInfo("table_osm_roads", { 
-  isColorMap: true 
-});
+map.updateRenderInfo("table_osm_roads", { isColorMap: true });
 map.draw();
+`
+
+const spatialJoinRoadsGrammar = `{
+  data: [
+    {
+      type: 'osm',
+      pbfFileUrl: '/data/lower_mnt.osm.pbf',
+      outputTableName: 'osm',
+      queryArea: { geocodeArea: 'New York', areas: ['Battery Park City', 'Financial District'] },
+      autoLoadLayers: { layers: ['surface', 'parks', 'water', 'roads'] },
+    },
+    {
+      type: 'csv',
+      csvFileUrl: '/data/mnt_noise.csv',
+      outputTableName: 'noise',
+      geometryColumns: { latColumnName: 'latitude', longColumnName: 'longitude' },
+    },
+    {
+      type: 'join',
+      dataRef: 'osm_roads',
+      joinDataRef: 'noise',
+      near: { distance: 1000 },
+      groupBy: [{ column: 'key', aggregateFn: 'count' }],
+    },
+  ],
+  map: {
+    layerRefs: [
+      { dataRef: 'osm_surface' },
+      { dataRef: 'osm_parks' },
+      { dataRef: 'osm_water' },
+      { dataRef: 'osm_roads', getFnv: 'sjoin.count.noise', legend: true },
+    ],
+  },
+}`
+
+const spatialJoinRoadsPython = `import pyautark as ak
+
+osm = ak.OSM(
+    "osm",
+    pbf_file_url="/data/lower_mnt.osm.pbf",
+    area="New York",
+    areas=["Battery Park City", "Financial District"],
+    layers=["surface", "parks", "water", "roads"],
+)
+noise = ak.CSV("noise", url="/data/mnt_noise.csv", geometry=ak.latlng("latitude", "longitude", coordinate_format="EPSG:4326"))
+
+spec = ak.Spec(
+    data=[osm, noise],
+    transforms=[
+        ak.SpatialJoin(
+            root=osm.layer_source("roads"),
+            join=noise,
+            near=ak.Near(distance=1000),
+            group_by=[ak.count("key")],
+        )
+    ],
+    views=[
+        ak.Map(
+            layers=[
+                ak.Layer(osm.layer_source("surface")),
+                ak.Layer(osm.layer_source("parks")),
+                ak.Layer(osm.layer_source("water")),
+                ak.Layer(osm.layer_source("roads")).encode(color=ak.field("sjoin.count.noise")),
+            ]
+        )
+    ],
+)
+spec.widget()
 `
 </script>
 
@@ -192,7 +490,8 @@ map.draw();
 
 .package-page table th:first-child,
 .package-page table td:first-child {
-  width: 35%;
+  width: 24%;
+  white-space: nowrap;
 }
 </style>
 
@@ -200,83 +499,105 @@ map.draw();
 
 # Thematic data
 
-Thematic data rendering maps a feature attribute to color. The attribute does not have to live on the feature itself: `autk-map` treats any value reachable through a property path on the `FeatureCollection` as thematic input. That value can be an intrinsic attribute of the geometry, but it can also be urban data that has been projected onto the feature, for example:
+Thematic rendering maps a feature attribute to color. Any value reachable through a property path can drive the color scale, whether it is an intrinsic attribute (such as parcel area), a pre-computed category (such as road class), or an aggregate attached by a spatial join in DuckDB (such as `sjoin.count.noise`).
 
-- sensor readings, survey responses, or point-of-interest categories joined to the nearest building, road, or neighborhood;
-- aggregates from a second table, such as the count of noise events within a buffer of each polygon, computed in `autk-db` with `spatialQuery`;
-- pre-computed fields added to the source GeoJSON, such as a grouped highway class, so the renderer can read a stable categorical value directly.
+<ApiOnly mode="js">
 
-In `autk-map`, the usual workflow is:
+With `autark`, load the layer with `loadCollection()`, configure the palette and domain with `updateColorMap()`, bind the attribute path with `updateThematic()`, and enable thematic display with `updateRenderInfo(id, { isColorMap: true })`.
 
-1. Load the layer with `loadCollection()`.
-2. Configure the color map with `updateColorMap()`.
-3. Point to the source property with `updateThematic()`.
-4. Enable thematic display with `isColorMap` in `updateRenderInfo()`.
-
-`autk-core` provides the `ColorMapInterpolator` and `ColorMapDomainStrategy` enums used to pick a palette and a value-to-color domain.
-
-| Part | Description |
+| Option | Description |
 |---|---|
-| `interpolator` | A named color scheme from `ColorMapInterpolator` (categorical, sequential, or diverging). |
-| `colors` | A custom hex palette with an explicit `type: 'sequential' | 'diverging' | 'categorical'`, instead of `interpolator`. |
-| `domainSpec` | How the renderer maps raw values to colors (`MIN_MAX`, `PERCENTILE`, or `USER`). |
-| `property` | Dot-path to the feature property that supplies the value or class. It can reach an intrinsic attribute or any urban data joined into the feature. |
+| `interpolator` | Named color scheme from `ColorMapInterpolator` (categorical, sequential, or diverging). |
+| `colors` | Custom hex palette paired with `type: 'sequential' \| 'diverging' \| 'categorical'` instead of `interpolator`. |
+| `domainSpec` | Value-to-color mapping strategy (`MIN_MAX`, `PERCENTILE`, or `USER`). |
+| `property` | Dot-path to the feature property supplying the numeric value or category. |
+
+</ApiOnly>
+
+<ApiOnly mode="grammar">
+
+With `autk-grammar`, configure thematic coloring directly on a `map.layerRefs` entry using `getFnv` and the `colorMap*` options.
+
+| Option | Description |
+|---|---|
+| `getFnv` | Property path (relative to `properties`) or raster band name supplying values. |
+| `colorMapInterpolator` | Named scheme (e.g. `'schemeObservable10'`, `'interpolateRdBu'`, `'interpolateBlues'`). |
+| `colorMapCategoryColors` | Custom `#rrggbb` array paired 1-to-1 with `colorMapDomain` for categorical vector layers. |
+| `colorMapDomain` / `colorMapRange` | Explicit category list or `[low, high]` numeric bounds. |
+| `normalization` | `{ mode: 'minMax' \| 'percentile', lowerPercentile?, upperPercentile? }`. |
+| `catchAllCategory` | Category entry that receives unmatched or missing categorical values. |
+| `legend` | Set `true` to display the layer's color legend. |
+
+</ApiOnly>
+
+<ApiOnly mode="python">
+
+With `pyautark`, bind thematic color with `ak.Layer(...).encode(color=ak.field(path, ak.Scale(...)))`.
+
+| Parameter | Description |
+|---|---|
+| `type` | `'linear'`, `'quantile'`, or `'categorical'`. |
+| `scheme` | Named scheme (e.g. `'observable10'`, `'rdbu'`, `'blues'`, `'inferno'`). |
+| `domain` | Explicit category list (for categorical scales) or `[low, high]` numeric range. |
+| `domain_strategy` | `'minMax'`, `'percentile'`, or `'user'`. |
+| `colors` | Custom `#rrggbb` list paired 1-to-1 with `domain` on categorical scales (cannot be combined with `scheme`). |
+
+</ApiOnly>
 
 ## Categorical attributes
 
-Categorical palettes assign one color per class. Use them for class labels such as road types. In practice, it helps to first fold the raw values into a small, ordered set of groups so the palette domain stays stable.
+Categorical palettes assign one distinct color per class, ideal for labels such as road classes or land-use categories. Folding raw values into a small ordered set of groups keeps the legend concise and colors stable across updates.
 
 <ClientOnly>
-  <CodePlayground :code="categoricalCode" out="dom" :auto-run="true" />
+  <CodePlayground :code="categoricalCode" :grammar-spec="categoricalGrammar" :python-code="categoricalPython" out="dom" :auto-run="false" />
 </ClientOnly>
 
-The `USER` domain lists the exact classes to encode, in the order they should appear in the legend. Anything outside the list falls back to the last color. Set a categorical domain **before** `updateThematic()` so colors stay stable across data updates; without an explicit domain, categories follow first-seen order. A short palette reuses its last color for the remaining categories, which still appear in the legend.
+An explicit domain lists the classes in legend order. Without one, categories follow first-seen order.
 
 ## Custom palettes
 
-Named interpolators are convenient, but you can supply your own colors with `type` and `colors`. Sequential palettes are ramps of two or more stops; diverging palettes use three stops at the low value, reference value, and high value; categorical palettes follow domain order.
+Instead of a named scheme, you can supply your own hex colors.
 
-```ts
-map.updateColorMap('neighborhoods', {
-  colorMap: {
-    type: 'diverging',
-    colors: ['#b2182b', '#f7f7f7', '#2166ac'],
-    domainSpec: { type: ColorMapDomainStrategy.USER, params: [-20, 0, 50] },
-  },
-})
-```
+<ClientOnly>
+  <CodePlayground :code="customPaletteCode" :grammar-spec="customPaletteGrammar" :python-code="customPalettePython" out="dom" :auto-run="false" />
+</ClientOnly>
 
-For an asymmetric diverging domain, pass `[low, reference, high]`. Categorical rasters map values by their position in the domain rather than by numeric magnitude, sample with nearest-neighbor, and draw NoData or out-of-domain cells as transparent.
+<ApiOnly mode="js">
 
-Color-coded RGB GeoTIFFs can be decoded into classes on the map: call `updateColorMap()` with a `USER` domain of class names and one distinct source color per name. The map decodes the original RGB values, not the stretched display colors; unmatched pixels become transparent with a warning, and later palette updates recolor the classes without decoding again. To query the classes in `autk-db`, use `loadGeoTiff({ categoricalRgb: palette, … })` instead.
+In `autark`, custom `colors` support sequential ramps (two or more stops), diverging scales (three stops at `[low, reference, high]`), and categorical lists following domain order. Color-coded RGB GeoTIFFs can also be decoded into classes by passing a `USER` domain of class names with one distinct source hex color per class.
+
+</ApiOnly>
+
+<ApiOnly :mode="['grammar', 'python']">
+
+Custom hex palettes (`colorMapCategoryColors` / `ak.Scale(colors=...)`) pair one-to-one with categorical domains on vector layers. Custom continuous ramps are currently supported in `autark`.
+
+</ApiOnly>
 
 ## Diverging attributes
 
-Diverging palettes suit signed or centered quantities, or any attribute where a meaningful midpoint separates two regimes. The `PERCENTILE` domain trims outliers so most of the distribution maps to a clear range of colors.
+Diverging palettes suit signed or centered quantities where a midpoint separates two regimes. Percentile normalization trims outliers so the bulk of the distribution uses the full color range.
 
 <ClientOnly>
-  <CodePlayground :code="divergingCode" out="dom" :auto-run="true" />
+  <CodePlayground :code="divergingCode" :grammar-spec="divergingGrammar" :python-code="divergingPython" out="dom" :auto-run="false" />
 </ClientOnly>
 
 ## Spatial joins
 
-Spatial joins attach an aggregate from a second table to each feature of a base layer. A common use is counting point events (for example, noise complaints) inside a buffer around each polygon or line.
-
-The example below joins the Manhattan noise event table to OSM buildings in the Battery Park City / Financial District area, counting events within 1000 m of each building. The result is stored as a new property path `properties.sjoin.count.noise` that `autk-map` can read directly.
+Spatial joins attach an aggregate from a second table to each feature of a base layer, such as counting noise complaints within 1000 m of every building or road segment and storing the result at `properties.sjoin.count.noise`.
 
 <ClientOnly>
-  <CodePlayground :code="spatialJoinBuildingsCode" out="dom" :auto-run="true" />
+  <CodePlayground :code="spatialJoinBuildingsCode" :grammar-spec="spatialJoinBuildingsGrammar" :python-code="spatialJoinBuildingsPython" out="dom" :auto-run="false" />
 </ClientOnly>
 
-The same pattern works for linear features. The next example joins the same noise table to OSM roads in the same area, again using a 1000 m buffer.
+The same workflow applies to linear features such as roads.
 
 <ClientOnly>
-  <CodePlayground :code="spatialJoinRoadsCode" out="dom" :auto-run="true" />
+  <CodePlayground :code="spatialJoinRoadsCode" :grammar-spec="spatialJoinRoadsGrammar" :python-code="spatialJoinRoadsPython" out="dom" :auto-run="false" />
 </ClientOnly>
 
 :::tip Data alignment
-Thematic values are matched back to rendered components using feature ids when available, with a fallback to feature order. For reliable updates, keep stable `feature.id` values or preserve collection ordering across calls to `updateThematic()`.
-
-See [`AutkMap.updateThematic()`](/api/autk-map/classes/AutkMap#updatethematic) and [`AutkMap.updateColorMap()`](/api/autk-map/classes/AutkMap#updatecolormap).
+Thematic values are matched back to rendered components using feature IDs when available, with a fallback to feature order. Keep stable `feature.id` values or preserve collection order across updates.
 :::
+
 </div>

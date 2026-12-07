@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref, computed, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useData } from 'vitepress'
+import { API_MODES, isUnifiedApiPage, useApiMode, type ApiMode } from '../composables/useApiMode'
 import { captureConsole, executeSource, formatValue } from '../../../../playground/runtime.js'
 import type { mountPlaygroundEditor } from '../../../../playground/editor.js'
 import { renderTextOutput } from '../../../../playground/output.js'
@@ -44,18 +45,61 @@ const props = withDefaults(defineProps<{
   grammar?: boolean
   /** An autk-grammar spec (object literal) to show and run instead of `code`. */
   spec?: string
+  /** Optional autk-grammar UrbanSpec shown under the synced Grammar tab alongside `code`. */
+  grammarSpec?: string
+  /** Optional pyautark Python code shown under the synced Python tab (runs via Pyodide -> AutkGrammar). */
+  pythonCode?: string
   /** Element ids passed to `new AutkGrammar(targets)` when running `spec`. */
   targets?: Record<string, string | string[]>
 }>(), {
   renderCanvas: true,
 })
 
+const { apiMode, setApiMode } = useApiMode()
+
+const { page } = useData()
+
+const apiTabs = computed(() => {
+  const hasJs = props.code !== undefined || (props.files !== undefined && props.files.length > 0)
+  const hasGrammar = props.spec !== undefined || props.grammarSpec !== undefined
+  const hasPython = props.pythonCode !== undefined
+  return API_MODES.map((m) => ({
+    ...m,
+    available:
+      (m.id === 'js' && hasJs) ||
+      (m.id === 'grammar' && hasGrammar) ||
+      (m.id === 'python' && hasPython),
+  }))
+})
+
+const availableApiModes = computed(() => apiTabs.value.filter((m) => m.available))
+
+const showApiBar = computed(() =>
+  availableApiModes.value.length > 1 ||
+  (isUnifiedApiPage(page.value.relativePath) && props.spec === undefined),
+)
+
+const activeApiMode = computed<ApiMode>(() => {
+  if (availableApiModes.value.some((m) => m.id === apiMode.value)) {
+    return apiMode.value
+  }
+  return availableApiModes.value[0]?.id ?? 'js'
+})
+
+const isGrammarMode = computed(() => activeApiMode.value === 'grammar')
+const isPythonMode = computed(() => activeApiMode.value === 'python')
+const captionTitle = computed(() =>
+  isGrammarMode.value ? 'Live Spec' : isPythonMode.value ? 'Live Python' : 'Live Code',
+)
+const captionMeta = computed(() =>
+  isGrammarMode.value ? 'autk-grammar' : isPythonMode.value ? 'pyautark · Pyodide' : 'autark · JavaScript',
+)
+
 const showCanvas = computed(() => props.renderCanvas)
 
 const out = computed(() => props.out ?? 'both')
 const canvasHeightStyle = computed(() => props.canvasHeight ? `${props.canvasHeight}px` : undefined)
 const namedMounts = computed(() => props.mounts ?? [])
-const { page } = useData()
 const editorEl = ref<HTMLElement | null>(null)
 let editor: ReturnType<typeof mountPlaygroundEditor> | undefined
 const canvasEl = ref<HTMLCanvasElement | null>(null)
@@ -69,8 +113,8 @@ const consoleEl = ref<HTMLDivElement | null>(null)
 const hasConsoleOutput = ref(false)
 const hasDomOutput = ref(false)
 const viewsEl = ref<HTMLDivElement | null>(null)
-/** A grammar playground draws its maps and plots in panes arranged by the spec's `layout`, not on the default canvas. */
-const arrangesViews = computed(() => props.grammar || props.spec !== undefined)
+/** A grammar or pyautark playground draws its maps and plots in panes arranged by the spec's `layout`, not on the default canvas. */
+const arrangesViews = computed(() => props.grammar || isGrammarMode.value || isPythonMode.value)
 /** Starts the ids of a spec playground's view elements, so that they are unique on the page. */
 const viewIdPrefix = `playground-${Math.random().toString(36).slice(2, 8)}-`
 
@@ -87,8 +131,12 @@ function normalizeCode(src: string): string {
 }
 
 function buildInitialFiles(): PlaygroundFile[] {
-  if (props.spec !== undefined) {
-    return [{ label: 'spec', code: normalizeCode(props.spec) }]
+  if (isPythonMode.value) {
+    return [{ label: 'example.py', code: normalizeCode(props.pythonCode ?? '') }]
+  }
+
+  if (isGrammarMode.value) {
+    return [{ label: 'spec', code: normalizeCode(props.grammarSpec ?? props.spec ?? '') }]
   }
 
   if (props.files && props.files.length > 0) {
@@ -96,6 +144,62 @@ function buildInitialFiles(): PlaygroundFile[] {
   }
 
   return [{ label: 'example.ts', code: normalizeCode(props.code ?? '') }]
+}
+
+/** Formats loaded tables identically for both autk-grammar and pyautark console runs. */
+async function logGrammarTables(grammar: {
+  data?: Record<string, Promise<any>>
+  grammarEngine?: { context?: any }
+}) {
+  const db = grammar.grammarEngine?.context
+  if (db && typeof db.getWorkspaces === 'function' && db.getWorkspaces().length > 1) {
+    const prevWs = typeof db.getCurrentWorkspace === 'function' ? db.getCurrentWorkspace() : undefined
+    for (const ws of db.getWorkspaces()) {
+      await db.setWorkspace(ws)
+      const layers = new Set<string>(
+        (typeof db.getLayersMetadata === 'function' ? db.getLayersMetadata() : []).map((t: any) => t.name),
+      )
+      for (const { name } of db.getTablesMetadata()) {
+        if (layers.has(name)) {
+          const fc = await db.getLayer(name)
+          appendConsole(`[${ws}] ${name}: ${fc.features.length} features`)
+          appendConsole(fc.features.slice(0, 3).map((feature: any) => feature.properties))
+        } else {
+          const rows = await db.getTable(name)
+          appendConsole(`[${ws}] ${name}: ${rows.length} rows`)
+          appendConsole(rows.slice(0, 3))
+        }
+      }
+    }
+    if (prevWs) await db.setWorkspace(prevWs)
+    return
+  }
+
+  const data = grammar.data ?? {}
+  const logged = new Set<string>()
+  for (const name of Object.keys(data)) {
+    logged.add(name)
+    const table = await data[name]
+    if (Array.isArray(table?.features)) {
+      appendConsole(`${name}: ${table.features.length} features`)
+      appendConsole(table.features.slice(0, 3).map((feature: any) => feature.properties))
+    } else if (Array.isArray(table)) {
+      appendConsole(`${name}: ${table.length} rows`)
+      appendConsole(table.slice(0, 3))
+    } else {
+      appendConsole(`${name}: loaded`)
+      appendConsole(table)
+    }
+  }
+  if (db && typeof db.getTablesMetadata === 'function' && typeof db.getTable === 'function') {
+    for (const { name } of db.getTablesMetadata()) {
+      if (logged.has(name)) continue
+      logged.add(name)
+      const rows = await db.getTable(name)
+      appendConsole(`${name}: ${rows.length} rows`)
+      appendConsole(rows.slice(0, 3))
+    }
+  }
 }
 
 /** Wraps the edited spec in the code that runs it. Specs without a map or plot print their tables. */
@@ -108,11 +212,7 @@ function getSpecCode(source: string): string {
     await grammar.run(spec)
     clearStatus()
     if (!spec.map && !spec.plot) {
-      for (const name of Object.keys(grammar.data)) {
-        const table = await grammar.data[name]
-        console.log(name + ': ' + table.features.length + ' features')
-        console.log(table.features.slice(0, 3).map((feature) => feature.properties))
-      }
+      await __logGrammarTables(grammar)
     }
   `
 }
@@ -289,12 +389,39 @@ async function runCode() {
     clearMount()
     outputEl.value?.scrollTo(0, 0)
 
+    if (isPythonMode.value) {
+      const { runPyautarkSource } = await import('../../../../playground/pyodide.js')
+      const { spec, stdout } = await runPyautarkSource(sources[0], setPlaygroundStatus)
+      if (stdout.trim()) appendConsole(stdout.trimEnd())
+      if (spec) {
+        const runnableSpec = out.value === 'console'
+          ? Object.fromEntries(Object.entries(spec).filter(([k]) => k !== 'map' && k !== 'plot' && k !== 'links' && k !== 'layout'))
+          : spec
+        setPlaygroundStatus('Running UrbanSpec with AutkGrammar…')
+        const autkGrammar = await import('@urban-toolkit/autk-grammar')
+        const arrangeViews = (autkGrammar as { arrangeViews?: ArrangeViews }).arrangeViews
+        if (!('AutkGrammar' in autkGrammar) || !arrangeViews) {
+          throw new Error('AutkGrammar is unavailable.')
+        }
+        const TrackedGrammar = trackGrammars(autkGrammar.AutkGrammar as unknown as GrammarClass, arrangeViews)
+        const targets = viewTargets(arrangeViews, runnableSpec, props.targets ?? {})
+        const grammar = new TrackedGrammar(targets)
+        await grammar.run(runnableSpec)
+        if (!('map' in runnableSpec && runnableSpec.map) && !('plot' in runnableSpec && runnableSpec.plot)) {
+          await logGrammarTables(grammar as { data?: Record<string, Promise<any>> })
+        }
+      }
+      hasDomOutput.value = (mount.value?.childNodes.length ?? 0) > 0 || namedMounts.value.length > 0 || (viewsEl.value?.childNodes.length ?? 0) > 0
+      status.value = `Done in ${((performance.now() - started) / 1000).toFixed(1)} s`
+      return
+    }
+
     const autkMap = await import('@urban-toolkit/autk-map')
     const autkDb = await import('@urban-toolkit/autk-db')
     const autkCore = await import('@urban-toolkit/autk-core')
     const autkCompute = await import('@urban-toolkit/autk-compute')
     const autkPlot = await import('@urban-toolkit/autk-plot')
-    const autkGrammar = props.grammar || props.spec !== undefined ? await import('@urban-toolkit/autk-grammar') : {}
+    const autkGrammar = props.grammar || isGrammarMode.value ? await import('@urban-toolkit/autk-grammar') : {}
 
     const modules: Record<string, unknown> = {
       ...autkMap,
@@ -315,7 +442,7 @@ async function runCode() {
       .map((key) => `const ${key} = __modules.${key};`)
       .join('\n')
 
-    const userCode = props.spec !== undefined ? getSpecCode(sources[0]) : getUserCode(sources)
+    const userCode = isGrammarMode.value ? getSpecCode(sources[0]) : getUserCode(sources)
 
     const namedMountDeclarations = getNamedMountScopeDeclarations()
 
@@ -349,6 +476,7 @@ async function runCode() {
       __clearMount: clearMount,
       __namedMounts: namedMountRefs.value,
       __viewTargets: (spec: unknown, pageTargets: ViewTargets) => viewTargets(arrangeViews as ArrangeViews, spec, pageTargets),
+      __logGrammarTables: logGrammarTables,
     })
     if (result instanceof Node) mount.value?.append(result)
     else if (result !== undefined) {
@@ -373,21 +501,49 @@ async function runCode() {
   }
 }
 
+let mountEditorFn: typeof mountPlaygroundEditor | undefined
+let baseStorageKey = ''
+
+async function setupEditor() {
+  const root = editorEl.value
+  if (!root || unmounted) return
+  if (!mountEditorFn) {
+    const mod = await import('../../../../playground/editor.js')
+    mountEditorFn = mod.mountPlaygroundEditor
+  }
+  if (unmounted) return
+  editor?.destroy()
+  editor = undefined
+  await resources.dispose()
+  destroyGrammars()
+  clearCanvas()
+  clearViews()
+  clearMount()
+  consoleEl.value?.replaceChildren()
+  hasConsoleOutput.value = false
+  error.value = null
+  status.value = ''
+
+  const modeKey = showApiBar.value ? `${baseStorageKey}:${activeApiMode.value}` : baseStorageKey
+  editor = mountEditorFn(root, {
+    files: buildInitialFiles(),
+    title: captionTitle.value,
+    storageKey: modeKey,
+    onRun: runCode,
+  })
+}
+
 onMounted(async () => {
   const root = editorEl.value
   if (!root) return
   const siblings = (root.closest('.vp-doc') ?? document).querySelectorAll('.code-playground__editor')
-  const key = `autark-playground:${page.value.relativePath}:${Array.from(siblings).indexOf(root)}`
-  const { mountPlaygroundEditor } = await import('../../../../playground/editor.js')
-  if (unmounted) return
-  editor = mountPlaygroundEditor(root, {
-    files: buildInitialFiles(),
-    title: props.spec !== undefined ? 'Live Spec' : 'Live Code',
-    storageKey: key,
-    onRun: runCode,
-  })
-  // Restore edits without executing them on page load; Run opts in to execution.
-  if (props.autoRun && !editor.hasEdits()) await runCode()
+  baseStorageKey = `autark-playground:${page.value.relativePath}:${Array.from(siblings).indexOf(root)}`
+  await setupEditor()
+})
+
+watch(activeApiMode, async () => {
+  if (!baseStorageKey || unmounted) return
+  await setupEditor()
 })
 
 onBeforeUnmount(() => {
@@ -404,9 +560,25 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="code-playground playground-card">
-    <div class="playground-card__caption">
-      {{ spec !== undefined ? 'Live Spec' : 'Live Code' }}
-      <span class="playground-card__meta">{{ spec !== undefined ? 'Autark Grammar' : 'JavaScript' }}</span>
+    <div v-if="showApiBar" class="code-playground__api-bar" role="tablist" aria-label="API interface">
+      <button
+        v-for="mode in apiTabs"
+        :key="mode.id"
+        type="button"
+        role="tab"
+        class="code-playground__api-tab"
+        :class="{ 'is-active': activeApiMode === mode.id, 'is-disabled': !mode.available }"
+        :disabled="!mode.available"
+        :aria-disabled="!mode.available"
+        :aria-selected="activeApiMode === mode.id"
+        @click="mode.available && setApiMode(mode.id, $event.currentTarget as HTMLElement)"
+      >
+        {{ mode.available ? mode.label : `${mode.label} (soon)` }}
+      </button>
+    </div>
+    <div v-else class="playground-card__caption">
+      {{ captionTitle }}
+      <span class="playground-card__meta">{{ captionMeta }}</span>
     </div>
     <div ref="editorEl" class="code-playground__editor" />
 
@@ -463,6 +635,48 @@ onBeforeUnmount(() => {
   margin: 24px 0 32px;
 }
 
+.code-playground__api-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+}
+
+.code-playground__api-tab {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--vp-c-text-2);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.25;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+}
+
+.code-playground__api-tab:hover:not(:disabled) {
+  color: var(--vp-c-text-1);
+  background: var(--vp-c-bg);
+}
+
+.code-playground__api-tab.is-active {
+  color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+  border-color: var(--vp-c-brand-soft);
+}
+
+.code-playground__api-tab.is-disabled {
+  color: var(--vp-c-text-3);
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
 .code-playground__canvas-wrap {
   position: relative;
   width: 100%;
@@ -492,6 +706,57 @@ onBeforeUnmount(() => {
 .code-playground__dom-output:not(:has(canvas, svg)) {
   max-height: 18rem;
   overflow: auto;
+}
+
+.code-playground__dom-output :deep(button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  margin: 4px 6px 4px 0;
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--vp-c-text-1);
+  background: var(--vp-c-bg);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+}
+
+.code-playground__dom-output :deep(button:hover:not(:disabled)) {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+}
+
+.code-playground__dom-output :deep(button:active:not(:disabled)) {
+  transform: translateY(1px);
+}
+
+.code-playground__dom-output :deep(button:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.code-playground__dom-output :deep(select) {
+  padding: 5px 10px;
+  font-size: 0.85rem;
+  color: var(--vp-c-text-1);
+  background: var(--vp-c-bg);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.code-playground__dom-output :deep(label) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: var(--vp-c-text-1);
+  margin: 4px 8px 4px 0;
 }
 
 .code-playground__named-mount {

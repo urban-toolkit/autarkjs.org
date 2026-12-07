@@ -1,0 +1,29 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "building-a",
+      "geometry": {
+        "type": "GeometryCollection",
+        "geometries": [
+          {
+            "type": "Polygon",
+            "coordinates": [[[0, 0], [20, 0], [20, 20], [0, 20], [0, 0]]]
+          },
+          {
+            "type": "Polygon",
+            "coordinates": [[[20, 0], [30, 0], [30, 20], [20, 20], [20, 0]]]
+          }
+        ]
+      },
+      "properties": {
+        "height": 12,
+        "parts": [
+          { "geometryIndex": 0, "height": 30 },
+          { "geometryIndex": 1, "height": 12 }
+        ]
+      }
+    }
+  ]
+}

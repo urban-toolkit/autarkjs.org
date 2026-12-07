@@ -134,6 +134,91 @@ chart.events.on(PlotEvent.BRUSH_Y, ({ selection }) => {
   console.log('Filtered indices:', selection)
 })
 `
+const barClickGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_neighs.geojson',
+      outputTableName: 'neighborhoods',
+      coordinateFormat: 'EPSG:4326',
+    },
+  ],
+  map: {
+    id: 'map1',
+    layerRefs: [{ dataRef: 'neighborhoods', isPick: true }],
+  },
+  plot: {
+    id: 'bar_click',
+    dataRef: 'neighborhoods',
+    mark: 'bar',
+    axis: ['ntaname', 'shape_area'],
+    title: 'Click a bar to highlight on the map',
+    width: 600,
+    events: ['click'],
+  },
+  links: [{ from: 'bar_click', to: 'map1', layer: 'neighborhoods' }],
+  layout: { type: 'vertical' },
+}`
+
+const barClickPython = `import pyautark as ak
+
+neighborhoods = ak.GeoJSON("neighborhoods", url="/data/mnt_neighs.geojson", coordinate_format="EPSG:4326")
+sel = ak.point("bar_click")
+
+spec = ak.Spec(
+    data=[neighborhoods],
+    views=[
+        ak.Map(layers=[ak.Layer(neighborhoods, id="neighborhoods_layer")]),
+        ak.Barchart(source=neighborhoods, x="ntaname", y="shape_area", title="Click a bar to highlight on the map", width=600, selection=sel),
+    ],
+    links=[ak.Link(sel, target="neighborhoods_layer")],
+    layout=ak.Layout(type="vertical"),
+)
+spec.widget()
+`
+
+const scatterBrushGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_neighs.geojson',
+      outputTableName: 'neighborhoods',
+      coordinateFormat: 'EPSG:4326',
+    },
+  ],
+  map: {
+    id: 'map1',
+    layerRefs: [{ dataRef: 'neighborhoods', isPick: true }],
+  },
+  plot: {
+    id: 'scatter_brush',
+    dataRef: 'neighborhoods',
+    mark: 'scatter',
+    axis: ['shape_leng', 'shape_area'],
+    title: 'Brush points to highlight on the map',
+    width: 600,
+    events: ['brush'],
+  },
+  links: [{ from: 'scatter_brush', to: 'map1', layer: 'neighborhoods' }],
+  layout: { type: 'vertical' },
+}`
+
+const scatterBrushPython = `import pyautark as ak
+
+neighborhoods = ak.GeoJSON("neighborhoods", url="/data/mnt_neighs.geojson", coordinate_format="EPSG:4326")
+brush = ak.interval("scatter_brush")
+
+spec = ak.Spec(
+    data=[neighborhoods],
+    views=[
+        ak.Map(layers=[ak.Layer(neighborhoods, id="neighborhoods_layer")]),
+        ak.Scatterplot(source=neighborhoods, x="shape_leng", y="shape_area", title="Brush points to highlight on the map", width=600, selection=brush),
+    ],
+    links=[ak.Link(brush, target="neighborhoods_layer")],
+    layout=ak.Layout(type="vertical"),
+)
+spec.widget()
+`
 </script>
 
 # Interactivity
@@ -194,7 +279,7 @@ Click selection is useful for bar charts and tables where the user picks a singl
 ### Bar chart click
 
 <ClientOnly>
-  <CodePlayground :code="barClickCode" out="both" :auto-run="true" :render-canvas="false" :mounts="[{ name: 'plot', height: 420 }]" />
+  <CodePlayground :code="barClickCode" :grammar-spec="barClickGrammar" :python-code="barClickPython" out="both" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 420 }]" />
 </ClientOnly>
 
 ### Table click
@@ -210,7 +295,7 @@ Scatter plots and heat matrices support rectangular 2D brushes. The event fires 
 ### Scatter plot brush
 
 <ClientOnly>
-  <CodePlayground :code="scatterBrushCode" out="both" :auto-run="true" :render-canvas="false" :mounts="[{ name: 'plot', height: 420 }]" />
+  <CodePlayground :code="scatterBrushCode" :grammar-spec="scatterBrushGrammar" :python-code="scatterBrushPython" out="both" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 420 }]" />
 </ClientOnly>
 
 ### Heat matrix brush

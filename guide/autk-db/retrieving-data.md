@@ -4,34 +4,40 @@ title: Retrieving data
 ---
 
 <script setup>
-const getTablesMetadataCode = `
-import { AutkDb } from "@urban-toolkit/autk-db";
-
-const db = new AutkDb();
-await db.init();
-
-await db.loadGeojson({
-    geojsonFileUrl: '/data/mnt_neighs.geojson',
-    outputTableName: 'neighborhoods'
-});
-
-console.log(db.getTablesMetadata());
-`
-
 const getTableRowsCode = `
 import { AutkDb } from "@urban-toolkit/autk-db";
 
 const db = new AutkDb();
 await db.init();
 
-await db.loadCsv({
-    csvFileUrl: '/data/mnt_noise.csv',
-    outputTableName: 'noise',
-    geometryColumns: true
+await db.loadJson({
+  jsonFileUrl: '/data/events.json',
+  outputTableName: 'events',
 });
 
-const rows = await db.getTable('noise');
-console.log(rows[0]);
+const rows = await db.getTable('events');
+console.log('events: ' + rows.length + ' rows');
+console.log(rows.slice(0, 3));
+`
+
+const getTableRowsGrammar = `{
+  data: [
+    {
+      type: 'json',
+      jsonFileUrl: '/data/events.json',
+      outputTableName: 'events',
+    },
+  ],
+}`
+
+const getTableRowsPython = `import pyautark as ak
+
+events = ak.JSON("events", url="/data/events.json")
+spec = ak.Spec(
+    data=[events],
+    views=[ak.Table(source=events, columns=["name", "category"])],
+)
+spec.widget()
 `
 
 const getLayerCode = `
@@ -41,48 +47,34 @@ const db = new AutkDb();
 await db.init();
 
 await db.loadGeojson({
-    geojsonFileUrl: '/data/mnt_neighs.geojson',
-    outputTableName: 'neighborhoods'
+  geojsonFileUrl: '/data/mnt_neighs.geojson',
+  outputTableName: 'neighborhoods',
 });
 
 const geojson = await db.getLayer('neighborhoods');
-console.log(geojson.bbox);
+console.log('neighborhoods: ' + geojson.features.length + ' features');
+console.log(geojson.features.slice(0, 3).map((f) => f.properties));
 `
 
-const getLayersMetadataCode = `
-import { AutkDb } from "@urban-toolkit/autk-db";
+const getLayerGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_neighs.geojson',
+      outputTableName: 'neighborhoods',
+      coordinateFormat: 'EPSG:4326',
+    },
+  ],
+}`
 
-const db = new AutkDb();
-await db.init();
+const getLayerPython = `import pyautark as ak
 
-await db.loadGeojson({
-    geojsonFileUrl: '/data/mnt_neighs.geojson',
-    outputTableName: 'neighborhoods'
-});
-
-const layerTables = db.getLayersMetadata();
-
-for (const table of layerTables) {
-    console.log(table.name, table.type);
-}
-`
-
-const getRastersMetadataCode = `
-import { AutkDb } from "@urban-toolkit/autk-db";
-
-const db = new AutkDb();
-await db.init();
-
-await db.loadGeoTiff({
-    geotiffFileUrl: '/data/temperature.tif',
-    outputTableName: 'temperature'
-});
-
-const rasterTables = db.getRastersMetadata();
-
-for (const table of rasterTables) {
-    console.log(table.name, table.type);
-}
+neighborhoods = ak.GeoJSON("neighborhoods", url="/data/mnt_neighs.geojson", coordinate_format="EPSG:4326")
+spec = ak.Spec(
+    data=[neighborhoods],
+    views=[ak.Map(layers=[ak.Layer(neighborhoods)])],
+)
+spec.widget()
 `
 
 const getRasterCode = `
@@ -92,28 +84,36 @@ const db = new AutkDb();
 await db.init();
 
 await db.loadGeoTiff({
-    geotiffFileUrl: '/data/temperature.tif',
-    outputTableName: 'temperature'
+  geotiffFileUrl: '/data/temperature.tif',
+  outputTableName: 'temperature',
 });
 
 const raster = await db.getRaster('temperature');
-console.log(raster.features[0].properties);
+console.log('temperature: ' + raster.features.length + ' features');
+console.log(raster.features.slice(0, 3).map((f) => f.properties));
 `
 
-const getLayerBboxCode = `
-import { AutkDb } from "@urban-toolkit/autk-db";
+const getRasterGrammar = `{
+  data: [
+    {
+      type: 'geotiff',
+      geotiffFileUrl: '/data/temperature.tif',
+      outputTableName: 'temperature',
+      coordinateFormat: 'EPSG:4326',
+    },
+  ],
+}`
 
-const db = new AutkDb();
-await db.init();
+const getRasterPython = `import pyautark as ak
 
-await db.loadGeojson({
-    geojsonFileUrl: '/data/mnt_neighs.geojson',
-    outputTableName: 'neighborhoods'
-});
-
-const bbox = await db.getBoundingBoxFromLayer('neighborhoods');
-console.log(bbox);
+temperature = ak.GeoTIFF("temperature", url="/data/temperature.tif", coordinate_format="EPSG:4326")
+spec = ak.Spec(
+    data=[temperature],
+    views=[ak.Map(layers=[ak.Layer(temperature)])],
+)
+spec.widget()
 `
+
 const rasterMapCode = `
 import { AutkDb } from '@urban-toolkit/autk-db';
 import { AutkMap } from '@urban-toolkit/autk-map';
@@ -130,11 +130,19 @@ const map = new AutkMap(canvas);
 await map.init();
 // A vector extent establishes the shared origin for the null-geometry raster.
 const [west, south, east, north] = raster.bbox;
-map.loadCollection('extent', { collection: {
-  type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: {
-    type: 'Polygon', coordinates: [[[west, south], [east, south], [east, north], [west, north], [west, south]]],
-  } }],
-} });
+map.loadCollection('extent', {
+  collection: {
+    type: 'FeatureCollection',
+    features: [{
+      type: 'Feature',
+      properties: {},
+      geometry: {
+        type: 'Polygon',
+        coordinates: [[[west, south], [east, south], [east, north], [west, north], [west, south]]],
+      },
+    }],
+  },
+});
 map.updateRenderInfo('extent', { isSkip: true });
 map.camera.resetCamera([0, 1, 0], [0, 0, 0], [0, 0, 14000]);
 map.camera.update();
@@ -144,6 +152,21 @@ map.loadCollection('elevation', {
   property: 'band_1',
 });
 map.draw();
+`
+
+const getLayerBboxCode = `
+import { AutkDb } from "@urban-toolkit/autk-db";
+
+const db = new AutkDb();
+await db.init();
+
+await db.loadGeojson({
+  geojsonFileUrl: '/data/mnt_neighs.geojson',
+  outputTableName: 'neighborhoods',
+});
+
+const bbox = await db.getBoundingBoxFromLayer('neighborhoods');
+console.log(bbox);
 `
 </script>
 
@@ -162,212 +185,127 @@ map.draw();
 
 # Retrieving data
 
-Once data is loaded or analyzed, `autk-db` provides getter methods to move results from DuckDB back into JavaScript. These methods let you inspect registered tables, read rows as plain objects, export vector layers as GeoJSON, export raster tables in a map-friendly format, and query layer bounding boxes.
+Once data is loaded or analyzed in DuckDB, you can inspect metadata, read tabular rows, export vector layers as GeoJSON, export compact raster tables, and query layer bounding boxes.
 
-## Tables metadata
+Every dataset in Autark is stored as a DuckDB **table**. A **vector layer** is a table that holds vector geometries (points, lines, or polygons) and can be exported as a GeoJSON `FeatureCollection` for map rendering. A **raster table** holds pixel-based grid data (such as a GeoTIFF or heatmap) and exports as a packed raster collection instead. Plain tables (such as non-spatial CSV or JSON) contain attribute rows only.
 
-Use [`getTablesMetadata()`](/api/autk-db/classes/AutkDb#gettablesmetadata) to inspect the tables registered in the current [workspace](./workspaces.md). Each entry is table metadata, not the table rows themselves. This is useful when you want to see what is available before calling [`getTable`](#get-table-data), [`getLayer`](#get-vector-layers), [`getRaster`](#get-raster-tables), or [`getLayersMetadata`](#get-layer-metadata).
+<ApiOnly mode="grammar">
 
-<ClientOnly>
-  <CodePlayground :code="getTablesMetadataCode" out="console" :auto-run="true" />
-</ClientOnly>
-
-The returned metadata includes:
-
-- `name` — table name used by `autk-db` methods
-- `columns` — DuckDB column names and types
-- `source` — table origin, such as `'csv'`, `'osm'`, `'geojson'`, or `'geotiff'`
-- `type` — table type such as `'pointset'`, `'polygons'`, `'roads'`, or `'raster'`
-
-:::info OSM layer types
-When a table comes from OSM auto-loading, its `type` usually reflects one of the predefined thematic layers:
-
-- `surface` — base land polygons used as the workspace surface
-- `parks` — green and recreational areas
-- `water` — rivers, lakes, coastlines, and other water features
-- `roads` — line features representing the street network
-- `buildings` — polygon features representing building footprints
+:::info Declarative data flow
+In `autk-grammar`, you do not manually call getter methods to pass tables to maps or plots. Reference tables by `dataRef` in `map.layerRefs` or `plot`, or read `await grammar.data.<tableName>` from JavaScript when you need the exported GeoJSON directly.
 :::
 
-## Layers metadata
+</ApiOnly>
 
-[`getLayersMetadata()`](/api/autk-db/classes/AutkDb#getlayersmetadata) returns only the vector tables that can be exported with [`getLayer`](#get-vector-layers). This is useful when a workspace contains many tables and you want to know which ones are ready for map rendering or layer export.
+<ApiOnly mode="python">
 
-<ClientOnly>
-  <CodePlayground :code="getLayersMetadataCode" out="console" :auto-run="true" />
-</ClientOnly>
-
-:::info Layer versus table
-The entries returned by [`getLayersMetadata()`](/api/autk-db/classes/AutkDb#getlayersmetadata) are still DuckDB tables. In other words, a **layer** in this context is a table whose contents can be exported as a vetor layer. 
+:::info Declarative data flow
+In `pyautark`, pass a data source object (or its table name string) directly to `ak.Layer(...)` or plot builders. You do not need to manually export tables from DuckDB.
 :::
 
-## Raster metadata
+</ApiOnly>
 
-[`getRastersMetadata()`](/api/autk-db/classes/AutkDb#getrastersmetadata) returns only the raster tables that can be exported with [`getRaster`](#get-raster-tables). This is useful when a workspace contains many tables and you want to know which raster datasets are ready for map rendering or raster export.
+## Tables
 
-<ClientOnly>
-  <CodePlayground :code="getRastersMetadataCode" out="console" :auto-run="true" />
-</ClientOnly>
-
-:::info Layer versus raster table
-The entries returned by [`getRastersMetadata()`](/api/autk-db/classes/AutkDb#getrastersmetadata) are also DuckDB tables. The difference is that a **layer** usually refers to vector geometries that can be exported with [`getLayer`](#get-vector-layers), while a **raster table** stores pixel-based data that must be exported with [`getRaster`](#get-raster-tables).
-:::
-
-## Get table data
-
-[`getTable`](/api/autk-db/classes/AutkDb#gettable) returns all rows from a registered table as plain JavaScript objects. It works with CSV, JSON, vector, and raster tables.
+Every dataset loaded into a [workspace](./workspaces.md) is registered as a DuckDB table. You can inspect its schema metadata (`name`, `columns`, `source`, and `type`) or read all rows as plain objects. OSM tables report one of the five standard theme types (`surface`, `parks`, `water`, `roads`, or `buildings`), custom vector tables report `points`, `polylines`, or `polygons`, and GeoTIFF or heatmap tables report `raster`.
 
 <ClientOnly>
-  <CodePlayground :code="getTableRowsCode" out="console" :auto-run="true" />
+  <CodePlayground :code="getTableRowsCode" :grammar-spec="getTableRowsGrammar" :python-code="getTableRowsPython" out="console" :auto-run="false" />
 </ClientOnly>
 
-:::tip Try changing the code above
-Use the live code box to experiment with [`getTable`](/api/autk-db/classes/AutkDb#gettable). For example, try changing `tableName`, logging `rows.length`, or inspecting different properties from the returned objects.
-:::
+<ApiOnly mode="js">
 
-#### List of `getTable` parameters
+| Method | Parameters | Returns |
+|---|---|---|
+| [`getTablesMetadata()`](/api/autk-db/classes/AutkDb#gettablesmetadata) | none | Metadata array (`name`, `columns`, `source`, `type`) for all workspace tables. |
+| [`getTable(tableName)`](/api/autk-db/classes/AutkDb#gettable) | `tableName: string` | `Record<string, unknown>[]` of plain row objects. |
 
-<table>
-  <thead>
-    <tr>
-      <th>Option</th>
-      <th>Type</th>
-      <th>Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>tableName</code></td>
-      <td><code>string</code></td>
-      <td>Table name.</td>
-    </tr>
-  </tbody>
-</table>
+</ApiOnly>
 
-## Get layer data
+## Vector layers
 
-`getLayer()` returns `FeatureCollection<Geometry | null>`: compact raster features intentionally have `geometry: null`. Before passing an unknown layer to a vector-only consumer, narrow it explicitly:
-
-```ts
-import { isVectorFeatureCollection } from '@urban-toolkit/autk-db'
-const collection = await db.getLayer('neighborhoods')
-if (!isVectorFeatureCollection(collection)) throw new Error('Expected vector geometry')
-// collection now has non-null geometries.
-```
-
-Use `getRaster()` for compact raster bands and metadata; do not invent point/polygon geometry for their null features.
-
-[`getLayer`](/api/autk-db/classes/AutkDb#getlayer) exports a renderable vector table as a GeoJSON `FeatureCollection`. Use [`getLayersMetadata`](#get-layer-metadata) to see which tables qualify.
+Vector layers are DuckDB tables with a renderable geometry column that can be exported as a GeoJSON `FeatureCollection`. Each exported collection includes a `bbox` resolved from the workspace bounds (or from the layer geometry itself).
 
 <ClientOnly>
-  <CodePlayground :code="getLayerCode" out="console" :auto-run="true" />
+  <CodePlayground :code="getLayerCode" :grammar-spec="getLayerGrammar" :python-code="getLayerPython" out="console" :auto-run="false" />
 </ClientOnly>
 
-The returned `FeatureCollection` includes a `bbox` property. The bounding box is resolved from the workspace bounds when available, then from the layer geometry itself.
+<ApiOnly mode="js">
+
+| Method | Parameters | Returns |
+|---|---|---|
+| [`getLayersMetadata()`](/api/autk-db/classes/AutkDb#getlayersmetadata) | none | Metadata array for exportable vector tables. |
+| [`getLayer(layerTableName, options?)`](/api/autk-db/classes/AutkDb#getlayer) | `layerTableName: string`, `{ osmElements?: boolean }` | GeoJSON `FeatureCollection` with `bbox`. |
+
+</ApiOnly>
 
 :::warning Vector tables only
-Calling [`getLayer`](/api/autk-db/classes/AutkDb#getlayer) on a non-vector table throws an error. Use [`getLayersMetadata`](#get-layer-metadata) to inspect the available vector tables, and use [`getRaster`](#get-raster-tables) for raster tables.
+Calling [`getLayer()`](/api/autk-db/classes/AutkDb#getlayer) on a non-vector table throws an error. Use [`getLayersMetadata()`](/api/autk-db/classes/AutkDb#getlayersmetadata) to inspect available vector tables, and [`getRaster()`](#raster-tables) for raster tables.
 :::
 
-#### Export individual OSM elements
+<ApiOnly mode="js">
 
-By default, OSM buildings come back consolidated: one feature per building, with its parts in a `GeometryCollection`. Pass `{ osmElements: true }` when an analysis needs one feature per retained OSM element instead:
+Because `getLayer()` returns `FeatureCollection<Geometry | null>` (compact raster features intentionally have `geometry: null`), narrow unknown collections with `isVectorFeatureCollection()` before passing them to a vector-only consumer.
 
 ```ts
-const buildings = await db.getLayer('table_osm_buildings', { osmElements: true })
-// Feature.id: 'way/201' or 'relation/201'
-// Properties: source tags, osm_type, numeric osm_id, and building_id for buildings
+import { isVectorFeatureCollection } from '@urban-toolkit/autk-db';
+const collection = await db.getLayer('neighborhoods');
+if (!isVectorFeatureCollection(collection)) throw new Error('Expected vector geometry');
 ```
 
-Each element keeps its own component geometry, so two touching house ways export separately and share a `building_id`. The mode is only available when the layer still carries OSM provenance; user `updateTable` calls invalidate it for the whole layer, so reload the OSM data to restore it. Geometries are the stored, reprojected, precision-normalized and clipped ones, not raw OSM coordinates.
+### Exporting individual OSM elements
 
-#### List of `getLayer` parameters
+By default, OSM buildings are consolidated into one feature per building, with parts stored in a `GeometryCollection`. Pass `{ osmElements: true }` when an analysis needs one feature per retained OSM element instead (`Feature.id` is `'way/...'` or `'relation/...'`, with source tags, `osm_type`, `osm_id`, and `building_id`).
 
-<table>
-  <thead>
-    <tr>
-      <th>Option</th>
-      <th>Type</th>
-      <th>Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>layerTableName</code></td>
-      <td><code>string</code></td>
-      <td>Layer table name.</td>
-    </tr>
-    <tr>
-      <td><a href="/api/autk-db/interfaces/GetLayerOptions#osmelements"><code>osmElements</code></a></td>
-      <td><code>boolean</code></td>
-      <td>Export one feature per retained OSM element.</td>
-    </tr>
-  </tbody>
-</table>
+```ts
+const buildings = await db.getLayer('table_osm_buildings', { osmElements: true });
+```
 
-## Get raster data
+Each element keeps its own component geometry, so touching building ways export separately while sharing a `building_id`. This mode requires intact OSM provenance; calling `updateTable()` invalidates it for that layer until the OSM data is reloaded.
 
-[`getRaster`](/api/autk-db/classes/AutkDb#getraster) exports a loaded GeoTIFF table as a packed raster `FeatureCollection`. Pass the result to `autk-map` with `loadCollection()`, selecting the raster type and a band:
+</ApiOnly>
+
+## Raster tables
+
+Raster tables store pixel-based GeoTIFF or heatmap grids in DuckDB and export as a packed raster `FeatureCollection` containing band metadata and cell values.
+
+<ClientOnly>
+  <CodePlayground :code="getRasterCode" :grammar-spec="getRasterGrammar" :python-code="getRasterPython" out="console" :auto-run="false" />
+</ClientOnly>
+
+<ApiOnly mode="js">
+
+| Method | Parameters | Returns |
+|---|---|---|
+| [`getRastersMetadata()`](/api/autk-db/classes/AutkDb#getrastersmetadata) | none | Metadata array for exportable raster tables. |
+| [`getRaster(tableName)`](/api/autk-db/classes/AutkDb#getraster) | `tableName: string` | Packed raster `FeatureCollection`. |
+
+</ApiOnly>
+
+Pass the exported raster collection to `autk-map` with `loadCollection()`, selecting `type: 'raster'` and a band property. To swap the displayed band later, see [Updating band values](/autk-map/layers#updating-band-values).
 
 <ClientOnly>
   <CodePlayground :code="rasterMapCode" out="dom" :auto-run="false" />
 </ClientOnly>
 
-To replace the displayed band later, see [Updating raster values](/autk-map/layers#updating-raster-values).
+## Bounding boxes
+
+Bounding boxes are useful for camera framing, clipping rasters, and defining grid extents. [`getBoundingBoxFromLayer(tableName)`](/api/autk-db/classes/AutkDb#getboundingboxfromlayer) computes `{ minLon, minLat, maxLon, maxLat }` from the geometry of a renderable table in the current workspace coordinate system.
 
 <ClientOnly>
-  <CodePlayground :code="getRasterCode" out="console" :auto-run="true" />
+  <CodePlayground :code="getLayerBboxCode" out="console" :auto-run="false" />
 </ClientOnly>
 
-If you need metadata for raster tables before exporting them, use [`getRastersMetadata()`](/api/autk-db/classes/AutkDb#getrastersmetadata).
+<ApiOnly mode="js">
 
-:::tip Try changing the previous example
-Modify the previous code sample to explore more of `autk-db`. For example, try loading a different raster table or inspect the returned packed properties before passing the result to `autk-map`.
-:::
+| Method | Parameters | Returns |
+|---|---|---|
+| [`getBoundingBoxFromLayer(tableName)`](/api/autk-db/classes/AutkDb#getboundingboxfromlayer) | `tableName: string` | `BoundingBox` (`minLon`, `minLat`, `maxLon`, `maxLat`) in workspace CRS units. |
 
-#### List of `getRaster` parameters
-
-<table>
-  <thead>
-    <tr>
-      <th>Option</th>
-      <th>Type</th>
-      <th>Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>tableName</code></td>
-      <td><code>string</code></td>
-      <td>GeoTIFF table name.</td>
-    </tr>
-  </tbody>
-</table>
-
-## Get bounding boxes
-
-Bounding boxes are useful for camera framing, clipping rasters, and defining grid extents. [`getBoundingBoxFromLayer()`](/api/autk-db/classes/AutkDb#getboundingboxfromlayer) computes the bounding box from the geometry of a specific renderable table.
-
-<ClientOnly>
-  <CodePlayground :code="getLayerBboxCode" out="console" :auto-run="true" />
-</ClientOnly>
-
-The returned object contains `minLon`, `minLat`, `maxLon`, and `maxLat` properties. However, these values are not always expressed in latitude and longitude. They are returned in the coordinate system used by the current workspace.
+</ApiOnly>
 
 :::warning Missing or non-geometric layers
-[`getBoundingBoxFromLayer()`](/api/autk-db/classes/AutkDb#getboundingboxfromlayer) throws an error if the database is not initialized, the layer table is missing, or the table does not have a geometry column.
+[`getBoundingBoxFromLayer()`](/api/autk-db/classes/AutkDb#getboundingboxfromlayer) throws an error if the database is not initialized, the table is missing, or the table has no geometry column.
 :::
-
-## Choosing a getter
-
-| Method | Returns | Use for |
-|---|---|---|
-| [`getTablesMetadata`](#registered-tables)() | Table metadata array | All table metadata |
-| [`getLayersMetadata`](#get-layer-metadata)() | Table metadata array | Vector layer metadata |
-| [`getRastersMetadata`](/api/autk-db/classes/AutkDb#getrastersmetadata)() | Table metadata array | Raster table metadata |
-| [`getTable`](#get-table-data)(name) | `Record<string, unknown>[]` | Plain rows |
-| [`getLayer`](#get-vector-layers)(name) | `FeatureCollection` | Vector layer export |
-| [`getRaster`](#get-raster-tables)(name) | `FeatureCollection` | Raster layer export |
-| [`getBoundingBoxFromLayer`](#get-bounding-boxes)(name) | `BoundingBox` | Layer bounds |
 
 </div>

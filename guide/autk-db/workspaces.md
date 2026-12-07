@@ -3,6 +3,123 @@ package: autk-db
 title: Workspaces
 ---
 
+<script setup>
+const crsCode = `
+import { AutkDb } from '@urban-toolkit/autk-db';
+
+const db = new AutkDb();
+await db.init();
+
+await db.setWorkspace('geographic', {
+  crs: 'EPSG:4326',
+  precisionGrid: 1e-7,
+});
+
+await db.loadGeojson({
+  geojsonFileUrl: '/data/mnt_neighs.geojson',
+  outputTableName: 'neighborhoods',
+  sourceCrs: 'EPSG:4326',
+});
+
+const fc = await db.getLayer('neighborhoods');
+console.log('[geographic] neighborhoods: ' + fc.features.length + ' features');
+console.log(fc.features.slice(0, 3).map((f) => f.properties));
+`
+
+const crsGrammar = `{
+  workspaces: [
+    { name: 'geographic', coordinateFormat: 'EPSG:4326', precisionGrid: 1e-7 },
+  ],
+  data: [
+    {
+      type: 'geojson',
+      outputTableName: 'neighborhoods',
+      geojsonFileUrl: '/data/mnt_neighs.geojson',
+      coordinateFormat: 'EPSG:4326',
+      workspace: 'geographic',
+    },
+  ],
+}`
+
+const crsPython = `import pyautark as ak
+
+neighborhoods = ak.GeoJSON(
+    "neighborhoods",
+    url="/data/mnt_neighs.geojson",
+    coordinate_format="EPSG:4326",
+    workspace="geographic",
+)
+
+spec = ak.Spec(
+    data=[neighborhoods],
+    views=[ak.Map(workspace="geographic", layers=[ak.Layer(neighborhoods)])],
+)
+spec.widget()
+`
+
+const switchWorkspaceCode = `
+import { AutkDb } from '@urban-toolkit/autk-db';
+
+const db = new AutkDb();
+await db.init();
+
+await db.setWorkspace('scenario-a');
+await db.loadGeojson({
+  geojsonFileUrl: '/data/mnt_neighs.geojson',
+  outputTableName: 'area',
+});
+
+await db.setWorkspace('scenario-b');
+await db.loadGeojson({
+  geojsonFileUrl: '/data/district.geojson',
+  sourceCrs: 'EPSG:3395',
+  outputTableName: 'area',
+});
+
+for (const ws of ['scenario-a', 'scenario-b']) {
+  await db.setWorkspace(ws);
+  const fc = await db.getLayer('area');
+  console.log('[' + ws + '] area: ' + fc.features.length + ' features');
+  console.log(fc.features.slice(0, 3).map((f) => f.properties));
+}
+`
+
+const switchWorkspaceGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      outputTableName: 'area',
+      geojsonFileUrl: '/data/mnt_neighs.geojson',
+      coordinateFormat: 'EPSG:4326',
+      workspace: 'scenario-a',
+    },
+    {
+      type: 'geojson',
+      outputTableName: 'area',
+      geojsonFileUrl: '/data/district.geojson',
+      coordinateFormat: 'EPSG:3395',
+      workspace: 'scenario-b',
+    },
+  ],
+}`
+
+const switchWorkspacePython = `import pyautark as ak
+
+area_a = ak.GeoJSON("area", url="/data/mnt_neighs.geojson", coordinate_format="EPSG:4326", workspace="scenario-a")
+area_b = ak.GeoJSON("area", url="/data/district.geojson", coordinate_format="EPSG:3395", workspace="scenario-b")
+
+spec = ak.Spec(
+    data=[area_a, area_b],
+    views=[
+        ak.Map(workspace="scenario-a", layers=[ak.Layer(area_a)]),
+        ak.Map(workspace="scenario-b", layers=[ak.Layer(area_b)]),
+    ],
+    layout=ak.Layout(type="horizontal"),
+)
+spec.widget()
+`
+</script>
+
 <style scoped>
 .package-page :is(p, li, .custom-block p, .custom-block li, h1, h2, h3, h4, h5, h6) {
   text-align: justify;
@@ -18,104 +135,100 @@ title: Workspaces
 
 # Workspaces
 
-A workspace is an isolated DuckDB schema. Tables created in one workspace are not visible in another. This is useful when building multi-panel applications where each panel operates on a different dataset, or when you want to run several independent analyses without name conflicts.
+A workspace is an isolated DuckDB schema with its own table namespace, spatial extent, and clipping layer. Tables created in one workspace are not visible in another, which is useful in multi-panel applications where each panel operates on a different dataset or geographic area without name conflicts or cross-clipping.
 
-The default workspace is `"autk"` and is created automatically on `init()`.
+The default workspace is `"autk"` and is created automatically.
 
-## Default workspace coordinate system
+## Coordinate systems
 
-Autark stores workspace geometries in the workspace coordinate reference system, [`crs`](/api/autk-db/interfaces/WorkspaceConfiguration), which defaults to [`EPSG:3395`](/api/autk-db/variables/DEFAULT_WORKSPACE_CRS) (World Mercator, meters).
+Every Autark workspace uses two coordinate concepts. The **workspace CRS** is the projected coordinate reference system where tables are stored and spatial operations run, defaulting to [`EPSG:3395`](/api/autk-db/variables/DEFAULT_WORKSPACE_CRS) (World Mercator, meters). The **source CRS** describes the incoming coordinates of a dataset, defaulting to `EPSG:4326` (longitude and latitude), so Autark transforms data into the workspace CRS on load.
 
-Spatial tables are normalized to a projected CRS so filtering, clipping, joins, and distance-based operations run against a consistent coordinate system. Every loader accepts a top-level `sourceCrs` for the incoming data and transforms it into this workspace CRS; the loader default is `EPSG:4326`.
+The default workspace also uses a `0.01` precision grid in its CRS units. Vector imports, updates, and spatial results are normalized to that grid, so byte-identical coordinate round trips and polygon ring order are not guaranteed.
 
-The default workspace also uses a `0.01` precision grid in its CRS units. Vector imports, updates, and spatial results are normalized to that grid, so byte-identical coordinate round trips and polygon ring order are not guaranteed. Inspect the active configuration with `db.getWorkspaceConfiguration()`.
+<ClientOnly>
+  <CodePlayground :code="crsCode" :grammar-spec="crsGrammar" :python-code="crsPython" out="console" :auto-run="false" />
+</ClientOnly>
 
-For a non-default CRS, set `crs` and an appropriate positive `precisionGrid` together while the workspace is empty. The precision is measured in the workspace CRS units; for example, geographic degrees need a much smaller grid than metric `EPSG:3395`. Autark refuses to change either setting after the workspace has tables, because existing geometries cannot be silently reprojected.
+<ApiOnly mode="js">
 
-```ts
-await db.setWorkspace('geographic', {
-  crs: 'EPSG:4326',
-  precisionGrid: 1e-7,
-});
-```
+Set `crs` and a positive `precisionGrid` together while the workspace is empty; Autark refuses to change either setting after tables are loaded. Inspect the active settings with `db.getWorkspaceConfiguration()`. Any horizontal CRS known to [Proj4js](https://github.com/proj4js/proj4js) works, and custom definitions can be registered beforehand with `registerCrs()` from `@urban-toolkit/autk-core`.
 
-The map keeps its own workspace CRS, set once in the constructor. When using a custom database workspace, pass the same value to the map, or the two coordinate systems silently diverge:
+</ApiOnly>
 
-```ts
-const map = new AutkMap(canvas, { crs: 'EPSG:4326' });
-```
+<ApiOnly mode="grammar">
+
+In `autk-grammar`, both workspace and source coordinate systems use `coordinateFormat`. Each entry in `workspaces` requires both `coordinateFormat` and a positive `precisionGrid` (omit `name` to configure the default `"autk"` workspace).
+
+</ApiOnly>
+
+<ApiOnly mode="python">
+
+In `pyautark`, pass `coordinate_format` on `ak.GeoJSON`, `ak.CSV`, `ak.JSON`, or `ak.GeoTIFF` sources when the input is not in `EPSG:4326`. `ak.GeoJSON.from_geopandas()` reprojects geometries to `EPSG:4326` automatically before serializing the spec.
+
+:::info pyautark support
+Custom workspace CRS and `precisionGrid` overrides are not yet exposed on `ak.Spec`; workspaces in `pyautark` currently use the default `EPSG:3395` projection.
+:::
+
+</ApiOnly>
+
+Reprojection is horizontal only and does not densify geometry, resample rasters, or convert vertical datums. Terrain works in projected, linear coordinates, so a geographic workspace cannot display it.
 
 ## Switching workspaces
 
-```typescript
-await db.setWorkspace('scenario-a');
-// All subsequent loads go into "scenario-a"
+Each workspace keeps its own table namespace, so two workspaces can hold tables with the exact same name (`area` below) without colliding or clipping one another.
 
-await db.loadGeojson({
-  geojsonFileUrl: '/data/mnt_neighs.geojson',
-  outputTableName: 'neighborhoods',
-});
+<ClientOnly>
+  <CodePlayground :code="switchWorkspaceCode" :grammar-spec="switchWorkspaceGrammar" :python-code="switchWorkspacePython" out="console" :auto-run="false" />
+</ClientOnly>
 
-await db.setWorkspace('scenario-b');
-// Now loads go into "scenario-b", independent of "scenario-a"
-```
+<ApiOnly mode="js">
 
-If the workspace does not exist, `setWorkspace` creates it.
+If the named workspace does not exist, `setWorkspace()` creates it automatically. Calls such as [`getTablesMetadata()`](/api/autk-db/classes/AutkDb#gettablesmetadata) always inspect only the active workspace.
 
-## Listing workspaces
+| Method | Parameters | Returns |
+|---|---|---|
+| [`setWorkspace(name, config?)`](/api/autk-db/classes/AutkDb#setworkspace) | `name: string`, `{ crs?, precisionGrid? }` | `Promise<void>` |
+| [`getWorkspaces()`](/api/autk-db/classes/AutkDb#getworkspaces) | none | `string[]` of registered workspace names. |
+| [`getCurrentWorkspace()`](/api/autk-db/classes/AutkDb#getcurrentworkspace) | none | Name of the active workspace. |
+| [`getWorkspaceConfiguration()`](/api/autk-db/classes/AutkDb#getworkspaceconfiguration) | none | Active `{ crs, precisionGrid }` settings. |
 
-```typescript
-db.getWorkspaces();       // ['autk', 'scenario-a', 'scenario-b']
-db.getCurrentWorkspace(); // 'scenario-b'
-```
+</ApiOnly>
 
-## Table scope
+<ApiOnly mode="grammar">
 
-Each workspace has its own table namespace. That means a table created in one workspace does not appear in another, even if the table names are the same.
+Assign `workspace` on each data source, compute pass, map, or plot to isolate extents and table names.
 
-[`getTablesMetadata()`](/api/autk-db/classes/AutkDb#gettablesmetadata) always returns tables from the **current workspace** only:
+| Option | Type | Description |
+|---|---|---|
+| `workspaces[].name` | `string` | Workspace name (omit to configure the default `"autk"` workspace). |
+| `workspaces[].coordinateFormat` | `string` | Required EPSG string for the workspace CRS (e.g. `'EPSG:3857'`). |
+| `workspaces[].precisionGrid` | `number` | Required positive coordinate rounding grid in workspace CRS units. |
 
-```typescript
-await db.setWorkspace('scenario-a');
-console.log(db.getTablesMetadata()); // only tables in "scenario-a"
+</ApiOnly>
 
-await db.setWorkspace('scenario-b');
-console.log(db.getTablesMetadata()); // only tables in "scenario-b"
-```
+<ApiOnly mode="python">
 
-## Workspace bounding box and clipping layer
+Pass `workspace="name"` on sources, transforms, maps, and plots so independent areas never clip each other.
 
-In addition to storing tables, each workspace may also keep a spatial bounding box and an optional clipping layer. These two pieces of spatial metadata are used to constrain newly loaded geometry tables.
+</ApiOnly>
 
-The workspace bounding box is initialized from the **first geometry-bearing table** loaded into the workspace. Once it is set, later tables do not replace it automatically. When a new geometry table is loaded, `autk-db` first filters it against this bounding box, removing features that fall completely outside the workspace extent.
+## Bounding box and clipping
 
-The workspace clipping layer is initialized from the **first polygonal table** loaded into the workspace. In practice, this may be a table of type `surface`, `parks`, `water`, `buildings`, or `polygons`. When such a clipping layer exists, newly loaded geometry tables are also constrained against its geometry.
+In addition to storing tables, each workspace keeps a spatial bounding box and an optional clipping layer that constrain newly loaded geometry tables.
 
-These two steps are applied in order:
+The workspace bounding box is initialized from the **first geometry-bearing table** loaded into the workspace and is not replaced automatically by later loads. When a new geometry table is loaded, Autark first filters it against this bounding box, removing features that fall completely outside the workspace extent.
 
-1. **Bounding-box filtering** — features outside the workspace extent are removed.
-2. **Clipping-layer filtering or cropping** — features are then constrained to the workspace clipping layer, when one exists.
+The workspace clipping layer is initialized from the **first polygonal table** loaded into the workspace (such as `surface`, `parks`, `water`, `buildings`, or `polygons`). When a clipping layer exists, newly loaded geometry tables are constrained against its geometry in two ordered steps.
 
-The second step does not always behave the same way for every table type:
+1. **Bounding-box filtering** removes features outside the workspace extent.
+2. **Clipping-layer cropping** constrains remaining features to the clipping polygon.
 
-- for polygon and line-like layers, geometry may be cropped with a geometric intersection
-- for `points`, `buildings`, and `raster` tables, geometries are not cut; rows are only filtered by intersection
+The second step depends on the table type. Polygon and line layers may be cropped with a geometric intersection, whereas `points`, `buildings`, and `raster` tables are filtered by intersection without cutting geometries.
 
-This distinction is important because the workspace bounding box only filters by extent, while the clipping layer may also reshape geometries depending on the table type.
-
-:::tip OSM workflows
-OSM loading always constructs the surface mask, even when it is not requested as a public layer. Other OSM-derived layers are constrained against it. OSM building parts must be fully covered by the surface; uncovered parts are discarded rather than cut, and retained geometry/property indices are reindexed. Roads, including bbox loads, are cropped to the surface. Load OSM from a local `.osm.pbf` when you need reproducible results without depending on the Overpass service.
-:::
+When OSM data is loaded first, its bounding box and mandatory `surface` mask automatically define the workspace extent and clipping layer, even when `surface` is not requested as a public layer. If no OSM data is loaded, the first loaded GeoJSON layer provides the workspace bounding box, and if it is polygonal, its geometry serves as the clipping layer for subsequent loads.
 
 :::tip When to use workspaces
 If your application has a single dataset, you do not need extra workspaces. The default `"autk"` workspace is sufficient.
-:::
-
-:::info Layers Cropping
-`autk-db` applies workspace-aware filtering and clipping when new layers are loaded.
-
-1. If OSM data already exists in the current [workspace](./workspaces.md), its bounding box is first used to filter the features of newly loaded layers. The remaining features are then clipped using the OSM `surface` layer geometry.
-2. If OSM data is not available, the first loaded GeoJSON layer provides the workspace bounding box used to filter the features of subsequent layers. If that first layer is a polygon layer, its geometry is also used to clip later layers.
 :::
 
 </div>

@@ -1,0 +1,5 @@
+[
+  { "id": 1, "label": "Battery Park", "lon": -74.016, "lat": 40.704 },
+  { "id": 2, "label": "Financial District", "lon": -74.010, "lat": 40.710 },
+  { "id": 3, "label": "Midtown", "lon": -73.985, "lat": 40.758 }
+]

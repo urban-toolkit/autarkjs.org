@@ -11,6 +11,7 @@ import GalleryCatalog from './components/GalleryCatalog.vue'
 import GalleryExample from './components/GalleryExample.vue'
 import TutorialChapter from './components/TutorialChapter.vue'
 import GuideEyebrow from './components/GuideEyebrow.vue'
+import PageApiSwitcher from './components/PageApiSwitcher.vue'
 import HomeHeroLinks from './components/HomeHeroLinks.vue'
 import InstitutionsFooter from './components/InstitutionsFooter.vue'
 import ExamplePage from './components/ExamplePage.vue'
@@ -18,6 +19,9 @@ import LiveCasePage from './components/LiveCasePage.vue'
 import LiveExampleFrame from './components/LiveExampleFrame.vue'
 import TablesConsoleExample from './components/TablesConsoleExample.vue'
 import CodePlayground from './components/CodePlayground.vue'
+import ApiTabs from './components/ApiTabs.vue'
+import ApiOnly from './components/ApiOnly.vue'
+import PackageBadge from './components/PackageBadge.vue'
 import JsonTree from './components/JsonTree.vue'
 import type { Theme } from 'vitepress'
 
@@ -27,7 +31,7 @@ export default {
     const { frontmatter } = useData()
     return h(DefaultTheme.Layout, null, {
       'layout-bottom': () => frontmatter.value.layout !== 'home' ? h(InstitutionsFooter) : null,
-      'doc-before': () => h(GuideEyebrow),
+      'doc-before': () => [h(PageApiSwitcher), h(GuideEyebrow)],
       'home-hero-info-before': () => h('img', {
         src: '/favicon.svg',
         alt: '',
@@ -53,6 +57,9 @@ export default {
     app.component('LiveExampleFrame', LiveExampleFrame)
     app.component('TablesConsoleExample', TablesConsoleExample)
     app.component('CodePlayground', CodePlayground)
+    app.component('ApiTabs', ApiTabs)
+    app.component('ApiOnly', ApiOnly)
+    app.component('PackageBadge', PackageBadge)
     app.component('JsonTree', JsonTree)
   },
 } satisfies Theme

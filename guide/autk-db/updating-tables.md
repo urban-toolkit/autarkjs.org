@@ -11,20 +11,22 @@ const db = new AutkDb();
 await db.init();
 
 await db.loadGeojson({
-    geojsonFileUrl: '/data/mnt_neighs.geojson',
-    outputTableName: 'neighborhoods',
+  geojsonFileUrl: '/data/mnt_neighs.geojson',
+  outputTableName: 'neighborhoods',
 });
 
 const layer = await db.getLayer('neighborhoods');
-layer.features.forEach(f => f.properties.highlighted = true);
+layer.features.forEach((f) => { f.properties.highlighted = true; });
 
-const table = await db.updateTable({
-    tableName: 'neighborhoods',
-    strategy: 'replace',
-    data: layer
+await db.updateTable({
+  tableName: 'neighborhoods',
+  strategy: 'replace',
+  data: layer,
 });
 
-console.log(table);
+const updated = await db.getLayer('neighborhoods');
+console.log('neighborhoods: ' + updated.features.length + ' features');
+console.log(updated.features.slice(0, 3).map((f) => f.properties));
 `
 
 const replaceRowsCode = `
@@ -34,20 +36,21 @@ const db = new AutkDb();
 await db.init();
 
 await db.loadCsv({
-    csvFileUrl: '/data/mnt_noise.csv',
-    outputTableName: 'noise',
+  csvFileUrl: '/data/mnt_noise.csv',
+  outputTableName: 'noise',
 });
 
-let csv = await db.getTable('noise');
-csv = csv.filter(row => row.key < 20);
+const rows = (await db.getTable('noise')).filter((row) => row.key < 20);
 
-const table = await db.updateTable({
-    tableName: 'noise',
-    strategy: 'replace',
-    data: csv
+await db.updateTable({
+  tableName: 'noise',
+  strategy: 'replace',
+  data: rows,
 });
 
-console.log(table);
+const updated = await db.getTable('noise');
+console.log('noise: ' + updated.length + ' rows');
+console.log(updated.slice(0, 3));
 `
 
 const updateByIdCode = `
@@ -57,34 +60,66 @@ const db = new AutkDb();
 await db.init();
 
 await db.loadCsv({
-    csvFileUrl: '/data/mnt_noise.csv',
-    outputTableName: 'noise',
+  csvFileUrl: '/data/mnt_noise.csv',
+  outputTableName: 'noise',
 });
 
 const updates = [
-    {
-        key: 1,
-        Latitude: 40.76586811059,
-        Longitude: -73.9767153788,
-        date: '2025-04-01 00:00:00',
-    },
-    {
-        key: 3,
-        Latitude: 40.80482559994,
-        Longitude: -73.95420539322,
-        date: '2025-04-01 00:30:00',
-    },
+  {
+    key: 1,
+    Latitude: 40.76586811059,
+    Longitude: -73.9767153788,
+    date: '2025-04-01 00:00:00',
+  },
+  {
+    key: 3,
+    Latitude: 40.80482559994,
+    Longitude: -73.95420539322,
+    date: '2025-04-01 00:30:00',
+  },
 ];
 
 await db.updateTable({
-    tableName: 'noise',
-    strategy: 'update',
-    idColumn: 'key',
-    data: updates,
+  tableName: 'noise',
+  strategy: 'update',
+  idColumn: 'key',
+  data: updates,
 });
 
-console.log(await db.getTable('noise'));
+const rows = await db.getTable('noise');
+console.log('noise: ' + rows.length + ' rows');
+console.log(rows.slice(0, 3));
 `
+
+const updateByIdGrammar = `{
+  data: [
+    {
+      type: 'csv',
+      csvFileUrl: '/data/mnt_noise.csv',
+      outputTableName: 'noise',
+    },
+    {
+      type: 'update',
+      dataRef: 'noise',
+      strategy: 'update',
+      idColumn: 'key',
+      jsonObject: [
+        {
+          key: 1,
+          Latitude: 40.76586811059,
+          Longitude: -73.9767153788,
+          date: '2025-04-01 00:00:00',
+        },
+        {
+          key: 3,
+          Latitude: 40.80482559994,
+          Longitude: -73.95420539322,
+          date: '2025-04-01 00:30:00',
+        },
+      ],
+    },
+  ],
+}`
 
 const removeLayerCode = `
 import { AutkDb } from "@urban-toolkit/autk-db";
@@ -93,13 +128,40 @@ const db = new AutkDb();
 await db.init();
 
 await db.loadGeojson({
-    geojsonFileUrl: '/data/mnt_neighs.geojson',
-    outputTableName: 'neighborhoods',
+  geojsonFileUrl: '/data/mnt_neighs.geojson',
+  outputTableName: 'neighborhoods',
+});
+await db.loadJson({
+  jsonFileUrl: '/data/events.json',
+  outputTableName: 'events',
 });
 
 await db.removeLayer('neighborhoods');
-console.log(db.getTablesMetadata().map((table) => table.name));
+
+const rows = await db.getTable('events');
+console.log('events: ' + rows.length + ' rows');
+console.log(rows.slice(0, 3));
 `
+
+const removeLayerGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_neighs.geojson',
+      outputTableName: 'neighborhoods',
+      coordinateFormat: 'EPSG:4326',
+    },
+    {
+      type: 'json',
+      jsonFileUrl: '/data/events.json',
+      outputTableName: 'events',
+    },
+    {
+      type: 'drop',
+      dataRef: 'neighborhoods',
+    },
+  ],
+}`
 </script>
 
 <style scoped>
@@ -117,132 +179,119 @@ console.log(db.getTablesMetadata().map((table) => table.name));
 
 # Updating tables
 
-Once a table is loaded into DuckDB, [`updateTable`](/api/autk-db/classes/AutkDb#updatetable) lets you replace its contents or update existing records without creating a new table name. Unlike the loading methods described in [Loading data](./loading-data.md), updating does not create a new table. Instead, it modifies a table that already exists in the current [workspace](./workspaces.md).
+Once a table is loaded into DuckDB, you can replace its contents, update matching records by ID, or remove the table from the active [workspace](./workspaces.md) without creating a new table name.
 
-:::info Returned metadata
-1. Every table manipulation call returns the updated table metadata.
+<ApiOnly mode="js">
 
-2. Operates on a table that already exists in the current workspace. In practice, this means you should make sure the intended workspace is active before updating a table.
+With `AutkDb`, [`updateTable()`](/api/autk-db/classes/AutkDb#updatetable) modifies an existing table in the active workspace and returns the updated table metadata, while [`removeLayer()`](/api/autk-db/classes/AutkDb#removelayer) drops it.
+
+</ApiOnly>
+
+<ApiOnly mode="grammar">
+
+In `autk-grammar`, declare `{ type: 'update', dataRef, strategy, ... }` in the spec's `data` array to replace or update an existing table inline, and `{ type: 'drop', dataRef }` to remove one.
+
+</ApiOnly>
+
+<ApiOnly mode="python">
+
+:::info pyautark support
+Table mutation transforms (`update` and `drop`) are not yet exposed in `pyautark`. In Jupyter, pass a new `ak.Spec` when data changes or update reactive widget traits such as `w.hidden` and `w.picked` without rebuilding the map.
 :::
 
+</ApiOnly>
 
 ## Replace a table
 
-Use the [`replace`](/api/autk-db/type-aliases/UpdateStrategy) strategy when the entire dataset should be swapped with a new one. Internally, `autk-db` drops the previous table and recreates it from the new data. This is the simplest strategy when the full dataset has changed and you want the table to keep the same name while replacing all of its contents.
+Use the `replace` strategy when the entire dataset should be swapped with a new version under the same table name. Internally, Autark drops the previous table and recreates it from the new input.
 
-### Replacing layer data
+### Vector layers
 
-For renderable vector tables, pass a GeoJSON `FeatureCollection` as [`data`](/api/autk-db/interfaces/UpdateTableParams#data).
-
-<ClientOnly>
-  <CodePlayground :code="replaceLayerCode" out="console" :auto-run="true" />
-</ClientOnly>
-
-In this example, the `neighborhoods` table is first loaded from GeoJSON, then rewritten after adding a `highlighted` property to the features. Because the strategy is `replace`, the old table contents are discarded and the new `FeatureCollection` becomes the full table.
-
-### Replacing tabular data
-
-For JSON or CSV-style tables, pass an array of plain objects.
+For renderable vector tables, pass a GeoJSON `FeatureCollection`. In this example, `neighborhoods` is loaded from GeoJSON, enriched with a `highlighted` property, and written back with `strategy: 'replace'`.
 
 <ClientOnly>
-  <CodePlayground :code="replaceRowsCode" out="console" :auto-run="true" />
+  <CodePlayground :code="replaceLayerCode" out="console" :auto-run="false" />
 </ClientOnly>
 
-This pattern is useful when a non-spatial dataset is loaded from a file, edited in JavaScript, and then written back in one step. Because the whole table is recreated, rows can be added, removed, or reordered freely.
+### Tabular data
+
+For JSON or CSV tables without geometry, pass an array of plain objects. Because the whole table is recreated, rows can be added, removed, or reordered freely.
+
+<ClientOnly>
+  <CodePlayground :code="replaceRowsCode" out="console" :auto-run="false" />
+</ClientOnly>
 
 :::tip When to prefer `replace`
-Use [`replace`](/api/autk-db/type-aliases/UpdateStrategy) when you already have the full next version of the dataset in memory. It is often the most predictable option because the final table is determined entirely by the new input.
+Use `replace` when you already have the full next version of the dataset in memory. It is the most predictable option because the final table is determined entirely by the new input.
 :::
 
 ## Update records
 
-Use the [`update`](/api/autk-db/type-aliases/UpdateStrategy) strategy to match incoming rows by ID. Layer tables update matching records only; plain CSV/JSON tables replace matching rows and also insert unmatched incoming rows. In this mode, [`idColumn`](/api/autk-db/interfaces/UpdateTableParams#idcolumn) is required so `autk-db` knows how to match incoming records with stored ones.
+Use the `update` strategy to match incoming records against existing rows using `idColumn`. The `idColumn` can name a direct column such as `key` or `id`, or a nested GeoJSON property path such as `properties.building_id`.
 
 <ClientOnly>
-  <CodePlayground :code="updateByIdCode" out="console" :auto-run="true" />
+  <CodePlayground :code="updateByIdCode" :grammar-spec="updateByIdGrammar" out="console" :auto-run="false" />
 </ClientOnly>
 
-In the example above, rows whose `key` values match existing records in the `noise` table are replaced. Because this is a tabular table, incoming rows with new keys are also inserted; existing rows not included in `updates` remain unchanged.
+Incoming rows are **full-row replacements**, not partial patches, so each row must include the target table's columns.
 
-Notice that `updates` contains full rows, not partial patches. For tabular tables, the `update` strategy expects each replacement row to include the same columns as the target table.
-
-The [`idColumn`](/api/autk-db/interfaces/UpdateTableParams#idcolumn) value may refer to:
-
-- a direct column such as `id`
-- a nested GeoJSON property path such as `properties.building_id`
-
-:::warning GeoJSON updates require feature IDs
-When `data` is a GeoJSON `FeatureCollection` and `strategy` is `update`, every incoming feature must have a `Feature.id`. Autark preserves a string or numeric ID separately from its internal row ID; missing IDs are rejected. Use an `idColumn` such as `properties.building_id` when that is the field used to match stored rows.
+:::warning Layer updates versus tabular updates
+- **Layer tables** (`FeatureCollection`): only matching existing rows are updated; unmatched incoming features are not inserted. Every incoming GeoJSON feature must include a string or numeric `Feature.id` (missing IDs are rejected).
+- **Plain CSV/JSON tables**: matching rows are replaced and unmatched incoming rows are inserted as new records.
 :::
 
-:::warning Layer updates and tabular updates differ
-For **layer tables**, `update` only modifies matching existing rows; unmatched incoming features are not inserted. For **plain CSV/JSON tables**, matching rows are deleted and all incoming rows are inserted, including new IDs. These are full-row replacements, not partial patches.
-:::
+### Parameters
 
+<ApiOnly mode="js">
 
-## List of `updateTable` parameters
+| Option | Type | Description |
+|---|---|---|
+| [`tableName`](/api/autk-db/interfaces/UpdateTableParams#tablename) | `string` | Name of the existing table to modify. |
+| [`data`](/api/autk-db/interfaces/UpdateTableParams#data) | `FeatureCollection \| Record<string, unknown>[]` | Replacement or update payload (GeoJSON for layers, plain objects for tabular tables). |
+| [`strategy`](/api/autk-db/interfaces/UpdateTableParams#strategy) | `'replace' \| 'update'` | `'replace'` recreates the whole table; `'update'` matches rows by `idColumn`. |
+| [`idColumn`](/api/autk-db/interfaces/UpdateTableParams#idcolumn) | `string` | Required when `strategy` is `'update'`. Column or `properties.<field>` path used to match rows. |
 
-<table>
-  <thead>
-    <tr>
-      <th>Option</th>
-      <th>Type</th>
-      <th>Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><a href="/api/autk-db/interfaces/UpdateTableParams#tablename"><code>tableName</code></a></td>
-      <td><code>string</code></td>
-      <td>Name of the table to update.</td>
-    </tr>
-    <tr>
-      <td><a href="/api/autk-db/interfaces/UpdateTableParams#data"><code>data</code></a></td>
-      <td><code>FeatureCollection | Record&lt;string, unknown&gt;[]</code></td>
-      <td>Replacement or update payload. Use GeoJSON for layer tables and plain object arrays for JSON or CSV-style tables.</td>
-    </tr>
-    <tr>
-      <td><a href="/api/autk-db/interfaces/UpdateTableParams#strategy"><code>strategy</code></a></td>
-      <td><code>"replace" | "update"</code></td>
-      <td>Update mode. <code>replace</code> recreates the whole table; <code>update</code> matches rows by ID: layers update existing rows only; plain tables replace matching rows and insert new ones.</td>
-    </tr>
-    <tr>
-      <td><a href="/api/autk-db/interfaces/UpdateTableParams#idcolumn"><code>idColumn</code></a></td>
-      <td><code>string</code></td>
-      <td>Required when <code>strategy</code> is <code>"update"</code>. Used to match incoming records with existing rows.</td>
-    </tr>
-  </tbody>
-</table>
+</ApiOnly>
 
+<ApiOnly mode="grammar">
 
+| Option | Type | Description |
+|---|---|---|
+| `type` | `'update'` | Source discriminator. |
+| `dataRef` | `string` | Name of the existing table to modify. |
+| `strategy` | `'replace' \| 'update'` | `'replace'` swaps every row; `'update'` matches rows by `idColumn`. |
+| `geojsonObject` / `jsonObject` | `FeatureCollection` \| `Record[]` | Inline replacement or update payload (provide one). |
+| `idColumn` | `string` | Required when `strategy` is `'update'`. Column name, `properties.<name>`, or feature ID (`geojson_id` / `id`). |
+| `workspace` | `string` | Optional workspace name. |
+| `after` | `'compute'` | Optional phase ordering after compute passes. |
+
+</ApiOnly>
 
 ## Remove a table
 
-[`removeLayer`](/api/autk-db/classes/AutkDb#removelayer) drops a table from the active workspace.
+Drop a table when it is no longer needed or to clear intermediate results from the active workspace. After removal, the table no longer appears in [Tables](./retrieving-data.md#tables) or [Vector layers](./retrieving-data.md#vector-layers).
 
 <ClientOnly>
-  <CodePlayground :code="removeLayerCode" out="console" :auto-run="true" />
+  <CodePlayground :code="removeLayerCode" :grammar-spec="removeLayerGrammar" out="console" :auto-run="false" />
 </ClientOnly>
 
-After removal, the table no longer appears in [`getTablesMetadata()`](./retrieving-data.md#registered-tables) or [`getLayersMetadata()`](./retrieving-data.md#get-layer-metadata). This is useful when a table is no longer needed, when you want to free the workspace from intermediate results, or when a temporary layer should not remain available to later analysis steps.
+<ApiOnly mode="js">
 
-#### List of `removeLayer` parameters
+| Method | Parameters | Returns |
+|---|---|---|
+| [`removeLayer(tableName)`](/api/autk-db/classes/AutkDb#removelayer) | `tableName: string` | `Promise<void>` |
 
-<table>
-  <thead>
-    <tr>
-      <th>Option</th>
-      <th>Type</th>
-      <th>Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>tableName</code></td>
-      <td><code>string</code></td>
-      <td>Name of the table to remove.</td>
-    </tr>
-  </tbody>
-</table>
+</ApiOnly>
+
+<ApiOnly mode="grammar">
+
+| Option | Type | Description |
+|---|---|---|
+| `type` | `'drop'` | Source discriminator. |
+| `dataRef` | `string` | Name of the table to drop. |
+| `workspace` | `string` | Optional workspace name. |
+| `after` | `'compute'` | Optional phase ordering after compute passes. |
+
+</ApiOnly>
 
 </div>

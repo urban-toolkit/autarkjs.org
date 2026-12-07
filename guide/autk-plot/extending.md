@@ -103,6 +103,21 @@ chart.events.on(PlotEvent.CLICK, ({ selection }) => {
 
 # Extending autk-plot
 
+<ApiOnly mode="grammar">
+
+:::info JavaScript API feature
+Registering custom D3 charts (`registerPlot`) and transforms (`registerTransform`) is part of the direct `autark` JavaScript API.
+:::
+
+</ApiOnly>
+<ApiOnly mode="python">
+
+:::info JavaScript API feature
+Registering custom D3 charts (`registerPlot`) and transforms (`registerTransform`) is part of the direct `autark` JavaScript API.
+:::
+
+</ApiOnly>
+
 The built-in charts and transforms are not special. All 24 plots and 12 transforms are registered through the same public functions available to your code, and drawn and run by the same engine. `registeredPlot('barchart')` and `registeredTransform('fold')` return the frozen built-in definitions, which you can read as reference implementations.
 
 Built-in names are reserved, so pick your own.

@@ -1,48 +1,122 @@
 ---
 package: autk-map
-title: Imagery
+title: Imagery data
 ---
 
 <script setup>
 const tilesCode = `
 import { AutkMap, TILE_SOURCES } from '@urban-toolkit/autk-map';
 
-const map = new AutkMap(canvas, { showUi: false });
+const neighborhoods = await fetch('/data/mnt_neighs_proj.geojson').then((r) => r.json());
+
+const map = new AutkMap(canvas);
 await map.init();
 
-// A center is required to start a map that has no vector layer yet.
-map.setView({ center: { latitude: 40.7061, longitude: -74.0087 }, zoom: 14 });
-map.loadTiles('imagery', { source: TILE_SOURCES.osmLight });
+map.loadCollection('neighborhoods', { collection: neighborhoods, type: 'polygons' });
+map.updateRenderInfo('neighborhoods', { opacity: 0.35 });
+map.loadTiles('imagery', { source: TILE_SOURCES.osmLight, opacity: 0.95 });
 
 map.draw();
-
-output('<button type="button" data-theme="light">Light</button> <button type="button" data-theme="dark">Dark</button> <button type="button" data-action="hide">Toggle imagery</button>');
-
-let hidden = false;
-mount.querySelector('[data-action="hide"]').addEventListener('click', () => {
-  hidden = !hidden;
-  map.updateRenderInfo('imagery', { isSkip: hidden });
-});
-
-for (const theme of ['light', 'dark']) {
-  mount.querySelector('button[data-theme="' + theme + '"]').addEventListener('click', async () => {
-    const source = theme === 'light' ? TILE_SOURCES.osmLight : TILE_SOURCES.osmDark;
-    // Replacing the source keeps the camera and the shared origin.
-    await map.loadTiles('imagery', { source });
-  });
-}
 `
 
-const combinedCode = `
-import { AutkMap, TILE_SOURCES, TERRAIN_TILE_SOURCES } from '@urban-toolkit/autk-map';
+const tilesGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_neighs.geojson',
+      outputTableName: 'neighborhoods',
+      coordinateFormat: 'EPSG:4326',
+    },
+  ],
+  map: {
+    basemap: { source: 'osmLight', opacity: 0.95, title: 'Basemap' },
+    layerRefs: [{ dataRef: 'neighborhoods', opacity: 0.35 }],
+  },
+}`
 
-const map = new AutkMap(canvas, { showUi: false });
+const tilesPython = `import pyautark as ak
+
+neighborhoods = ak.GeoJSON("neighborhoods", url="/data/mnt_neighs.geojson", coordinate_format="EPSG:4326")
+
+spec = ak.Spec(
+    data=[neighborhoods],
+    views=[
+        ak.Map(
+            basemap=ak.Basemap("osmLight", opacity=0.95, title="Basemap"),
+            layers=[ak.Layer(neighborhoods).style(opacity=0.35)],
+        )
+    ],
+)
+spec.widget()
+`
+
+const customTilesCode = `
+import { AutkMap } from '@urban-toolkit/autk-map';
+
+const neighborhoods = await fetch('/data/mnt_neighs_proj.geojson').then((r) => r.json());
+
+const map = new AutkMap(canvas);
 await map.init();
 
-map.setView({ center: { latitude: 40.7061, longitude: -74.0087 }, zoom: 14 });
-map.loadTiles('imagery', { source: TILE_SOURCES.esriWorldImagery });
-await map.loadTerrain({ source: TERRAIN_TILE_SOURCES.awsTerrarium });
+map.loadCollection('neighborhoods', { collection: neighborhoods, type: 'polygons' });
+map.updateRenderInfo('neighborhoods', { opacity: 0.35 });
+map.loadTiles('esri-streets', {
+  source: {
+    urlTemplate: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+    attribution: { text: 'Tiles © Esri', url: 'https://www.esri.com/' },
+    maxZoom: 19,
+  },
+  opacity: 0.95,
+});
+
 map.draw();
+`
+
+const customTilesGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_neighs.geojson',
+      outputTableName: 'neighborhoods',
+      coordinateFormat: 'EPSG:4326',
+    },
+  ],
+  map: {
+    basemap: {
+      source: {
+        urlTemplate: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+        attribution: 'Tiles © Esri',
+        maxZoom: 19,
+      },
+      opacity: 0.95,
+      title: 'Esri Street Map',
+    },
+    layerRefs: [{ dataRef: 'neighborhoods', opacity: 0.35 }],
+  },
+}`
+
+const customTilesPython = `import pyautark as ak
+
+neighborhoods = ak.GeoJSON("neighborhoods", url="/data/mnt_neighs.geojson", coordinate_format="EPSG:4326")
+
+spec = ak.Spec(
+    data=[neighborhoods],
+    views=[
+        ak.Map(
+            basemap=ak.Basemap(
+                source={
+                    "urlTemplate": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+                    "attribution": "Tiles © Esri",
+                    "maxZoom": 19,
+                },
+                opacity=0.95,
+                title="Esri Street Map",
+            ),
+            layers=[ak.Layer(neighborhoods).style(opacity=0.35)],
+        )
+    ],
+)
+spec.widget()
 `
 </script>
 
@@ -53,79 +127,90 @@ map.draw();
 
 .package-page table th:first-child,
 .package-page table td:first-child {
-  width: 35%;
+  width: 18%;
+  white-space: nowrap;
+}
+
+.package-page table th:nth-child(2),
+.package-page table td:nth-child(2) {
+  width: 28%;
+  white-space: nowrap;
 }
 </style>
 
 <div class="package-page">
 
-# Imagery
+# Imagery data
 
-`loadTiles()` draws a web map tile basemap below the other layers and fetches tiles as the camera moves. It works on its own or under vector data, with or without terrain.
+Autark draws web map tile basemaps beneath other layers and fetches tiles dynamically as the camera moves. Basemaps work under vector data, with or without terrain, and tiles stay in Web Mercator while being reprojected into a 2D mesh in the workspace CRS.
 
 :::warning Internet required
-This page uses third-party tile servers. The built-in presets are conveniences, not licenses: respect each provider's terms. OpenStreetMap's public servers forbid heavy use and bulk downloading, and Esri imagery requires its attribution to stay visible. Use your own server or a commercial provider in production.
+This page fetches tiles from third-party servers. Built-in presets are conveniences, not licenses, so respect each provider's terms. OpenStreetMap's public servers forbid heavy use and bulk downloading, and Esri imagery requires its attribution to stay visible. Use your own server or a commercial provider in production.
 :::
 
 ## Loading a basemap
 
-```ts
-import { AutkMap, TILE_SOURCES } from '@urban-toolkit/autk-map'
-
-const map = new AutkMap(canvas)
-await map.init()
-
-map.setView({ center: { latitude: 40.7061, longitude: -74.0087 }, zoom: 14 })
-map.loadTiles('imagery', { source: TILE_SOURCES.osmLight })
-map.draw()
-```
-
-Tiles stay in Web Mercator and are reprojected into a two-dimensional CPU mesh in the workspace CRS. The presets are:
-
-| Preset | Source |
-| --- | --- |
-| `TILE_SOURCES.esriWorldImagery` | Esri World Imagery (satellite). |
-| `TILE_SOURCES.openStreetMap` | Standard OpenStreetMap raster tiles. |
-| `TILE_SOURCES.osmLight` | The same tiles, muted on the client against a pale background. |
-| `TILE_SOURCES.osmDark` | The same tiles, luminance reversed onto a dark background. |
-
-The OSM themes only recolor the raster images; baked-in roads and labels remain, so this is not vector tile styling. Colors are processed once per tile and cached with the texture.
+Four built-in presets are available across all interfaces: `esriWorldImagery` (Esri satellite imagery), `openStreetMap` (standard OpenStreetMap raster tiles), `osmLight` (muted light OpenStreetMap tiles), and `osmDark` (luminance-reversed dark OpenStreetMap tiles). The light and dark OpenStreetMap themes recolor raster images on the client once per tile and cache the texture, keeping baked-in roads and labels.
 
 <ClientOnly>
-  <CodePlayground :code="tilesCode" out="dom" :auto-run="false" />
+  <CodePlayground :code="tilesCode" :grammar-spec="tilesGrammar" :python-code="tilesPython" out="dom" :auto-run="false" />
 </ClientOnly>
 
-## Custom sources and attribution
+<ApiOnly mode="js">
 
-Anything else is a URL template with `{z}`, `{x}`, `{y}`, optional `{s}` with `subdomains`, and `{reverseY}` for TMS-style servers. `attribution` is required: a string, a `{ text, url }` entry, or a list of either. Links must be `http(s)` URLs, and they appear beside the Autark credit.
+Call [`map.loadTiles(layerId, { source })`](/api/autk-map/classes/AutkMap#loadtiles) with a preset from `TILE_SOURCES` (such as `TILE_SOURCES.osmLight`). When no vector layer has been loaded yet, call `map.setView({ center, zoom })` first to establish the map origin.
 
-```ts
-map.loadTiles('imagery', {
-  source: {
-    urlTemplate: 'https://tiles.example.org/{z}/{x}/{y}.png',
-    attribution: { text: '© Example Maps', url: 'https://example.org/terms' },
-    theme: 'original', // 'light' | 'dark' | 'original'
-    maxZoom: 19,
-  },
-})
-```
+| Option | Type | Description |
+|---|---|---|
+| `source` | `TileSource` | Preset from `TILE_SOURCES` or a custom URL template object. |
+| `zoomBias` | `number` | Optional zoom offset (`1` requests sharper tiles at ~4× tile count). |
+| `maxTiles` | `number` | Cap on selected tiles per view (default `64`). |
+| `maxCachedTiles` | `number` | Soft texture cache limit (default `256`). |
 
-## Order, hiding, and statistics
+</ApiOnly>
 
-Tile layers draw first by default, so a `surface` layer covers them; use `setLayerOrder()` to place imagery above a surface when that is what you want. Hiding a tile layer with `updateRenderInfo(id, { isSkip: true })` cancels queued, in-flight, and retrying requests but keeps the textures already loaded, so showing it again draws immediately and fetches only what is missing.
+<ApiOnly mode="grammar">
 
-`map.getTileStats(id)` returns a read-only snapshot: the selected zoom (and the zoom the view wanted, if the tile cap lowered it), how many tiles are drawn with their own image, an ancestor's, or not at all, the request queue, cached texture memory, and cumulative request, reuse, and eviction counts. `map.renderStats` reports frames rendered, CPU time per frame, and the frame rate while rendering. Neither read triggers a frame, so a page can poll them on a timer; a frame count that stops increasing means the map is idle.
+Set `basemap` on a `map` entry with a preset string or a custom source object. The map must also include at least one layer or terrain so the shared origin is established.
 
-Loading is bounded: at most eight requests run at once, tiles that leave the view are cancelled, and the soft cache limit is 256 tiles (`maxCachedTiles`). While a tile loads, the nearest loaded ancestor is drawn in its place. `zoomBias: 1` trades about four times the requests for sharper imagery, and `maxTiles` (64) caps the selected tiles.
+| Option | Type | Description |
+|---|---|---|
+| `source` | `string \| BasemapSource` | Preset (`'esriWorldImagery'`, `'openStreetMap'`, `'osmLight'`, `'osmDark'`) or custom source object. |
+| `opacity` | `number` | Opacity from `0` to `1` (default `1`). |
+| `title` | `string` | Name shown in the layer menu (default `'Basemap'`; must not match another layer name). |
 
-## Combining imagery and terrain
+</ApiOnly>
 
-Imagery is independent of terrain: load it before or after, hide it without removing elevation, and remove the terrain without losing the basemap. A map with streamed elevation needs a starting view, because it has no vector layer to establish the origin:
+<ApiOnly mode="python">
+
+Pass a preset string or `ak.Basemap(...)` to `ak.Map(basemap=...)`. The map must include at least one layer to establish the origin.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `source` | `str \| dict` | Preset (`"esriWorldImagery"`, `"openStreetMap"`, `"osmLight"`, `"osmDark"`) or custom source dict. |
+| `opacity` | `float` | Opacity from `0` to `1` (default `1`). |
+| `title` | `str` | Name shown in the layer list (default `"Basemap"`; must not match another layer name). |
+
+</ApiOnly>
+
+## Custom providers
+
+Custom tile servers use a `urlTemplate` with `{z}`, `{x}`, and `{y}` placeholders, optional `{s}` with `subdomains`, and `{reverseY}` for TMS-style servers. An `attribution` is always required and is displayed beside the Autark credit strip.
 
 <ClientOnly>
-  <CodePlayground :code="combinedCode" out="dom" :auto-run="false" />
+  <CodePlayground :code="customTilesCode" :grammar-spec="customTilesGrammar" :python-code="customTilesPython" out="dom" :auto-run="false" />
 </ClientOnly>
 
-See [Terrain data](./terrain) for height sources, validation, and memory options.
+<ApiOnly mode="js">
+
+In `autark`, `attribution` accepts a plain string, a `{ text, url }` object (with an `http(s)` URL), or an array of either, and `theme` can apply client-side `'light'`, `'dark'`, or `'original'` styling.
+
+</ApiOnly>
+
+<ApiOnly :mode="['grammar', 'python']">
+
+Custom sources take `urlTemplate` and string `attribution` (both required), plus optional `minZoom`, `maxZoom`, `tileSize`, and `subdomains`.
+
+</ApiOnly>
 
 </div>

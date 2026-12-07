@@ -34,6 +34,44 @@ for (const layer of db.getLayersMetadata()) {
 map.draw();
 `;
 
+const physicalLayersGrammar = `{
+  data: [
+    {
+      type: 'osm',
+      pbfFileUrl: '/data/lower_mnt.osm.pbf',
+      outputTableName: 'osm',
+      queryArea: { geocodeArea: 'New York', areas: ['Financial District'] },
+      autoLoadLayers: { layers: ['surface', 'parks', 'water', 'roads', 'buildings'] },
+    },
+  ],
+  map: {
+    layerRefs: [
+      { dataRef: 'osm_surface' },
+      { dataRef: 'osm_parks' },
+      { dataRef: 'osm_water' },
+      { dataRef: 'osm_roads' },
+      { dataRef: 'osm_buildings' },
+    ],
+  },
+}`
+
+const physicalLayersPython = `import pyautark as ak
+
+osm = ak.OSM(
+    "osm",
+    pbf_file_url="/data/lower_mnt.osm.pbf",
+    area="New York",
+    areas=["Financial District"],
+    layers=["surface", "parks", "water", "roads", "buildings"],
+)
+
+spec = ak.Spec(
+    data=[osm],
+    views=[ak.Map(layers=[ak.Layer(osm.layer_source(l)) for l in osm.layers])],
+)
+spec.widget()
+`
+
 const vectorLayersCode = `
 import { AutkMap } from "@urban-toolkit/autk-map";
 
@@ -64,6 +102,46 @@ mount.querySelector('input').addEventListener('input', event => {
 });
 `;
 
+const vectorLayersGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_neighs_proj.geojson',
+      outputTableName: 'neighborhoods',
+      coordinateFormat: 'EPSG:3395',
+    },
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_noise_proj.geojson',
+      outputTableName: 'points',
+      coordinateFormat: 'EPSG:3395',
+    },
+  ],
+  map: {
+    layerRefs: [
+      { dataRef: 'neighborhoods' },
+      { dataRef: 'points', pointSize: 120 },
+    ],
+  },
+}`
+
+const vectorLayersPython = `import pyautark as ak
+
+neighborhoods = ak.GeoJSON("neighborhoods", url="/data/mnt_neighs_proj.geojson", coordinate_format="EPSG:3395")
+points = ak.GeoJSON("points", url="/data/mnt_noise_proj.geojson", coordinate_format="EPSG:3395")
+
+spec = ak.Spec(
+    data=[neighborhoods, points],
+    views=[
+        ak.Map(layers=[
+            ak.Layer(neighborhoods),
+            ak.Layer(points).style(size=120),
+        ])
+    ],
+)
+spec.widget()
+`
+
 const rasterLayersCode = `
 import { AutkDb } from "@urban-toolkit/autk-db";
 import { AutkMap } from "@urban-toolkit/autk-map";
@@ -78,7 +156,7 @@ await db.loadGeojson({
 await db.loadCsv({
   csvFileUrl: "/data/mnt_noise.csv",
   outputTableName: "noise",
-  geometryColumns: true
+  geometryColumns: true,
 });
 await db.buildHeatmap({
   tableJoinName: "noise",
@@ -103,66 +181,77 @@ for (const layer of db.getTablesMetadata()) {
 }
 map.draw();
 `;
+
+const rasterLayersGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_neighs.geojson',
+      outputTableName: 'neighborhoods',
+      coordinateFormat: 'EPSG:4326',
+    },
+    {
+      type: 'csv',
+      csvFileUrl: '/data/mnt_noise.csv',
+      outputTableName: 'noise',
+      geometryColumns: { latColumnName: 'latitude', longColumnName: 'longitude' },
+    },
+    {
+      type: 'heatmap',
+      outputTableName: 'heatmap',
+      joinDataRef: 'noise',
+      near: { distance: 500 },
+      grid: { rows: 50, columns: 50 },
+      groupBy: [{ column: 'key', aggregateFn: 'count' }],
+    },
+  ],
+  map: {
+    layerRefs: [
+      { dataRef: 'neighborhoods' },
+      { dataRef: 'heatmap', getFnv: 'band_1', colorMapInterpolator: 'interpolateInferno' },
+    ],
+  },
+}`
+
+const rasterLayersPython = `import pyautark as ak
+
+neighborhoods = ak.GeoJSON("neighborhoods", url="/data/mnt_neighs.geojson", coordinate_format="EPSG:4326")
+noise = ak.CSV("noise", url="/data/mnt_noise.csv", geometry=ak.latlng("latitude", "longitude", coordinate_format="EPSG:4326"))
+
+spec = ak.Spec(
+    data=[neighborhoods, noise],
+    transforms=[
+        ak.Heatmap(
+            source=noise,
+            output="heatmap",
+            near=ak.Near(distance=500),
+            grid=ak.HeatmapGrid(rows=50, columns=50),
+            group_by=[ak.count("key")],
+        )
+    ],
+    views=[
+        ak.Map(layers=[
+            ak.Layer(neighborhoods),
+            ak.Layer("heatmap").encode(color=ak.field("band_1", ak.Scale(scheme="inferno"))),
+        ])
+    ],
+)
+spec.widget()
+`
+
 const buildingPartsCode = `
 import { AutkMap } from '@urban-toolkit/autk-map';
 import { normalizeBuildingFeature } from '@urban-toolkit/autk-core';
 
-const building = normalizeBuildingFeature({
-  type: 'Feature', id: 'building-a',
-  geometry: {
-    type: 'GeometryCollection',
-    geometries: [
-      { type: 'Polygon', coordinates: [[[0, 0], [20, 0], [20, 20], [0, 20], [0, 0]]] },
-      { type: 'Polygon', coordinates: [[[20, 0], [30, 0], [30, 20], [20, 20], [20, 0]]] },
-    ],
-  },
-  properties: {
-    height: 12,
-    parts: [{ geometryIndex: 0, height: 30 }, { geometryIndex: 1, height: 12 }],
-  },
-});
+const collection = await fetch('/data/custom_building.geojson').then((r) => r.json());
+collection.features = collection.features.map(normalizeBuildingFeature);
+
 const map = new AutkMap(canvas);
 await map.init();
-map.loadCollection('custom-buildings', {
-  collection: { type: 'FeatureCollection', features: [building] },
-  type: 'buildings',
-});
-// Frame this small, local-coordinate building rather than a city-sized view.
+map.loadCollection('custom-buildings', { collection, type: 'buildings' });
 map.camera.resetCamera([0, 0, 1], [0, 0, 10], [60, -80, 60]);
 map.camera.update();
 map.draw();
-console.log('Canonical building', building);
-`;
-
-const loadConfigCode = `
-import { AutkMap } from '@urban-toolkit/autk-map';
-
-const roads = {
-  type: 'FeatureCollection',
-  features: [{ type: 'Feature', properties: {}, geometry: {
-    type: 'LineString', coordinates: [[0, 0], [60, 0], [60, 60]],
-  } }],
-};
-const buildings = {
-  type: 'FeatureCollection',
-  features: [{ type: 'Feature', id: 'missing-height', properties: {}, geometry: {
-    type: 'Polygon', coordinates: [[[10, 10], [30, 10], [30, 30], [10, 30], [10, 10]]],
-  } }],
-};
-const map = new AutkMap(canvas);
-await map.init();
-map.loadCollection('wide-roads', { collection: roads, type: 'roads' });
-map.updateRenderInfo('wide-roads', { renderInfo: { polylinesWidth: 8 } });
-map.loadCollection('buildings-with-fallback', {
-  collection: buildings, type: 'buildings', loadConfig: { buildingsZeroHeight: true },
-});
-map.camera.resetCamera([0, 0, 1], [0, 0, 0], [100, -120, 120]);
-map.camera.update();
-map.draw();
-output('<label>Road width (meters): <input type="range" min="2" max="16" step="2" value="8" /></label>');
-mount.querySelector('input').addEventListener('input', event => {
-  map.updateRenderInfo('wide-roads', { renderInfo: { polylinesWidth: Number(event.target.value) } });
-});
 `;
 
 const updateRasterCode = `
@@ -173,36 +262,26 @@ const db = new AutkDb();
 await db.init();
 await db.loadGeoTiff({
   geotiffFileUrl: '/data/niteroi-elevation.tif',
-  sourceCrs: 'EPSG:3395', outputTableName: 'elevation',
+  sourceCrs: 'EPSG:3395',
+  outputTableName: 'elevation',
 });
+
 const raster = await db.getRaster('elevation');
-// Add a derived band with inverted heights, preserving the same grid.
 const props = raster.features[0].properties;
-props.band_2 = Array.from(props.band_1, value => 400 - value);
+props.band_2 = Array.from(props.band_1, (v) => 400 - v);
+
 const map = new AutkMap(canvas);
 await map.init();
-// Establish the origin from a vector extent before loading a null-geometry raster.
-const [west, south, east, north] = raster.bbox;
-map.loadCollection('extent', { collection: {
-  type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: {
-    type: 'Polygon', coordinates: [[[west, south], [east, south], [east, north], [west, north], [west, south]]],
-  } }],
-} });
-map.updateRenderInfo('extent', { isSkip: true });
-map.camera.resetCamera([0, 1, 0], [0, 0, 0], [0, 0, 14000]);
-map.camera.update();
-map.loadCollection('raster-view', {
-  collection: raster, type: 'raster', property: 'band_1',
-});
+map.loadCollection('elevation', { collection: raster, type: 'raster', property: 'band_1' });
+map.fitBounds();
 map.draw();
+
 output('<button type="button">Switch to inverted heights</button>');
 let inverted = false;
 const button = mount.querySelector('button');
 button.addEventListener('click', () => {
   inverted = !inverted;
-  map.updateRaster('raster-view', {
-    collection: raster, property: inverted ? 'band_2' : 'band_1',
-  });
+  map.updateRaster('elevation', { collection: raster, property: inverted ? 'band_2' : 'band_1' });
   button.textContent = inverted ? 'Switch to original heights' : 'Switch to inverted heights';
 });
 `;
@@ -211,25 +290,20 @@ const meshCode = `
 import { AutkMap } from '@urban-toolkit/autk-map';
 import { TriangulatorBuildings } from '@urban-toolkit/autk-core';
 
-const surface = {
-  type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: {
-    type: 'Polygon', coordinates: [[[-10, -10], [50, -10], [50, 50], [-10, 50], [-10, -10]]],
-  } }],
-};
-const buildings = {
-  type: 'FeatureCollection', features: [{ type: 'Feature', id: 'mesh-building', properties: { height: 25 }, geometry: {
-    type: 'Polygon', coordinates: [[[0, 0], [30, 0], [30, 30], [0, 30], [0, 0]]],
-  } }],
-};
+const [surface, buildings] = await Promise.all([
+  fetch('/data/custom_surface.geojson').then((r) => r.json()),
+  fetch('/data/custom_building.geojson').then((r) => r.json()),
+]);
+
 const map = new AutkMap(canvas);
 await map.init();
 map.loadCollection('context', { collection: surface, type: 'surface' });
+
 const [geometry, components] = TriangulatorBuildings.buildMesh(buildings, map.layerManager.origin);
 map.loadMesh('building-mesh', { geometry, components, type: 'buildings' });
 map.camera.resetCamera([0, 0, 1], [0, 0, 10], [60, -80, 70]);
 map.camera.update();
 map.draw();
-console.log('Mesh chunks', geometry.length, 'Components', components);
 `;
 </script>
 
@@ -248,10 +322,12 @@ console.log('Mesh chunks', geometry.length, 'Components', components);
 
 # Layers data
 
-Layers are the main data units rendered by `autk-map`. Each layer combines a dataset with a rendering type, allowing the map to interpret the input geometry, apply the appropriate visual rules, and compose multiple datasets in the same view. 
+Layers are the core data units rendered on an Autark map. Each layer pairs a dataset with a rendering type so the WebGPU renderer can interpret its geometry, apply visual rules, and compose multiple datasets in the same scene.
+
 ## Layer basics
 
-Layers are loaded with `loadCollection()` and then rendered according to the selected type. The basic call has the following shape:
+<ApiTabs>
+  <template #js>
 
 ```ts
 map.loadCollection(layerId, {
@@ -261,125 +337,148 @@ map.loadCollection(layerId, {
 });
 ```
 
-| Part | Description |
+  </template>
+  <template #grammar>
+
+```js
+{
+  map: {
+    layerRefs: [
+      { dataRef: 'neighborhoods', layerType: 'polygons' },
+      { dataRef: 'heatmap', getFnv: 'band_1' },
+    ],
+  },
+}
+```
+
+  </template>
+  <template #python>
+
+```python
+ak.Map(
+    layers=[
+        ak.Layer(neighborhoods),
+        ak.Layer("heatmap").encode(color=ak.field("band_1", ak.Scale(scheme="inferno"))),
+    ]
+)
+```
+
+  </template>
+</ApiTabs>
+
+<ApiOnly mode="js">
+
+| Option | Description |
 |---|---|
-| `layerId` | Unique layer identifier used later to update thematic data, visibility, clicking, hovering, and other rendering properties. |
+| `layerId` | Unique layer identifier used later to update thematic data, visibility, clicking, hovering, and render state. |
 | `params.collection` | Source `FeatureCollection` to load. |
-| `params.type` | Optional when the geometry can be inferred for vector layers. Physical layers should usually pass `type` explicitly. |
-| `params.property` | Required for raster layers so the renderer knows which numeric value to read from each cell. |
-| `params.loadConfig` | Optional load-time building fallback settings; see [Layer sizing and load-time options](#layer-sizing-and-load-time-options). |
+| `params.type` | Optional when geometry can be inferred for vector layers. Physical layers should usually pass `type` explicitly. |
+| `params.property` | Required for raster layers so the renderer knows which band to read from each cell. |
+| `params.loadConfig` | Optional load-time settings such as `buildingsZeroHeight` or `rgbRange`. |
 
-`autk-map` also assumes a few basic rules about how layer data is organized and loaded:
+</ApiOnly>
 
-- **Workspace coordinates** — one map draws in one workspace CRS, chosen in the constructor. Pass `sourceCrs` on a collection that is not already in that CRS; without it, coordinates are assumed to be in the workspace CRS and are never guessed (if the first collection has longitude/latitude-like bounds within `±180 × ±90` on a metric workspace, `loadCollection()` logs a console warning suggesting `sourceCrs: 'EPSG:4326'`).
-- **Shared origin** — the first loaded collection's geometry, `setView()`, imagery, or terrain establishes the origin used by subsequent layers. For a packed raster with null geometry, its `bbox` can establish the origin, and `map.fitBounds()` frames it afterwards.
-- **Raster bounds** — a raster collection's projected `bbox: [minX, minY, maxX, maxY]` defines its rendering rectangle.
-- **Camera framing** — loading layers does not move the camera. Call `map.fitBounds()` to frame the first collection, or `map.setView({ center, zoom })`. There is no `map.boundingBox` property; see the [camera controls](./interactions#camera-controls).
-- **2D order** — tiles draw first, then `surface`, `parks`, `water`, `roads`, then other 2D layers in load order. Use `setLayerOrder(ids)` to restack them; buildings are drawn separately in 3D. `LayerInfo.zIndex` no longer exists.
+<ApiOnly mode="grammar">
+
+| Option | Description |
+|---|---|
+| `dataRef` | Name of the table loaded in `data` to draw on the map. |
+| `layerType` | Optional override for the inferred layer type. |
+| `getFnv` | Property path or raster band name (e.g. `'band_1'`) for thematic coloring. |
+| `title` | Display title shown in the map's layer menu and legend. |
+| `buildingsZeroHeight` | Optional fallback height flag for building parts without height metadata. |
+
+</ApiOnly>
+
+<ApiOnly mode="python">
+
+| Parameter | Description |
+|---|---|
+| `source` | Data source object (`ak.GeoJSON`, `ak.CSV`, …) or table name string. |
+| `id` | Optional display title for the layer menu and legend. |
+| `visible` | Set `visible=False` to load the layer hidden (can be toggled in the layer list). |
+| `.encode(...)` | Bind feature attributes or raster bands to visual channels such as `color`. |
+| `.style(...)` | Set static visual properties such as `color`, `opacity`, `size`, `width`, or `strokeColor`. |
+
+</ApiOnly>
+
+A few shared rules govern how layers are positioned and stacked.
+
+- **Workspace coordinates** keep every layer in one workspace CRS. Incoming collections in another CRS are reprojected on load.
+- **Shared origin** is established by the first loaded collection, camera view, imagery, or terrain (for a packed raster with null geometry, its `bbox` can establish the origin).
+- **Raster bounds** use the raster collection's projected `bbox: [minX, minY, maxX, maxY]` as its rendering rectangle.
+- **2D draw order** renders tiles first, then `surface`, `parks`, `water`, `roads`, and other 2D layers in load order (buildings render separately in 3D).
+
+<ApiOnly mode="js">
+
+Loading layers does not move the camera automatically; call `map.fitBounds()` to frame the first collection or `map.setView({ center, zoom })`. Use `map.setLayerOrder(ids)` to restack 2D layers.
+
+</ApiOnly>
 
 ## Physical layers
 
-Physical layers are specialized layer types designed for common map components such as streets, buildings, parks, water, and ground surface. They are used to build the map context and are useful when the dataset already represents those physical urban elements. In most cases, physical layers should be loaded with `type` passed explicitly.
-
-| Type | Geometry | Description |
-|---|---|---|
-| `surface` | Polygon | Ground or land-cover surface |
-| `parks` | Polygon | Parks and green areas |
-| `water` | Polygon | Water bodies |
-| `roads` | Polyline | Road network |
-| `buildings` | Polygonal components / `GeometryCollection` | 3D buildings rendered with extrusion |
+Physical layers are specialized layer types for urban map context. They cover polygonal `surface` (ground or land cover), `parks` (green areas), and `water` (water bodies), polyline `roads` (street networks), and 3D extruded `buildings` (polygonal components or `GeometryCollection` footprints).
 
 <ClientOnly>
-  <CodePlayground :code="physicalLayersCode" out="dom" :auto-run="true" />
+  <CodePlayground :code="physicalLayersCode" :grammar-spec="physicalLayersGrammar" :python-code="physicalLayersPython" out="dom" :auto-run="false" />
 </ClientOnly>
 
 :::tip Physical layers are not limited to OSM
-Physical layers are used to build the map context, but they are not restricted to OpenStreetMap data loaded using [autk-db](/autk-db/). You can also load GeoJSON files as `surface`, `parks`, `water`, `roads`, or `buildings` when your own data already matches those physical categories.
+Physical layers build urban map context, but they are not restricted to OpenStreetMap data. You can load your own GeoJSON files as `surface`, `parks`, `water`, `roads`, or `buildings` whenever the data matches those categories.
 :::
 
 ### Building geometry and parts
 
-One logical building is represented by **one feature** whose canonical geometry is a `GeometryCollection`. Coordinates live only in `geometry.geometries`; `properties.parts` stores attributes, not duplicate coordinates. Each part's `geometryIndex` identifies the corresponding component geometry.
-
-The example uses projected coordinates in meters, matching the other layers in the map:
+One logical building is represented by **one feature** whose canonical geometry is a `GeometryCollection`. Coordinates live only in `geometry.geometries`; `properties.parts` stores attributes, not duplicate coordinates, with each part's `geometryIndex` identifying its component geometry.
 
 <ClientOnly>
-  <CodePlayground :code="buildingPartsCode" out="both" :auto-run="false" />
+  <CodePlayground :code="buildingPartsCode" out="dom" :auto-run="false" />
 </ClientOnly>
 
-Common building attributes are inherited by parts; part-specific height/level tags override the corresponding common tags. A component without part metadata uses the common attributes.
+Common building attributes are inherited by parts, while part-specific height or level tags override them. Parts without height metadata are skipped by default unless `buildingsZeroHeight: true` is enabled (`loadConfig` in `autark` or on a `layerRefs` entry in `autk-grammar`). [`normalizeBuildingFeature()`](/api/autk-core/functions/normalizeBuildingFeature) also wraps a single polygon in a `GeometryCollection` without unioning footprints or cloning coordinates. Each part must carry a valid `geometryIndex`; duplicate or out-of-range indices and nested geometry collections are rejected.
 
-[`normalizeBuildingFeature()`](/api/autk-core/functions/normalizeBuildingFeature) also wraps a single polygonal or supported ring geometry in a `GeometryCollection`. It does **not** union footprints, repair geometries, clone coordinates, or combine independent features. Each part must carry its `geometryIndex`; positional metadata is no longer inferred and is rejected when it cannot be indexed. Duplicate/out-of-range indices, nested geometry collections, and unsupported geometries are rejected.
-
-### Layer sizing and load-time options
-
-Sizes are render state: use `updateRenderInfo()` after loading. In the example below, the slider changes road width without removing the layer. The building's missing-height fallback remains a [`loadConfig`](/api/autk-map/interfaces/LoadCollectionConfig) option.
-
-<ClientOnly>
-  <CodePlayground :code="loadConfigCode" out="dom" :auto-run="false" />
-</ClientOnly>
-
-- `updateRenderInfo(id, { renderInfo: { polylinesWidth } })` sets the **full visual width** of `roads`/`polylines` in projected coordinate units. It updates an existing layer without rebuilding geometry; road category widths remain in effect until explicitly overridden.
-- `updateRenderInfo(id, { renderInfo: { pointSize } })` sets a point layer's radius in projected coordinate units. This is per layer, so point datasets at different map extents can use different sizes.
-- `buildingsZeroHeight: true` gives parts **without height metadata** a random fallback height. It does not replace explicitly zero or invalid heights. For reproducible building heights, provide height/level metadata yourself; missing-height parts are skipped by default.
-
-:::warning Sizing migration from 4.x
-`loadConfig.polylinesWidth`, `TriangulatorPoints.setPointSize()` / `getPointSize()`, and `LayerData.pointSize` have been removed. Use per-layer `LayerRenderInfo.polylinesWidth` and `LayerRenderInfo.pointSize` through `updateRenderInfo()` instead. Flat render-state patches are also accepted. There is no `lineWidth` field.
-:::
-
-The exported [`DEFAULT_POINT_SIZE`](/api/autk-map/variables/DEFAULT_POINT_SIZE) is a **radius of 64**, and [`DEFAULT_LINE_WIDTH`](/api/autk-map/variables/DEFAULT_LINE_WIDTH) is a **full width of 12** for generic polylines. Sizes are projected-coordinate units, **not pixels**; camera transforms determine their apparent size. Point rendering no longer applies an additional zoom multiplier.
-
-Sizes must be finite positive float32 values. Invalid sizes preserve the previous setting and log a warning. Collection-based lines use butt caps, miter joins limited to four half-widths, and bevel fallback at acute turns; visible and picking passes use the same expansion. Prebuilt triangle meshes loaded through `loadMesh()` cannot be resized this way. The shared centerline utility is [`PolylineBuilder`](/api/autk-core/classes/PolylineBuilder).
+For per-layer line widths, point radii, opacity, and borders, see [Layer render state](./styling#layer-render-state).
 
 ## Vector layers
 
-Vector layers are the generic layer types used for custom GeoJSON data. They map directly to the three main geometry families, so they are the right choice when the data is not meant to be interpreted as one of the physical layers. `loadCollection()` is the standard entry point for these collections.
-
-| Type | Geometry |
-|---|---|
-| `points` | `Point` / `MultiPoint` |
-| `polylines` | `LineString` / `MultiLineString` |
-| `polygons` | `Polygon` / `MultiPolygon` |
+Vector layers are generic layer types for custom GeoJSON data, mapping directly to the three geometry families: `points` (`Point` or `MultiPoint`), `polylines` (`LineString` or `MultiLineString`), and `polygons` (`Polygon` or `MultiPolygon`).
 
 <ClientOnly>
-  <CodePlayground :code="vectorLayersCode" out="dom" :auto-run="true" />
+  <CodePlayground :code="vectorLayersCode" :grammar-spec="vectorLayersGrammar" :python-code="vectorLayersPython" out="dom" :auto-run="false" />
 </ClientOnly>
 
 :::tip Automatic inference
-* When `type` is omitted, `loadCollection()` can infer vector layer types from geometry: `Point` and `MultiPoint` become `points`, `LineString` and `MultiLineString` become `polylines`, and `Polygon` and `MultiPolygon` become `polygons`. 
-
-* Physical types such as `roads`, `buildings`, `surface`, `parks`, and `water` are not inferred automatically. If a collection mixes geometry families, pass `type` explicitly.
+When a layer type is omitted, Autark infers `points`, `polylines`, or `polygons` from the GeoJSON geometry family. Physical types (`roads`, `buildings`, `surface`, `parks`, `water`) are not inferred automatically; pass them explicitly when needed.
 :::
 
 ## Raster layers
 
-Raster layers represent gridded data such as temperature, density, or any other cell-based surface. In practice, `autk-map` renders a raster layer from a `FeatureCollection` whose cell values are stored in feature properties, together with a property path telling the renderer which band or attribute to read.
-
-| Type | Description |
-|---|---|
-| `raster` | Grid-based data such as heatmaps or GeoTIFF-derived collections |
-
-Raster layers need a property path that tells the renderer which numeric value to use in each cell. The example below builds a heatmap raster from Manhattan noise events with `autk-db` and renders the result in `autk-map`. GeoTIFF files can also be loaded with `autk-db`. For now, `autk-map` renders raster collections returned by `autk-db`, including heatmaps created with `buildHeatmap()`.
+Raster layers render gridded data such as heatmaps or GeoTIFF elevation and temperature surfaces. Each raster layer specifies which band (`band_1`, `band_2`, …) to display.
 
 <ClientOnly>
-  <CodePlayground :code="rasterLayersCode" out="dom" :auto-run="true" />
+  <CodePlayground :code="rasterLayersCode" :grammar-spec="rasterLayersGrammar" :python-code="rasterLayersPython" out="dom" :auto-run="false" />
 </ClientOnly>
 
-### Updating raster values
+### Updating band values
 
-[`updateRaster()`](/api/autk-map/classes/AutkMap#updateraster) changes the values of an existing raster layer without removing it. Run the example and use the button to switch between real elevation values and a derived inverted-height band, both on the same grid. The original GeoTIFF has one band; the code creates `band_2` in memory.
+[`updateRaster()`](/api/autk-map/classes/AutkMap#updateraster) swaps the displayed values of an existing raster layer without removing it, keeping the same extent and grid resolution.
 
 <ClientOnly>
   <CodePlayground :code="updateRasterCode" out="dom" :auto-run="false" />
 </ClientOnly>
 
-The property path must resolve to a flat numeric array on `collection.features[0].properties`. The color domain is recomputed using the layer's current color-map configuration. Use `updateColorMap()` to choose a palette/domain strategy, and `updateRaster()` to refresh the values. An optional `transferFunction` controls opacity; see [`UpdateRasterParams`](/api/autk-map/interfaces/UpdateRasterParams).
+<ApiOnly mode="js">
 
-Keep the raster's extent and grid resolution unchanged: `updateRaster()` replaces values, not the layer geometry. Remove and reload the layer if its grid changes. Missing/non-raster layers are ignored; invalid payloads are reported in the console.
+The property path must resolve to a flat numeric array on `collection.features[0].properties`. The color domain is recomputed using the layer's current color-map configuration, and an optional `transferFunction` controls opacity (see [`UpdateRasterParams`](/api/autk-map/interfaces/UpdateRasterParams)). Remove and reload the layer if its grid dimensions change.
 
-### True-color RGB rasters
+</ApiOnly>
 
-Satellite and aerial imagery stores red, green, and blue in separate bands that should be drawn as they are. Pass the three band paths instead of one:
+### RGB band values
+
+Satellite and aerial imagery stores red, green, and blue in separate bands. Pass all three band names instead of one to render true-color RGB without applying a scalar color scale.
+
+<ApiTabs>
+  <template #js>
 
 ```ts
 map.loadCollection('imagery', {
@@ -387,23 +486,30 @@ map.loadCollection('imagery', {
   type: 'raster',
   property: ['band_1', 'band_2', 'band_3'],
   loadConfig: { rgbRange: [0, 3000] }, // optional: values mapped to 0 and 255
-})
+});
 ```
 
-Values already in 0–255 are shown unchanged. Other data, such as reflectance up to 10000, is stretched using the smallest and largest channel values of complete, finite pixels unless `rgbRange` is given; normalized imagery in 0–1 needs `rgbRange: [0, 1]`. A pixel with a non-finite value in any band stays transparent. Each band must contain exactly `rasterResX * rasterResY` samples: mismatched dimensions or invalid ranges log a warning and leave the image unchanged.
+  </template>
+</ApiTabs>
 
-Switching to RGB suppresses the scalar domain, legend, and palette control, and the color map no longer applies. `map.updateRaster('imagery', { collection, property: ['band_4', 'band_3', 'band_2'] })` changes bands without reloading, and switching back to one band restores the scalar legend preference. Raster layers from color-coded GeoTIFFs can instead be decoded into classes with a custom categorical palette; see [Thematic data](./thematic#custom-palettes).
+<ApiOnly :mode="['grammar', 'python']">
 
-## Prebuilt 3D meshes
+:::info Multi-band RGB support
+True-color 3-band RGB rasters are currently supported in `autark` and will be exposed in `autk-grammar` and `pyautark` in a future release.
+:::
 
-[`loadMesh()`](/api/autk-map/classes/AutkMap#loadmesh) bypasses GeoJSON triangulation when you already have triangle buffers. It currently supports only `type: 'buildings'`.
+</ApiOnly>
 
-Load a context collection first to establish the shared origin. Every mesh XY coordinate must be relative to `map.layerManager.origin`, not an absolute projected coordinate. For example, the shared core triangulator produces compatible local-space buffers:
+Values already in 0–255 are shown unchanged; reflectance or 0–1 data can be stretched with `rgbRange`. Non-finite pixels stay transparent, and switching to RGB suppresses the scalar legend and color palette. For color-coded categorical GeoTIFFs, see [Thematic data](./thematic#custom-palettes).
+
+## 3D mesh layers
+
+[`loadMesh()`](/api/autk-map/classes/AutkMap#loadmesh) bypasses GeoJSON triangulation when you already have triangle buffers (`type: 'buildings'` only). Load a context collection first to establish the shared origin, and supply XY coordinates relative to `map.layerManager.origin`.
 
 <ClientOnly>
-  <CodePlayground :code="meshCode" out="both" :auto-run="false" />
+  <CodePlayground :code="meshCode" out="dom" :auto-run="false" />
 </ClientOnly>
 
-Custom mesh generators should supply [`LayerGeometry`](/api/autk-core/interfaces/LayerGeometry) position/index buffers and [`LayerComponent`](/api/autk-core/interfaces/LayerComponent) vertex/triangle counts and source feature metadata that describe those buffers in rendering order. A component can span multiple geometry chunks; their array lengths need not match. Optional `thematic` entries must correspond one-to-one with the components so picking and colors refer to the correct parts. Calling `loadMesh()` before the origin is initialized throws.
+Custom mesh generators supply [`LayerGeometry`](/api/autk-core/interfaces/LayerGeometry) position/index buffers and [`LayerComponent`](/api/autk-core/interfaces/LayerComponent) vertex/triangle counts and feature metadata in rendering order. Calling `loadMesh()` before the map origin is initialized throws an error.
 
 </div>

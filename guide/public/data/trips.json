@@ -1,0 +1,6 @@
+[
+  { "id": 1, "label": "Battery Park -> Times Square", "pickup_lon": -74.016, "pickup_lat": 40.704, "dropoff_lon": -73.986, "dropoff_lat": 40.758 },
+  { "id": 2, "label": "Financial District -> Bryant Park", "pickup_lon": -74.010, "pickup_lat": 40.710, "dropoff_lon": -73.983, "dropoff_lat": 40.754 },
+  { "id": 3, "label": "Midtown -> Financial District", "pickup_lon": -73.985, "pickup_lat": 40.756, "dropoff_lon": -74.011, "dropoff_lat": 40.708 },
+  { "id": 4, "label": "Upper East Side -> Midtown", "pickup_lon": -73.962, "pickup_lat": 40.774, "dropoff_lon": -73.984, "dropoff_lat": 40.755 }
+]

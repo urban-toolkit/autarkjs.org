@@ -20,21 +20,39 @@ const db = new AutkDb();
 await db.init();
 
 await db.loadGeojson({
-    geojsonFileUrl: '/data/mnt_neighs.geojson',
-    outputTableName: 'neighborhoods'
+  geojsonFileUrl: '/data/mnt_neighs.geojson',
+  outputTableName: 'neighborhoods',
 });
 
-await db.rawQuery({
-  query: "SELECT * FROM neighborhoods LIMIT 10",
-  output: {
-    type: "CREATE_TABLE",
-    tableName: "first10Neigs",
-    tableType: "polygons"
-  },
-});
+const table = await db.getLayer('neighborhoods');
+console.log('neighborhoods: ' + table.features.length + ' features');
+console.log(table.features.slice(0, 3).map((f) => f.properties));
+`
 
-const geojson = await db.getLayer('first10Neigs');
-console.log(geojson)
+const workflowGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_neighs.geojson',
+      outputTableName: 'neighborhoods',
+      coordinateFormat: 'EPSG:4326',
+    },
+  ],
+}`
+
+const workflowPython = `import pyautark as ak
+
+neighborhoods = ak.GeoJSON(
+    "neighborhoods",
+    url="/data/mnt_neighs.geojson",
+    coordinate_format="EPSG:4326",
+)
+
+spec = ak.Spec(
+    data=[neighborhoods],
+    views=[ak.Map(layers=[ak.Layer(neighborhoods)])],
+)
+spec.widget()
 `
 </script>
 
@@ -52,7 +70,7 @@ console.log(geojson)
 
 <div class="introduction-page">
 
-<h1 id="autk-db" class="package-title">autk-db <a class="pkg-badge" href="https://www.npmjs.com/package/@urban-toolkit/autk-db"><img alt="autk-db npm version" src="https://img.shields.io/npm/v/@urban-toolkit/autk-db?label=npm&color=f59e0b&logo=npm&labelColor=111827"></a></h1>
+<h1 id="autk-db" class="package-title">autk-db <PackageBadge pkg="autk-db" color="f59e0b" /></h1>
 
 `autk-db` is a browser-native spatial database powered by [DuckDB](https://duckdb.org/docs/current/clients/wasm/overview). It lets you load, query, and transform urban data entirely on the browser.
 
@@ -65,54 +83,121 @@ console.log(geojson)
 
 ## Package installation
 
-To install `autk-db`, use its [npm package](https://www.npmjs.com/package/@urban-toolkit/autk-db):
+<ApiTabs>
+  <template #js>
 
 ```bash
 npm install @urban-toolkit/autk-db
-```
-
-You can also have access to the library by installing the complete Autark package.
-
-```bash
+# or full toolkit
 npm install @urban-toolkit/autk
 ```
 
+  </template>
+  <template #grammar>
+
+```bash
+npm install @urban-toolkit/autk-grammar
+```
+
+  </template>
+  <template #python>
+
+```bash
+pip install pyautark
+pip install "pyautark[widget]"      # Jupyter widget (anywidget)
+pip install "pyautark[validation]"  # JSON Schema validation
+pip install "pyautark[desktop]"     # Native desktop window (pywebview)
+```
+
+  </template>
+</ApiTabs>
+
 ## Initialization
 
-The entry point of `autk-db` is the `AutkDb` class. To use it, you must create a database instance and await `init()` seting up DuckDB and loading its official spatial extension.
+Autark runs DuckDB and its official spatial extension directly in the browser.
 
+<ApiOnly mode="js">
+
+In **autark**, create an `AutkDb` instance and await `init()` to start DuckDB-WASM and load the spatial extension.
+
+</ApiOnly>
+<ApiOnly mode="grammar">
+
+In **autk-grammar**, DuckDB initializes automatically when `grammar.run(spec)` executes the `data` section.
+
+</ApiOnly>
+<ApiOnly mode="python">
+
+In **pyautark**, DuckDB initializes automatically inside the bundled browser runtime when you render with `spec.widget()`, `spec.window()`, or `spec.save_html()`.
+
+</ApiOnly>
+
+<ApiOnly mode="js">
 
 <ClientOnly>
-  <CodePlayground :code="introCode" out="console" :auto-run="true" />
+  <CodePlayground :code="introCode" out="console" :auto-run="false" />
 </ClientOnly>
+
+</ApiOnly>
 
 
 ## Browser assets and cleanup
 
-On ordinary HTTP/HTTPS hosts, `init()` loads DuckDB worker and WASM files beside the DB browser bundle. Copy the four runtime files from the installed package's `dist/` into that served directory, or specify their location:
+<ApiOnly mode="js">
+
+By default, `db.init()` loads four DuckDB worker and WASM files from the same directory as the bundled `autk-db` script. Copy those four files from `node_modules/@urban-toolkit/autk-db/dist/` into your public assets directory, or point `init()` to a custom path or CDN.
 
 ```ts
 await db.init({ assetBaseUrl: '/assets/duckdb/' })
-// Alternatively provide duckdbBundles, or explicitly opt into jsDelivr:
+// Or opt into jsDelivr CDN:
 // await db.init({ useCdn: true })
 ```
 
-`duckdbBundles` takes precedence over `assetBaseUrl` and `useCdn`. Known module-transform CDNs can select jsDelivr automatically; Node loads its installed DuckDB package and ignores these browser options. Self-hosting the engine does not guarantee offline spatial-extension downloads. If your Vite app excludes `@urban-toolkit/autk-db` from dependency pre-bundling, add `'@urban-toolkit/autk-db > @turf/turf'` to `optimizeDeps.include` so Vite pre-bundles its CommonJS transitive dependencies in dev mode.
+If your Vite configuration excludes `@urban-toolkit/autk-db` from dependency pre-bundling, add `'@urban-toolkit/autk-db > @turf/turf'` to `optimizeDeps.include` so Vite pre-bundles its CommonJS dependencies in dev mode. In Node.js, `autk-db` uses its installed DuckDB package directly and ignores browser asset options.
 
-Initialization is idempotent, concurrent calls share initialization, and failed initialization releases its worker. When finished, call `await db.destroy()` to close its connection, terminate its worker, and release instance-owned raster data. A destroyed instance can be initialized again as a fresh database. The site's playgrounds perform disposal on rerun/navigation; keep that ownership explicit in your own application.
+`db.init()` is safe to call more than once and shares concurrent initialization. When your component or page unmounts, call `await db.destroy()` to close the connection, terminate the DuckDB worker, and release raster memory. A destroyed instance can be initialized again later. See [`AutkDbInitOptions`](/api/autk-db/interfaces/AutkDbInitOptions) for all options.
 
-See [`AutkDbInitOptions`](/api/autk-db/interfaces/AutkDbInitOptions) and [Named selections and SQL](./named-selections) for interactive region queries.
+</ApiOnly>
+<ApiOnly mode="grammar">
+
+`AutkGrammar` initializes and manages `AutkDb` automatically when `grammar.run(spec)` executes the `data` section. In a browser app, serve the four DuckDB worker and WASM files beside your bundle (copied from `node_modules/@urban-toolkit/autk-db/dist/`). If your Vite configuration excludes `@urban-toolkit/autk-db` from dependency pre-bundling, add `'@urban-toolkit/autk-db > @turf/turf'` to `optimizeDeps.include`.
+
+```ts
+const grammar = new AutkGrammar({ map: 'map-canvas', plot: 'plot-div' })
+await grammar.run(spec)
+
+// Release maps, plots, camera tours, and the DuckDB worker on unmount
+grammar.destroy()
+```
+
+Calling `grammar.run(spec)` again on the same instance cleans up the previous run automatically. Call `grammar.destroy()` when removing the host component from the page so WebGPU and DuckDB worker resources are freed.
+
+</ApiOnly>
+<ApiOnly mode="python">
+
+`pyautark` packages the DuckDB worker and WASM files directly inside the Python wheel beside `autark-widget.js`, so `spec.widget()`, `spec.window()`, and `spec.save_html()` work with no local asset server or bundler configuration. Self-hosting those assets works offline for local files, though DuckDB's spatial extension may still require network access on first use.
+
+```python
+w = spec.widget()       # Bundled runtime inside Jupyter, VS Code, or Colab
+spec.save_html("map.html")  # Self-contained HTML file, no Python runtime needed
+```
+
+Resources are released automatically when a notebook cell is re-run, a widget is closed, or a desktop window exits. Because notebook kernels cache the loaded widget bundle in memory, restart the kernel and reload the page after upgrading `pyautark`.
+
+</ApiOnly>
 
 ## Basic workflow
 
-Most `autk-db` workflows follow a simple three-step pattern. First, you load one or more datasets into DuckDB tables. Then you use `autk-db` methods to inspect, filter, join, or transform those tables. Finally, you bring the result back into JavaScript as GeoJSON, so use it in `autk-map`, `autk-plot`, `autk-compute` or any other software:
-
-1. **Load data** into named DuckDB tables.
-2. **Query, analyze, or transform** those tables inside DuckDB.
-3. **Retrieve the result** back into JavaScript when needed.
+Most spatial data workflows follow a three-step pattern. First, load one or more datasets into named DuckDB tables. Next, inspect, filter, join, or transform those tables inside DuckDB. Finally, pass the resulting tables into maps, plots, or GPU compute passes.
 
 <ClientOnly>
-  <CodePlayground :code="workflowCode" out="console" :auto-run="true" />
+  <CodePlayground
+    :code="workflowCode"
+    :grammar-spec="workflowGrammar"
+    :python-code="workflowPython"
+    out="console"
+    :auto-run="false"
+  />
 </ClientOnly>
 
 </div>

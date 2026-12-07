@@ -1,0 +1,13 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {},
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[-10, -10], [50, -10], [50, 50], [-10, 50], [-10, -10]]]
+      }
+    }
+  ]
+}

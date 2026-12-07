@@ -3,7 +3,7 @@ package: autk-compute
 title: Overview
 ---
 
-<h1 id="autk-compute" class="package-title">autk-compute <a class="pkg-badge" href="https://www.npmjs.com/package/@urban-toolkit/autk-compute"><img alt="autk-compute npm version" src="https://img.shields.io/npm/v/@urban-toolkit/autk-compute?label=npm&color=10b981&logo=npm&labelColor=111827"></a></h1>
+<h1 id="autk-compute" class="package-title">autk-compute <PackageBadge pkg="autk-compute" color="10b981" /></h1>
 
 `autk-compute` is Autark's GPU analysis module. It runs computations in the browser on GeoJSON feature collections, and stores the results in `feature.properties.compute`.
 
@@ -29,34 +29,79 @@ In a typical workflow, `autk-db` loads the data, `autk-compute` derives new metr
 
 ## Package installation
 
-To install `autk-compute`, use its [npm package](https://www.npmjs.com/package/@urban-toolkit/autk-compute):
+<ApiTabs>
+  <template #js>
 
 ```bash
 npm install @urban-toolkit/autk-compute
-```
-
-You can also install the full toolkit:
-
-```bash
+# or full toolkit
 npm install @urban-toolkit/autk
 ```
 
+  </template>
+  <template #grammar>
+
+```bash
+npm install @urban-toolkit/autk-grammar
+```
+
+  </template>
+  <template #python>
+
+```bash
+pip install pyautark
+pip install "pyautark[widget]"      # Jupyter widget (anywidget)
+pip install "pyautark[validation]"  # JSON Schema validation
+pip install "pyautark[desktop]"     # Native desktop window (pywebview)
+```
+
+  </template>
+</ApiTabs>
+
 ## Initialization
 
-The entry point is the `AutkComputeEngine` class. Create an instance and call the pipeline you need:
+GPU compute passes run directly in WebGPU and attach derived metrics to your feature collections or write new tables.
+
+<ApiTabs>
+  <template #js>
 
 ```ts
 import { AutkComputeEngine } from '@urban-toolkit/autk-compute';
 
 const compute = new AutkComputeEngine();
-```
-
-The engine exposes the two main methods:
-
-```ts
 await compute.gpgpuPipeline(...);
 await compute.renderPipeline(...);
 ```
+
+  </template>
+  <template #grammar>
+
+```ts
+const spec = {
+  data: [/* ... */],
+  compute: [
+    // Property pass (WGSL) or render pass (type: 'render')
+  ],
+}
+```
+
+  </template>
+  <template #python>
+
+```python
+import pyautark as ak
+
+spec = ak.Spec(
+    data=[...],
+    transforms=[
+        ak.Compute.gpgpu(...),
+        ak.Compute.render(...),
+    ],
+)
+```
+
+  </template>
+</ApiTabs>
 
 ## What each pipeline returns
 

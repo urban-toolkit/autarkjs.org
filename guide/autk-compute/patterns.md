@@ -5,6 +5,21 @@ title: Patterns
 
 # Patterns
 
+<ApiOnly mode="grammar">
+
+:::info Declarative pipelines in `autk-grammar`
+In `autk-grammar`, declare GPU passes in `compute` and refer to the resulting `compute.<column>` property directly in `map.layerRefs` and `plot`. Use `writeBack: true` on a compute pass together with `after: 'compute'` on a `sql` or `join` data source to query computed results in DuckDB.
+:::
+
+</ApiOnly>
+<ApiOnly mode="python">
+
+:::info Declarative pipelines in `pyautark`
+In `pyautark`, pass `ak.Compute.gpgpu(...)` or `ak.Compute.render(...)` inside `Spec(transforms=[...])` and reference the computed field (`compute.<name>`) in `ak.Layer(...).encode(...)` or plot builders.
+:::
+
+</ApiOnly>
+
 This page shows the most common ways to combine `autk-compute` with `autk-db`, `autk-map`, and interactive analysis workflows.
 
 ## Compute → thematic map

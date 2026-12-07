@@ -43,6 +43,78 @@ const chart = new AutkPlot(plot, {
   margins: { left: 60, right: 40, top: 50, bottom: 40 },
 })
 `
+const scatterGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_neighs.geojson',
+      outputTableName: 'neighborhoods',
+      coordinateFormat: 'EPSG:4326',
+    },
+  ],
+  plot: {
+    dataRef: 'neighborhoods',
+    mark: 'scatter',
+    axis: ['shape_leng', 'shape_area'],
+    title: 'Neighborhood area vs perimeter',
+    width: 600,
+  },
+}`
+
+const scatterPython = `import pyautark as ak
+
+neighborhoods = ak.GeoJSON("neighborhoods", url="/data/mnt_neighs.geojson", coordinate_format="EPSG:4326")
+
+spec = ak.Spec(
+    data=[neighborhoods],
+    views=[
+        ak.Scatterplot(
+            source=neighborhoods,
+            x="shape_leng",
+            y="shape_area",
+            title="Neighborhood area vs perimeter",
+            width=600,
+        )
+    ],
+)
+spec.widget()
+`
+
+const parallelGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_neighs.geojson',
+      outputTableName: 'neighborhoods',
+      coordinateFormat: 'EPSG:4326',
+    },
+  ],
+  plot: {
+    dataRef: 'neighborhoods',
+    mark: 'parallel-coordinates',
+    axis: ['shape_leng', 'shape_area'],
+    title: 'Neighborhood metrics',
+    width: 600,
+  },
+}`
+
+const parallelPython = `import pyautark as ak
+
+neighborhoods = ak.GeoJSON("neighborhoods", url="/data/mnt_neighs.geojson", coordinate_format="EPSG:4326")
+
+spec = ak.Spec(
+    data=[neighborhoods],
+    views=[
+        ak.ParallelCoordinates(
+            source=neighborhoods,
+            columns=["shape_leng", "shape_area"],
+            title="Neighborhood metrics",
+            width=600,
+        )
+    ],
+)
+spec.widget()
+`
 </script>
 
 # Chart Types
@@ -69,7 +141,7 @@ A scatter plot maps two numeric properties to the X and Y axes. It is ideal for 
 - Emits `PlotEvent.BRUSH` when the user drags a selection rectangle.
 
 <ClientOnly>
-  <CodePlayground :code="scatterCode" out="dom" :auto-run="true" :render-canvas="false" :mounts="[{ name: 'plot', height: 420 }]" />
+  <CodePlayground :code="scatterCode" :grammar-spec="scatterGrammar" :python-code="scatterPython" out="dom" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 420 }]" />
 </ClientOnly>
 
 ## Parallel coordinates
@@ -81,7 +153,7 @@ Parallel coordinates show multiple numeric attributes at once. Each feature is d
 - Emits `PlotEvent.BRUSH_Y`.
 
 <ClientOnly>
-  <CodePlayground :code="parallelCode" out="dom" :auto-run="true" :render-canvas="false" :mounts="[{ name: 'plot', height: 420 }]" />
+  <CodePlayground :code="parallelCode" :grammar-spec="parallelGrammar" :python-code="parallelPython" out="dom" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 420 }]" />
 </ClientOnly>
 
 ## Charts that use transforms
