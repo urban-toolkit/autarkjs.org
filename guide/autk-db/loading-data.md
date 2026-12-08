@@ -545,7 +545,19 @@ With `{ type: 'geojson' }`, provide `geojsonFileUrl` or `geojsonObject` along wi
 
 <ApiOnly mode="python">
 
-With `ak.GeoJSON()`, pass `url` or an inline `values` dict. You can also construct an inline source directly from GeoPandas with `ak.GeoJSON.from_geopandas(name, gdf)` or from a pandas DataFrame with `ak.GeoJSON.from_dataframe(name, df, latitude="lat", longitude="lon")`.
+With `ak.GeoJSON()`, pass `url` or an inline `values` dict. You can also construct an inline source directly from GeoPandas or pandas without writing intermediate files.
+
+```python
+import geopandas as gpd
+import pandas as pd
+import pyautark as ak
+
+gdf = gpd.read_file("neighborhoods.shp")
+neighborhoods = ak.GeoJSON.from_geopandas("neighborhoods", gdf)
+
+df = pd.read_csv("trees.csv")
+trees = ak.GeoJSON.from_dataframe("trees", df, latitude="lat", longitude="lon")
+```
 
 | Parameter | Type | Description |
 |---|---|---|

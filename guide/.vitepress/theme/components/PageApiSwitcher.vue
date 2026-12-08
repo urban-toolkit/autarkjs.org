@@ -1,21 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useData } from 'vitepress'
-import { API_MODES, useApiMode } from '../composables/useApiMode'
+import { API_MODES, isUnifiedApiPage, useApiMode } from '../composables/useApiMode'
 
 const { page, frontmatter } = useData()
 const { apiMode, setApiMode } = useApiMode()
 
 const visible = computed(() => {
   if (frontmatter.value.layout === 'home') return false
-  const rel = page.value.relativePath ?? ''
-  return (
-    rel === 'introduction.md' ||
-    rel.startsWith('autk-db/') ||
-    rel.startsWith('autk-map/') ||
-    rel.startsWith('autk-compute/') ||
-    rel.startsWith('autk-plot/')
-  )
+  return isUnifiedApiPage(page.value.relativePath)
 })
 </script>
 

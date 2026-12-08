@@ -274,7 +274,13 @@ Each [`AutkMap`](/api/autk-map/classes/AutkMap) owns its own [`MapStyle`](/api/a
 
 <ApiOnly mode="grammar">
 
-Set `style` on a `map` entry to any preset name (`'google'`, `'apple'`, `'light'`, `'dark'`, `'osm'`, or `'default'`).
+Set map-level style and color options directly on a `map` entry.
+
+| Option | Description |
+|---|---|
+| `style` | Built-in preset name (`'google'`, `'apple'`, `'light'`, `'dark'`, `'osm'`, or `'default'`). |
+| `highlightColor` | `#rrggbb` color used for picked features (defaults to `'#5dade2'`). |
+| `invalidValueColor` | `#rrggbb` color used for missing or out-of-domain thematic values (defaults to `'#ffffff'`). |
 
 </ApiOnly>
 

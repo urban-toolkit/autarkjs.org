@@ -7,83 +7,46 @@ title: Render analysis
 const skyExposureCode = `
 import { AutkComputeEngine } from "@urban-toolkit/autk-compute";
 import { AutkDb } from "@urban-toolkit/autk-db";
-import { ColorMapDomainStrategy } from "@urban-toolkit/autk-core";
+import { ColorMapInterpolator } from "@urban-toolkit/autk-core";
 import { AutkMap } from "@urban-toolkit/autk-map";
 
 const db = new AutkDb();
 await db.init();
 await db.loadOsm({
   pbfFileUrl: "/data/lower_mnt.osm.pbf",
-  queryArea: {
-    geocodeArea: "New York",
-    areas: ["Battery Park City", "Financial District"]
-  },
-  outputTableName: "table_osm",
-  autoLoadLayers: {
-    layers: ["surface", "parks", "water", "roads", "buildings"]
-  }
+  outputTableName: "mnt",
+  queryArea: { bbox: [-74.015, 40.703, -74.003, 40.713] },
+  autoLoadLayers: { layers: ["roads", "buildings"] },
 });
 
 const compute = new AutkComputeEngine();
-const roads = await db.getLayer("table_osm_roads");
-const buildings = await db.getLayer("table_osm_buildings");
-const roadsWithSky = await compute.renderPipeline({
-  layers: [{
-    id: "table_osm_buildings",
-    collection: buildings,
-    type: "buildings"
-  }],
-  viewpoints: {
-    collection: roads,
-    sampling: { directions: 1 }
-  },
-  aggregation: {
-    type: "classes",
-    includeBackground: true,
-    backgroundLayerType: "sky"
-  },
-  tileSize: 64
-});
+const roads = await db.getLayer("mnt_roads");
+const buildings = await db.getLayer("mnt_buildings");
 
-const enrichedRoads = {
-  ...roadsWithSky,
-  features: roadsWithSky.features.map((feature) => ({
-    ...feature,
-    properties: {
-      ...feature.properties,
-      compute: {
-        ...(feature.properties?.compute ?? {}),
-        skyViewFactor: Number(feature.properties?.compute?.render?.classes?.sky ?? 0)
-      }
-    }
-  }))
-};
+const sky = await compute.renderPipeline({
+  layers: [{ id: "buildings", collection: buildings, type: "buildings" }],
+  viewpoints: { collection: roads, sampling: { directions: 4 } },
+  aggregation: { type: "classes", includeBackground: true, backgroundLayerType: "sky" },
+  tileSize: 64,
+});
 
 const map = new AutkMap(canvas);
 await map.init();
-for (const layer of db.getLayersMetadata()) {
-  const collection = layer.name === "table_osm_roads"
-    ? enrichedRoads
-    : await db.getLayer(layer.name);
-  map.loadCollection(layer.name, { collection, type: layer.type });
-  if (layer.type === 'roads') {
-    map.updateRenderInfo(layer.name, { renderInfo: { polylinesWidth: 18 } });
-  }
-}
-
-map.updateColorMap("table_osm_roads", {
-  colorMap: {
-    domainSpec: { type: ColorMapDomainStrategy.PERCENTILE, params: [5, 95] }
-  }
+map.loadCollection("buildings", { collection: buildings, type: "buildings" });
+map.updateRenderInfo("buildings", { opacity: 0.35 });
+map.loadCollection("sky", { collection: sky, type: "roads" });
+map.updateRenderInfo("sky", { renderInfo: { polylinesWidth: 14 } });
+map.updateColorMap("sky", {
+  colorMap: { interpolator: ColorMapInterpolator.SEQ_BLUES },
 });
-map.updateThematic("table_osm_roads", {
-  collection: enrichedRoads,
-  property: "properties.compute.skyViewFactor"
+map.updateThematic("sky", {
+  collection: sky,
+  property: "properties.compute.render.classes.sky",
 });
-map.updateRenderInfo("table_osm_roads", { isColorMap: true });
-map.updateRenderInfo("table_osm_buildings", { opacity: 0.85 });
+map.updateRenderInfo("sky", { isColorMap: true });
 map.draw();
 `;
+
 const skyExposureGrammar = `{
   data: [
     {
@@ -99,16 +62,15 @@ const skyExposureGrammar = `{
       type: 'render',
       outputTableName: 'sky',
       layers: [{ id: 'buildings', dataRef: 'mnt_buildings', type: 'buildings' }],
-      viewpoints: { dataRef: 'mnt_roads', sampling: { directions: 8 } },
-      aggregation: { type: 'classes', includeBackground: true },
+      viewpoints: { dataRef: 'mnt_roads', sampling: { directions: 4 } },
+      aggregation: { type: 'classes', includeBackground: true, backgroundLayerType: 'sky' },
       tileSize: 64,
     },
   ],
   map: {
-    camera: { zoom: 14, pitch: 45 },
     layerRefs: [
-      { dataRef: 'mnt_buildings', color: '#bbbbbb', opacity: 0.35 },
-      { dataRef: 'sky', getFnv: 'compute.render.classes.background', colorMapInterpolator: 'interpolateBlues', width: 14, legend: true },
+      { dataRef: 'mnt_buildings', opacity: 0.35 },
+      { dataRef: 'sky', getFnv: 'compute.render.classes.sky', colorMapInterpolator: 'interpolateBlues', width: 14, legend: true },
     ],
   },
 }`
@@ -126,8 +88,8 @@ osm = ak.OSM(
 sky = ak.Compute.render(
     output="sky",
     layers=[{"id": "buildings", "source": "mnt_buildings", "type": "buildings"}],
-    viewpoints={"source": "mnt_roads", "sampling": {"directions": 8}},
-    aggregation={"type": "classes", "includeBackground": True},
+    viewpoints={"source": "mnt_roads", "sampling": {"directions": 4}},
+    aggregation={"type": "classes", "includeBackground": True, "backgroundLayerType": "sky"},
     tile_size=64,
 )
 
@@ -136,11 +98,10 @@ spec = ak.Spec(
     transforms=[sky],
     views=[
         ak.Map(
-            camera=ak.Camera(zoom=14, pitch=45),
             layers=[
-                ak.Layer("mnt_buildings", id="buildings").style(color="#bbbbbb", opacity=0.35),
+                ak.Layer("mnt_buildings", id="buildings").style(opacity=0.35),
                 ak.Layer("sky", id="sky exposure")
-                .encode(color=ak.field("compute.render.classes.background", ak.Scale(scheme="blues")))
+                .encode(color=ak.field("compute.render.classes.sky", ak.Scale(scheme="blues")))
                 .style(width=14),
             ],
         )
@@ -148,193 +109,172 @@ spec = ak.Spec(
 )
 spec.widget()
 `
+
+const windowViewsCode = `
+import { AutkComputeEngine } from "@urban-toolkit/autk-compute";
+import { AutkDb } from "@urban-toolkit/autk-db";
+
+const db = new AutkDb();
+await db.init();
+await db.loadOsm({
+  pbfFileUrl: "/data/lower_mnt.osm.pbf",
+  outputTableName: "mnt",
+  queryArea: { bbox: [-74.013, 40.705, -74.009, 40.708] },
+  autoLoadLayers: { layers: ["surface", "parks", "buildings"] },
+});
+
+const compute = new AutkComputeEngine();
+const parks = await db.getLayer("mnt_parks");
+const buildings = await db.getLayer("mnt_buildings");
+
+const windows = await compute.renderPipeline({
+  layers: [
+    { id: "parks", collection: parks, type: "parks" },
+    { id: "buildings", collection: buildings, type: "buildings" },
+  ],
+  viewpoints: {
+    collection: buildings,
+    strategy: { type: "building-windows", floors: 4 },
+  },
+  aggregation: { type: "classes", includeBackground: true, backgroundLayerType: "sky" },
+  camera: { fov: 90, clip: { near: 1, far: 5000 } },
+  tileSize: 64,
+});
+
+for (const { name } of db.getLayersMetadata()) {
+  const fc = await db.getLayer(name);
+  console.log(name + ": " + fc.features.length + " features");
+  console.log(fc.features.slice(0, 3).map((f) => f.properties));
+}
+console.log("window_views: " + windows.features.length + " features");
+console.log(windows.features.slice(0, 3).map((f) => f.properties));
+`;
+
+const windowViewsGrammar = `{
+  data: [
+    {
+      type: 'osm',
+      pbfFileUrl: '/data/lower_mnt.osm.pbf',
+      outputTableName: 'mnt',
+      queryArea: { bbox: [-74.013, 40.705, -74.009, 40.708] },
+      autoLoadLayers: { layers: ['surface', 'parks', 'buildings'] },
+    },
+  ],
+  compute: [
+    {
+      type: 'render',
+      outputTableName: 'window_views',
+      layers: [
+        { id: 'parks', dataRef: 'mnt_parks', type: 'parks' },
+        { id: 'buildings', dataRef: 'mnt_buildings', type: 'buildings' },
+      ],
+      viewpoints: {
+        dataRef: 'mnt_buildings',
+        strategy: { type: 'building-windows', floors: 4 },
+      },
+      aggregation: { type: 'classes', includeBackground: true, backgroundLayerType: 'sky' },
+      camera: { fov: 90, clip: { near: 1, far: 5000 } },
+      tileSize: 64,
+    },
+  ],
+}`
+
+const windowViewsPython = `import pyautark as ak
+
+osm = ak.OSM(
+    "mnt",
+    bbox=(-74.013, 40.705, -74.009, 40.708),
+    layers=["surface", "parks", "buildings"],
+    source="pbf",
+    pbf_file_url="/data/lower_mnt.osm.pbf",
+)
+
+window_views = ak.Compute.render(
+    output="window_views",
+    layers=[
+        {"id": "parks", "source": "mnt_parks", "type": "parks"},
+        {"id": "buildings", "source": "mnt_buildings", "type": "buildings"},
+    ],
+    viewpoints={
+        "source": "mnt_buildings",
+        "strategy": {"type": "building-windows", "floors": 4},
+    },
+    aggregation={"type": "classes", "includeBackground": True, "backgroundLayerType": "sky"},
+    camera={"fov": 90, "clip": {"near": 1, "far": 5000}},
+    tile_size=64,
+)
+
+spec = ak.Spec(
+    data=[osm],
+    transforms=[window_views],
+    views=[ak.Map(layers=[ak.Layer("window_views")])],
+)
+spec.widget()
+`
 </script>
+
+<style scoped>
+.package-page :is(p, li, .custom-block p, .custom-block li, h1, h2, h3, h4, h5, h6) {
+  text-align: justify;
+}
+</style>
+
+<div class="package-page">
 
 # Render analysis
 
-`renderPipeline()` computes visibility-style metrics by rendering one or more geometry layers from sampled viewpoints and aggregating what each viewpoint can see.
+Render analysis computes visibility-style urban metrics by rendering 3D scene layers from sampled viewpoints on the GPU and aggregating what each viewpoint can see. Use it for sky exposure, park or water visibility, object-to-object visibility, and facade view quality.
 
-This is the part of `autk-compute` to use for metrics such as:
+## Inputs and parameters
 
-- sky exposure
-- park and water visibility
-- object-to-object visibility
-- facade or window view quality
-- semantic scene composition from many viewpoints
+Every render pass takes three core inputs: the **scene `layers`** to draw as occluders or targets, the **`viewpoints`** collection and sampling strategy that generate camera origins, and an **`aggregation`** rule reducing rendered pixels into `feature.properties.compute.render`. Optional `camera` settings (`{ fov, clip: { near, far } }`) and `tileSize` (a positive multiple of `8`) tune analysis resolution and range.
 
-## Minimal example
+<ApiOnly mode="js">
 
-```ts
-import { AutkComputeEngine } from '@urban-toolkit/autk-compute';
+Call `compute.renderPipeline()` with `layers` (`{ id, collection, type, objectIdProperty? }`), `viewpoints` (`{ collection, strategy?, sampling? }`), `aggregation` (`{ type: 'classes', includeBackground?, backgroundLayerType? }` or `{ type: 'objects' }`), and optional `camera`, `tileSize`, and `coordinateOrigin`.
 
-const compute = new AutkComputeEngine();
-const result = await compute.renderPipeline({
-  layers: [{ id: 'buildings', collection: buildings, type: 'buildings' }],
-  viewpoints: { collection: roads, sampling: { directions: 1 } },
-  aggregation: { type: 'classes', includeBackground: true, backgroundLayerType: 'sky' },
-});
-```
+</ApiOnly>
 
-For the centroid strategy used here, the returned collection is a copy of the viewpoints collection enriched with values under `properties.compute.render`. The `building-windows` strategy returns a derived window-point collection instead.
+<ApiOnly mode="grammar">
 
-## Sky exposure on roads
+Add a `{ type: 'render', outputTableName, layers, viewpoints, aggregation }` entry to `compute`, referencing loaded tables via `dataRef` on each scene layer and on `viewpoints`. Optionally set `camera`, `tileSize`, `layerType`, and `writeBack: true` to persist the output table into `autk-db` for later `after: 'compute'` steps.
 
-This example follows the existing gallery pattern. Roads act as viewpoints, buildings act as occluders, and the transparent background is counted as `sky`.
+</ApiOnly>
+
+<ApiOnly mode="python">
+
+Create a render pass with `ak.Compute.render(output=..., layers=[...], viewpoints={...}, aggregation={...})`, referencing tables via `"source"` in each layer dict and in `viewpoints`, with optional `camera`, `tile_size`, and `layer_type`.
+
+</ApiOnly>
+
+## Class aggregation
+
+Class aggregation (`type: 'classes'`) writes pixel-coverage shares per semantic layer type under `properties.compute.render.classes` (such as `sky`, `parks`, `water`, or `buildings`). In this example, road centroids look out in four horizontal directions (`sampling: { directions: 4 }`), buildings act as occluders, and visible background pixels are counted as `sky`.
 
 <ClientOnly>
   <CodePlayground :code="skyExposureCode" :grammar-spec="skyExposureGrammar" :python-code="skyExposurePython" out="dom" :auto-run="false" />
 </ClientOnly>
 
-## Core inputs
+## Viewpoint strategies and camera
 
-| Input | Description |
-|---|---|
-| `layers` | The scene layers to render from each sampled viewpoint |
-| `viewpoints` | The collection used to derive camera origins and receive results |
-| `aggregation` | How rendered pixels are reduced back onto each viewpoint |
-| `camera` | Optional field of view and clipping settings |
-| `coordinateOrigin` | Shared `[x, y]` precision origin for scene and camera coordinates; defaults to the viewpoints' origin |
-| `tileSize` | Render resolution per sample; must be a positive integer multiple of 8 |
+With the default `centroid` strategy, camera origins sit at each feature centroid and can be tuned with `sampling: { directions, azimuthOffsetDeg, pitchDeg }`. With `strategy: { type: 'building-windows', floors }`, Autark generates one derived point feature per facade window (carrying `windowId`, `sourceFeatureIndex`, `geometryIndex`, and `floorIndex`) oriented automatically from each facade.
 
-## Comparing scenes or subsets
+<ClientOnly>
+  <CodePlayground :code="windowViewsCode" :grammar-spec="windowViewsGrammar" :python-code="windowViewsPython" out="console" :auto-run="false" />
+</ClientOnly>
 
-When comparing baseline/proposal scenes or different subsets of viewpoints, reuse one `coordinateOrigin` from the unchanged reference geometry:
+## Object aggregation and output shape {#output-shape}
 
-```ts
-import { computeOrigin } from '@urban-toolkit/autk-core'
-const coordinateOrigin = computeOrigin(baselineBuildings)
-const baseline = await compute.renderPipeline({ ...baselineParams, coordinateOrigin })
-const proposal = await compute.renderPipeline({ ...proposalParams, coordinateOrigin })
-```
+Use object aggregation (`{ type: 'objects' }`) when you need to know **which individual objects** are visible rather than class shares. Define `objectIdProperty` on scene layers so results map to stable feature IDs under `properties.compute.render.objects`. Object scores report the fraction of camera samples in which an object was observed, not pixel-coverage fractions.
 
-Both parameter objects should also share camera and sampling settings. Independently choosing an origin for each subset can change floating-point rounding and create false small differences, even in an unchanged scene. Urbane's road-impact analysis uses this fixed-origin contract.
+Computed metrics never mutate the input collection. With `centroid`, the result mirrors the source viewpoints collection; with `building-windows`, it returns the derived window-point collection.
 
-GPU allocation or execution failures reject the promise and release partial allocations; report the failure instead of interpreting a missing result as zero exposure.
+<ApiOnly mode="js">
 
-## Aggregation modes
+When comparing baseline and proposal scenes or different viewpoint subsets, compute one shared `coordinateOrigin` from the unchanged reference geometry (`computeOrigin(baselineBuildings)` from `@urban-toolkit/autk-core`) and pass it to both `renderPipeline()` calls alongside identical camera and sampling settings so floating-point rounding stays consistent.
 
-### Class aggregation
+</ApiOnly>
 
-Use class aggregation when you want to know **how much of each semantic layer type** is visible from a viewpoint.
+Continue to [Patterns](./patterns) for end-to-end workflows combining GPU compute with DuckDB queries, maps, and linked plots.
 
-```ts
-aggregation: {
-  type: 'classes',
-  includeBackground: true,
-  backgroundLayerType: 'sky',
-}
-```
-
-Typical outputs include:
-
-- sky view factor
-- visible share of parks
-- visible share of water
-- visible share of buildings or roads
-
-The values are written under:
-
-```ts
-feature.properties.compute.render.classes
-```
-
-### Object aggregation
-
-Use object aggregation when you need **which individual objects** are visible, not just which class they belong to.
-
-```ts
-aggregation: { type: 'objects' }
-```
-
-For this mode, it is usually helpful to define `objectIdProperty` on each render layer so visibility can be mapped back to stable feature identifiers.
-
-The values are written under:
-
-```ts
-feature.properties.compute.render.objects
-```
-
-This is the right mode for building-to-building visibility or selected-object analysis. Object values are fractions of samples in which an object is observed, **not pixel-coverage fractions**; a visible sliver and a large visible surface can both count as observed in a sample. Road sky exposure from a single upward view is an approximation, not a validated hemispherical sky-view factor.
-
-## Viewpoints and sampling
-
-`viewpoints` defines both the source features and the strategy used to generate camera samples.
-
-### Centroid strategy
-
-The default strategy uses the feature centroid as the view origin.
-
-```ts
-viewpoints: {
-  collection: roads,
-  strategy: { type: 'centroid' },
-  sampling: { directions: 8 },
-}
-```
-
-### Building-windows strategy
-
-For facade- or apartment-style analysis, the pipeline can derive window viewpoints from building geometry.
-
-```ts
-viewpoints: {
-  collection: buildings,
-  strategy: { type: 'building-windows', floors: 10 },
-}
-```
-
-This strategy is used by the gallery view-score example to evaluate visibility from many windows on a selected building. It returns one derived point feature per window, **not** one result feature per original building. Each point has a `windowId` and metadata such as `sourceFeatureIndex`, `geometryIndex`, and `floorIndex` in its properties.
-
-Use `sourceFeatureIndex` to associate a window with `buildings.features[sourceFeatureIndex]`, and `geometryIndex` to identify its original building component. Aggregate the window metrics yourself if you need a single score per building. Do not pass window feature indices directly as building selection indices; `windowId` is the key to join results back to their windows.
-
-Window cameras are oriented from the facade layout; the centroid strategy's `sampling` controls are not applied to `building-windows`.
-
-### Sampling controls
-
-| Option | Meaning |
-|---|---|
-| `directions` | Number of horizontal directions sampled per viewpoint |
-| `azimuthOffsetDeg` | Starting azimuth for the first direction |
-| `pitchDeg` | Shared vertical pitch applied to all directions |
-
-## Camera controls
-
-The render pipeline also supports optional camera controls:
-
-```ts
-camera: {
-  fov: 90,
-  clip: { near: 1, far: 5000 },
-}
-```
-
-These settings are useful when tuning visibility scale, occlusion depth, or analysis resolution.
-
-## Output shape
-
-With `centroid`, the render pipeline returns a copy of the source viewpoints collection. With `building-windows`, it returns the derived window-point collection. In both cases, computed metrics live inside `properties.compute.render`; the input collection is not mutated.
-
-```ts
-feature.properties.compute.render
-```
-
-Depending on the aggregation mode, you will typically read either:
-
-```ts
-feature.properties.compute.render.classes
-```
-
-or:
-
-```ts
-feature.properties.compute.render.objects
-```
-
-## Typical workflows
-
-- roads → sample visible sky or buildings
-- points → sample visible class composition around sensors
-- buildings → sample visibility from centroids
-- buildings with `building-windows` → evaluate facade or apartment views
-
-For end-to-end examples that combine compute, database updates, and map rendering, continue to [Patterns](./patterns).
+</div>

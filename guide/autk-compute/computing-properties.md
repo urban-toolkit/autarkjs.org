@@ -4,42 +4,175 @@ title: Property computation
 ---
 
 <script setup>
-const compactnessCode = `
+const multiColCode = `
 import { AutkComputeEngine } from "@urban-toolkit/autk-compute";
-import { ColorMapInterpolator } from "@urban-toolkit/autk-core";
-import { AutkMap } from "@urban-toolkit/autk-map";
+import { AutkDb } from "@urban-toolkit/autk-db";
+
+const db = new AutkDb();
+await db.init();
+await db.loadGeojson({
+  geojsonFileUrl: "/data/mnt_neighs.geojson",
+  outputTableName: "neighborhoods",
+});
 
 const compute = new AutkComputeEngine();
-const map = new AutkMap(canvas);
-await map.init();
-
-const neighborhoods = await fetch("/data/mnt_neighs_proj.geojson").then((res) => res.json());
-const enriched = await compute.gpgpuPipeline({
-  collection: neighborhoods,
-  variableMapping: {
-    area: "shape_area",
-    perimeter: "shape_leng"
-  },
-  resultField: "compactness",
-  wgslBody: "return (4.0 * 3.1415927 * area) / (perimeter * perimeter);"
+const result = await compute.gpgpuPipeline({
+  collection: await db.getLayer("neighborhoods"),
+  variableMapping: { area: "shape_area", perimeter: "shape_leng" },
+  outputColumns: ["compactness", "areaKm2"],
+  wgslBody: \`
+    var out: array<f32, 2>;
+    out[0] = (4.0 * 3.1415927 * area) / (perimeter * perimeter);
+    out[1] = area / 1000000.0;
+    return out;
+  \`,
 });
 
-map.loadCollection("neighborhoods", {
-  collection: enriched,
-  type: "polygons"
-});
-map.updateColorMap("neighborhoods", {
-  colorMap: {
-    interpolator: ColorMapInterpolator.SEQ_BLUES
-  }
-});
-map.updateThematic("neighborhoods", {
-  collection: enriched,
-  property: "properties.compute.compactness"
-});
-map.updateRenderInfo("neighborhoods", { isColorMap: true });
-map.draw();
+console.log("neighborhoods: " + result.features.length + " features");
+console.log(result.features.slice(0, 3).map((f) => f.properties));
 `;
+
+const multiColGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_neighs.geojson',
+      outputTableName: 'neighborhoods',
+      coordinateFormat: 'EPSG:4326',
+    },
+  ],
+  compute: [
+    {
+      dataRef: 'neighborhoods',
+      attributes: { area: 'shape_area', perimeter: 'shape_leng' },
+      outputColumns: ['compactness', 'areaKm2'],
+      wgslFunction: [
+        'var out: array<f32, 2>;',
+        'out[0] = (4.0 * 3.1415927 * area) / (perimeter * perimeter);',
+        'out[1] = area / 1000000.0;',
+        'return out;',
+      ],
+    },
+  ],
+}`
+
+const multiColPython = `import pyautark as ak
+
+neighborhoods = ak.GeoJSON("neighborhoods", url="/data/mnt_neighs.geojson", coordinate_format="EPSG:4326")
+
+metrics = ak.Compute.gpgpu(
+    source=neighborhoods,
+    variable_mapping={"area": "shape_area", "perimeter": "shape_leng"},
+    output_columns=["compactness", "areaKm2"],
+    wgsl_body=[
+        "var out: array<f32, 2>;",
+        "out[0] = (4.0 * 3.1415927 * area) / (perimeter * perimeter);",
+        "out[1] = area / 1000000.0;",
+        "return out;",
+    ],
+)
+
+spec = ak.Spec(
+    data=[neighborhoods],
+    transforms=[metrics],
+    views=[ak.Map(layers=[ak.Layer(neighborhoods)])],
+)
+spec.widget()
+`
+
+const geometryComputeCode = `
+import { AutkComputeEngine } from "@urban-toolkit/autk-compute";
+import { AutkDb } from "@urban-toolkit/autk-db";
+
+const db = new AutkDb();
+await db.init();
+await db.loadGeojson({
+  geojsonFileUrl: "/data/mnt_roads_categorized.geojson",
+  outputTableName: "roads",
+});
+
+const compute = new AutkComputeEngine();
+const result = await compute.gpgpuPipeline({
+  collection: await db.getLayer("roads"),
+  variableMapping: { road: "geometry" },
+  uniforms: { scale: 0.001 },
+  resultField: "lengthKm",
+  wgslBody: \`
+    var total = 0.0;
+    for (var n = road.index; n < road.next; n++) {
+      let line = road_node(n);
+      if (line.kind != 3u) { continue; }
+      for (var i = line.pointStart; i + 1u < line.pointEnd; i++) {
+        total += distance(road_points[i].xy, road_points[i + 1u].xy);
+      }
+    }
+    return total * scale;
+  \`,
+});
+
+console.log("roads: " + result.features.length + " features");
+console.log(result.features.slice(0, 3).map((f) => f.properties));
+`;
+
+const geometryComputeGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_roads_categorized.geojson',
+      outputTableName: 'roads',
+      coordinateFormat: 'EPSG:4326',
+    },
+  ],
+  compute: [
+    {
+      dataRef: 'roads',
+      attributes: { road: 'geometry' },
+      uniforms: { scale: 0.001 },
+      outputColumnName: 'lengthKm',
+      wgslFunction: [
+        'var total = 0.0;',
+        'for (var n = road.index; n < road.next; n++) {',
+        '  let line = road_node(n);',
+        '  if (line.kind != 3u) { continue; }',
+        '  for (var i = line.pointStart; i + 1u < line.pointEnd; i++) {',
+        '    total += distance(road_points[i].xy, road_points[i + 1u].xy);',
+        '  }',
+        '}',
+        'return total * scale;',
+      ],
+    },
+  ],
+}`
+
+const geometryComputePython = `import pyautark as ak
+
+roads = ak.GeoJSON("roads", url="/data/mnt_roads_categorized.geojson", coordinate_format="EPSG:4326")
+
+length_km = ak.Compute.gpgpu(
+    source=roads,
+    variable_mapping={"road": "geometry"},
+    uniforms={"scale": 0.001},
+    result_field="lengthKm",
+    wgsl_body=[
+        "var total = 0.0;",
+        "for (var n = road.index; n < road.next; n++) {",
+        "  let line = road_node(n);",
+        "  if (line.kind != 3u) { continue; }",
+        "  for (var i = line.pointStart; i + 1u < line.pointEnd; i++) {",
+        "    total += distance(road_points[i].xy, road_points[i + 1u].xy);",
+        "  }",
+        "}",
+        "return total * scale;",
+    ],
+)
+
+spec = ak.Spec(
+    data=[roads],
+    transforms=[length_km],
+    views=[ak.Map(layers=[ak.Layer(roads)])],
+)
+spec.widget()
+`
 
 const roadsCode = `
 import { AutkComputeEngine } from "@urban-toolkit/autk-compute";
@@ -53,98 +186,108 @@ await db.loadOsm({
   pbfFileUrl: "/data/lower_mnt.osm.pbf",
   queryArea: {
     geocodeArea: "New York",
-    areas: ["Battery Park City", "Financial District"]
+    areas: ["Battery Park City", "Financial District"],
   },
-  outputTableName: "table_osm",
+  outputTableName: "osm",
   autoLoadLayers: {
-    layers: ["surface", "parks", "water", "roads"]
-  }
+    layers: ["surface", "parks", "water", "roads"],
+  },
 });
 
 const compute = new AutkComputeEngine();
-const roads = await db.getLayer("table_osm_roads");
+const roads = await db.getLayer("osm_roads");
 const enrichedRoads = await compute.gpgpuPipeline({
   collection: roads,
-  variableMapping: {
-    lanes: "lanes"
-  },
+  variableMapping: { lanes: "lanes" },
   resultField: "laneCountSafe",
-  wgslBody: "if (lanes <= 0.0) { return 1.0; } return lanes;"
+  wgslBody: "if (lanes <= 0.0) { return 1.0; } return lanes;",
 });
 
 const map = new AutkMap(canvas);
 await map.init();
 for (const layer of db.getLayersMetadata()) {
-  const collection = layer.name === "table_osm_roads"
+  const collection = layer.name === "osm_roads"
     ? enrichedRoads
     : await db.getLayer(layer.name);
   map.loadCollection(layer.name, { collection, type: layer.type });
-  if (layer.type === 'roads') {
+  if (layer.type === "roads") {
     map.updateRenderInfo(layer.name, { renderInfo: { polylinesWidth: 18 } });
   }
 }
 
-map.updateColorMap("table_osm_roads", {
-  colorMap: {
-    domainSpec: { type: ColorMapDomainStrategy.MIN_MAX }
-  }
+map.updateColorMap("osm_roads", {
+  colorMap: { domainSpec: { type: ColorMapDomainStrategy.MIN_MAX } },
 });
-map.updateThematic("table_osm_roads", {
+map.updateThematic("osm_roads", {
   collection: enrichedRoads,
-  property: "properties.compute.laneCountSafe"
+  property: "properties.compute.laneCountSafe",
 });
-map.updateRenderInfo("table_osm_roads", { isColorMap: true });
+map.updateRenderInfo("osm_roads", { isColorMap: true });
 map.draw();
 `;
-const compactnessGrammar = `{
+
+const roadsGrammar = `{
   data: [
     {
-      type: 'geojson',
-      geojsonFileUrl: '/data/mnt_neighs.geojson',
-      outputTableName: 'neighborhoods',
-      coordinateFormat: 'EPSG:4326',
+      type: 'osm',
+      pbfFileUrl: '/data/lower_mnt.osm.pbf',
+      outputTableName: 'osm',
+      queryArea: { geocodeArea: 'New York', areas: ['Battery Park City', 'Financial District'] },
+      autoLoadLayers: { layers: ['surface', 'parks', 'water', 'roads'] },
     },
   ],
   compute: [
     {
-      dataRef: 'neighborhoods',
-      outputColumnName: 'compactness',
-      attributes: { area: 'shape_area', perim: 'shape_leng' },
-      wgslFunction: 'return (4.0 * 3.14159265 * area) / (perim * perim);',
+      dataRef: 'osm_roads',
+      attributes: { lanes: 'lanes' },
+      outputColumnName: 'laneCountSafe',
+      wgslFunction: 'if (lanes <= 0.0) { return 1.0; } return lanes;',
     },
   ],
   map: {
     layerRefs: [
+      { dataRef: 'osm_surface' },
+      { dataRef: 'osm_parks' },
+      { dataRef: 'osm_water' },
       {
-        dataRef: 'neighborhoods',
-        getFnv: 'compute.compactness',
-        colorMapInterpolator: 'interpolateViridis',
+        dataRef: 'osm_roads',
+        width: 18,
+        getFnv: 'compute.laneCountSafe',
         legend: true,
       },
     ],
   },
 }`
 
-const compactnessPython = `import pyautark as ak
+const roadsPython = `import pyautark as ak
 
-neighborhoods = ak.GeoJSON("neighborhoods", url="/data/mnt_neighs.geojson", coordinate_format="EPSG:4326")
+osm = ak.OSM(
+    "osm",
+    pbf_file_url="/data/lower_mnt.osm.pbf",
+    area="New York",
+    areas=["Battery Park City", "Financial District"],
+    layers=["surface", "parks", "water", "roads"],
+)
 
-compactness = ak.Compute.gpgpu(
-    source=neighborhoods,
-    variable_mapping={"area": "shape_area", "perim": "shape_leng"},
-    wgsl_body="return (4.0 * 3.14159265 * area) / (perim * perim);",
-    result_field="compactness",
+lane_count = ak.Compute.gpgpu(
+    source=osm.layer_source("roads"),
+    variable_mapping={"lanes": "lanes"},
+    result_field="laneCountSafe",
+    wgsl_body="if (lanes <= 0.0) { return 1.0; } return lanes;",
 )
 
 spec = ak.Spec(
-    data=[neighborhoods],
-    transforms=[compactness],
+    data=[osm],
+    transforms=[lane_count],
     views=[
         ak.Map(
             layers=[
-                ak.Layer(neighborhoods).encode(
-                    color=ak.field("compute.compactness", ak.Scale(scheme="viridis"))
-                )
+                ak.Layer(osm.layer_source("surface")),
+                ak.Layer(osm.layer_source("parks")),
+                ak.Layer(osm.layer_source("water")),
+                ak.Layer(osm.layer_source("roads"))
+                .style(width=18)
+                .encode(color=ak.field("compute.laneCountSafe")),
             ]
         )
     ],
@@ -153,190 +296,70 @@ spec.widget()
 `
 </script>
 
+<style scoped>
+.package-page :is(p, li, .custom-block p, .custom-block li, h1, h2, h3, h4, h5, h6) {
+  text-align: justify;
+}
+
+.package-page table th:first-child,
+.package-page table td:first-child {
+  width: 24%;
+  white-space: nowrap;
+}
+</style>
+
+<div class="package-page">
+
 # Property computation
 
-`gpgpuPipeline()` runs a WGSL function over every feature in a GeoJSON `FeatureCollection` and writes the result into `feature.properties.compute`.
+Property computation runs a custom WGSL function in parallel over every feature of a collection and writes the derived values under `feature.properties.compute`. Use it to compute compactness, weighted indices, geometry-derived metrics, or custom formulas over large feature sets.
 
-This is the part of `autk-compute` to use when you want to derive new metrics directly from existing feature attributes, such as compactness, weighted scores, normalized values, or custom indicators.
+## Inputs and parameters
 
-## Minimal example
+Every mapped scalar attribute is passed into WGSL as `f32` (missing numeric values fall back to `0`). Paths without a leading `properties.`, `geometry.`, or `id` prefix are resolved inside `feature.properties` automatically, including dotted spatial-join keys such as `sjoin.avg.lst.band_1`.
 
-```ts
-import { AutkComputeEngine } from '@urban-toolkit/autk-compute';
+<ApiOnly mode="js">
 
-const compute = new AutkComputeEngine();
-const result = await compute.gpgpuPipeline({
-  collection: myFeatureCollection,
-  variableMapping: {
-    area: 'properties.area',
-    floors: 'properties.floors',
-  },
-  resultField: 'volume',
-  wgslBody: 'return area * floors;',
-});
-```
+Call `compute.gpgpuPipeline()` with a GeoJSON `collection` (not mutated; a new collection is returned), a `variableMapping` binding WGSL variable names to property paths or `'geometry'`, a `wgslBody` returning `f32` or `array<f32, N>`, and either `resultField` (single output) or `outputColumns` (multiple outputs). You can also declare per-feature `attributeArrays` / `attributeMatrices` and shared read-only `uniforms`, `uniformArrays`, and `uniformMatrices`.
 
-The returned collection is a copy of the input collection with computed values added under `properties.compute.volume`.
+</ApiOnly>
 
-## Neighborhood compactness
+<ApiOnly mode="grammar">
 
-This example computes a compactness-like score from neighborhood area and perimeter, then sends the result directly to the map as thematic data.
+Add an entry to `compute` naming `dataRef`, `attributes` (binding WGSL variables to property paths or `'geometry'`), `wgslFunction`, and `outputColumnName` or `outputColumns`. Optionally set `outputTableName` and `layerType` to write into a new table, `writeBack: true` to persist results in `autk-db` for later `after: 'compute'` steps, and `attributeArrays`, `attributeMatrices`, `uniforms`, `uniformArrays`, or `uniformMatrices` for richer inputs.
+
+</ApiOnly>
+
+<ApiOnly mode="python">
+
+Create a pass with `ak.Compute.gpgpu()`, passing `source`, `variable_mapping`, `wgsl_body`, and either `result_field` or `output_columns`. Optionally provide `output` and `layer_type` to write a new table, along with `attribute_arrays`, `attribute_matrices`, `uniforms`, `uniform_arrays`, or `uniform_matrices`.
+
+</ApiOnly>
+
+## Multiple output columns
+
+To derive several values in a single GPU dispatch, return `array<f32, N>` instead of a single `f32`. The example below computes both `compactness` and `areaKm2` for every neighborhood in one pass.
 
 <ClientOnly>
-  <CodePlayground :code="compactnessCode" :grammar-spec="compactnessGrammar" :python-code="compactnessPython" out="dom" :auto-run="false" />
+  <CodePlayground :code="multiColCode" :grammar-spec="multiColGrammar" :python-code="multiColPython" out="console" :auto-run="false" />
 </ClientOnly>
 
-## Variable mapping
+## Geometry, arrays, and uniforms
 
-`variableMapping` connects WGSL variable names to feature-property paths.
+Bind a feature's geometry by mapping a variable to `'geometry'` (Autark infers the topology binding automatically; do not add it to array or matrix declarations). Each component node exposes `kind` (for example `3u` for `LineString`) and `pointStart`/`pointEnd` slices into `<name>_points`, so separate parts never invent connecting edges.
 
-```ts
-variableMapping: {
-  x: 'properties.longitude',
-  y: 'properties.latitude',
-  pop: 'properties.population',
-}
-```
+<ClientOnly>
+  <CodePlayground :code="geometryComputeCode" :grammar-spec="geometryComputeGrammar" :python-code="geometryComputePython" out="console" :auto-run="false" />
+</ClientOnly>
 
-If the path does not start with `properties.`, `geometry.`, or `id`, `autk-compute` treats it as a feature property path automatically. So `'shape_area'` and `'properties.shape_area'` are both valid.
-
-All mapped scalar values are passed to WGSL as `f32`.
-
-## Result fields
-
-For a single output value, use `resultField`:
-
-```ts
-resultField: 'score',
-wgslBody: 'return x * 0.25 + y * 0.75;'
-```
-
-That value will be written to:
-
-```ts
-feature.properties.compute.score
-```
-
-For multiple output values, use `outputColumns` instead:
-
-```ts
-const result = await compute.gpgpuPipeline({
-  collection,
-  variableMapping: { x: 'x', y: 'y' },
-  outputColumns: ['sum', 'product'],
-  wgslBody: `
-    var result: array<f32, 2>;
-    result[0] = x + y;
-    result[1] = x * y;
-    return result;
-  `,
-});
-```
-
-## Geometry
-
-A feature's geometry can be bound as a typed, topology-aware input. Use the value `'geometry'` and read it through node and point accessors in WGSL:
-
-```ts
-variableMapping: { road: 'geometry', height: 'properties.height' },
-wgslBody: `
-  for (var n = road.index; n < road.next; n++) {
-    let line = road_node(n);
-    if (line.kind != 3u) { continue; } // LineString
-    for (var i = line.pointStart; i + 1u < line.pointEnd; i++) {
-      let a = road_points[i].xy;
-      let b = road_points[i + 1u].xy;
-      // Use a and b, two consecutive points of the same LineString.
-    }
-  }
-  return height;
-`,
-```
-
-Autark infers the binding for every GeoJSON geometry type, so do not add the geometry name to `attributeArrays` or `attributeMatrices`. Each node is one component of the geometry: `line.kind` distinguishes it (for example `3u` for `LineString`), and `pointStart`/`pointEnd` delimit its slice of `road_points`. Shared endpoints between separate parts are not reported as an edge, which is what you want for a shadow or length analysis that must not invent a connection.
-
-:::warning Migrating from 4.x
-Replace a `geometry.coordinates` mapping with `'geometry'`, and remove its array or matrix configuration. The old matrix binding is rejected instead of silently producing zeros. A mapping to `'properties.geometry'` still reads a property, not the feature geometry.
-:::
-
-## Arrays, matrices, and uniforms
-
-Array lengths must be nonnegative integers. Matrix columns and fixed row counts must be positive integers; `rows: 'auto'` supports empty matrices and reports zero rows, with padded GPU storage. Invalid dimensions reject the computation, and GPU failures propagate to the caller after partial allocations are cleaned up.
-
-The pipeline also supports richer inputs when a single scalar per feature is not enough.
-
-| Input | Purpose |
-|---|---|
-| `attributeArrays` | Fixed-length per-feature arrays |
-| `attributeMatrices` | Per-feature matrices |
-| `uniforms` | Global scalar constants |
-| `uniformArrays` | Global constant arrays |
-| `uniformMatrices` | Global read-only storage matrices |
-
-`uniformArrays` and `uniformMatrices` are read-only global storage arrays and matrices, not mutable function-local copies. Access arrays as `name[index]` with `name_length`; access a row-major matrix as `name[row * name_cols + col]` with `name_rows` and `name_cols`. Each global array or matrix consumes a storage binding, so a dispatch that exceeds the device binding limit rejects before GPU resources are created. GPU validation, memory, and internal errors now reject `gpgpuPipeline()` with the GPU error message instead of silently returning zeroed output.
-
-### Arrays
-
-```ts
-variableMapping: {
-  score: 'score',
-  weights: 'weights',
-},
-attributeArrays: {
-  weights: 5,
-},
-wgslBody: `
-  var total = 0.0;
-  for (var i = 0u; i < weights_length; i++) {
-    total += weights[i];
-  }
-  return score * total;
-`,
-```
-
-### Matrices
-
-```ts
-variableMapping: {
-  mat: 'transform_matrix',
-},
-attributeMatrices: {
-  mat: { rows: 'auto', cols: 3 },
-},
-wgslBody: `
-  var trace = 0.0;
-  for (var i = 0u; i < mat_rows; i++) {
-    trace += mat[i * mat_cols + i];
-  }
-  return trace;
-`,
-```
-
-### Uniforms
-
-```ts
-uniforms: { multiplier: 2.5 },
-uniformArrays: { coeffs: [0.3, 0.5, 0.2] },
-wgslBody: 'return (x * coeffs[0] + y * coeffs[1]) * multiplier;',
-```
+For fixed-length per-feature arrays, read `name[index]` up to `name_length`. For row-major matrices (`rows: number | 'auto'`, `cols: number`), read `name[row * name_cols + col]` with `name_rows` and `name_cols`. Global `uniformArrays` and `uniformMatrices` are read-only storage bindings shared across all features; invalid dimensions or GPU errors reject the dispatch cleanly instead of returning zeroed output.
 
 ## OSM road example
 
-This example follows the same pattern as the gallery OSM compute example. It loads roads, fixes missing or invalid lane counts, and colors the network by the computed value.
+This example loads Lower Manhattan OSM roads, normalizes missing lane counts in WGSL, and colors the road network by the computed value.
 
 <ClientOnly>
-  <CodePlayground :code="roadsCode" out="dom" :auto-run="true" />
+  <CodePlayground :code="roadsCode" :grammar-spec="roadsGrammar" :python-code="roadsPython" out="dom" :auto-run="false" />
 </ClientOnly>
 
-## Notes
-
-- The input collection is not mutated; a new collection is returned.
-- The same mapped path can resolve dotted join keys such as `sjoin.avg.lst.band_1`, as well as `properties.sjoin.avg['lst.band_1']`.
-- A GPU validation, memory, or internal error rejects the pipeline with the GPU's own message instead of returning zeroed output.
-- Missing numeric values fall back to `0` in the pipeline.
-- GPU dispatch overhead can outweigh the gains for very small datasets.
-- `AutkComputeEngine` is the main public API. `ComputeGpgpu` is the lower-level class used internally and in some gallery examples.
-
-:::tip WGSL return types
-Return a single `f32` when using `resultField`, or return `array<f32, N>` when using `outputColumns`.
-:::
+</div>

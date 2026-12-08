@@ -331,7 +331,7 @@ function placeViews(arrangeViews: ArrangeViews, spec: unknown, targets: ViewTarg
       gridRow: `${pane.row + 1}`,
       gridColumn: `${pane.column + 1}`,
       ...(isMap
-        ? { height: '500px', overflow: 'hidden', background: 'var(--vp-c-bg-soft)' }
+        ? { height: canvasHeightStyle.value ?? '500px', overflow: 'hidden', background: 'var(--vp-c-bg-soft)' }
         : { overflow: 'auto', padding: '12px', background: 'var(--vp-c-bg)' }),
     })
     const element = document.createElement(isMap ? 'canvas' : 'div')
@@ -606,7 +606,7 @@ onBeforeUnmount(() => {
         <div class="playground-card__area-label">Result</div>
         <div ref="mount" class="code-playground__dom-output playground-card__visual" />
       </section>
-      <section v-for="namedMount in namedMounts" :key="namedMount.name" class="playground-card__area" :aria-label="`${namedMount.kind === 'canvas' ? 'Map' : namedMount.name === 'plot' ? 'Plot' : namedMount.name} output`">
+      <section v-for="namedMount in namedMounts" :key="namedMount.name" v-show="!arrangesViews || Boolean(props.targets)" class="playground-card__area" :aria-label="`${namedMount.kind === 'canvas' ? 'Map' : namedMount.name === 'plot' ? 'Plot' : namedMount.name} output`">
         <div class="playground-card__area-label">{{ namedMount.kind === 'canvas' ? 'Map' : namedMount.name === 'plot' ? 'Plot' : namedMount.name }}</div>
         <component
           :is="namedMount.kind ?? 'div'"

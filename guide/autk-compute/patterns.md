@@ -3,142 +3,268 @@ package: autk-compute
 title: Patterns
 ---
 
-# Patterns
+<script setup>
+const writeBackCode = `
+import { AutkComputeEngine } from '@urban-toolkit/autk-compute';
+import { AutkDb } from '@urban-toolkit/autk-db';
 
-<ApiOnly mode="grammar">
-
-:::info Declarative pipelines in `autk-grammar`
-In `autk-grammar`, declare GPU passes in `compute` and refer to the resulting `compute.<column>` property directly in `map.layerRefs` and `plot`. Use `writeBack: true` on a compute pass together with `after: 'compute'` on a `sql` or `join` data source to query computed results in DuckDB.
-:::
-
-</ApiOnly>
-<ApiOnly mode="python">
-
-:::info Declarative pipelines in `pyautark`
-In `pyautark`, pass `ak.Compute.gpgpu(...)` or `ak.Compute.render(...)` inside `Spec(transforms=[...])` and reference the computed field (`compute.<name>`) in `ak.Layer(...).encode(...)` or plot builders.
-:::
-
-</ApiOnly>
-
-This page shows the most common ways to combine `autk-compute` with `autk-db`, `autk-map`, and interactive analysis workflows.
-
-## Compute → thematic map
-
-The simplest pattern is to compute a new per-feature value and send it directly to the map as thematic data.
-
-```ts
-const geojson = await db.getLayer('neighborhoods');
+const db = new AutkDb();
+await db.init();
+await db.loadGeojson({
+  geojsonFileUrl: '/data/mnt_neighs.geojson',
+  outputTableName: 'neighborhoods',
+});
 
 const compute = new AutkComputeEngine();
 const enriched = await compute.gpgpuPipeline({
-  collection: geojson,
-  variableMapping: {
-    area: 'shape_area',
-    perimeter: 'shape_leng',
-  },
+  collection: await db.getLayer('neighborhoods'),
+  variableMapping: { area: 'shape_area', perimeter: 'shape_leng' },
   resultField: 'compactness',
   wgslBody: 'return (4.0 * 3.1415927 * area) / (perimeter * perimeter);',
 });
 
+await db.updateTable({
+  tableName: 'neighborhoods',
+  strategy: 'replace',
+  data: enriched,
+});
+
+await db.rawQuery({
+  query: \`SELECT properties->>'ntaname' AS name,
+          CAST(properties->'compute'->>'compactness' AS DOUBLE) AS compactness
+          FROM neighborhoods
+          ORDER BY compactness DESC
+          LIMIT 5\`,
+  output: { type: 'CREATE_TABLE', tableName: 'top_compact' },
+});
+
+const neighs = await db.getLayer('neighborhoods');
+console.log('neighborhoods: ' + neighs.features.length + ' features');
+console.log(neighs.features.slice(0, 3).map((f) => f.properties));
+const top = await db.getTable('top_compact');
+console.log('top_compact: ' + top.length + ' rows');
+console.log(top.slice(0, 3));
+`
+
+const writeBackGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_neighs.geojson',
+      outputTableName: 'neighborhoods',
+      coordinateFormat: 'EPSG:4326',
+    },
+    {
+      type: 'sql',
+      after: 'compute',
+      outputTableName: 'top_compact',
+      query: "SELECT properties->>'ntaname' AS name, CAST(properties->'compute'->>'compactness' AS DOUBLE) AS compactness FROM neighborhoods ORDER BY compactness DESC LIMIT 5",
+    },
+  ],
+  compute: [
+    {
+      dataRef: 'neighborhoods',
+      attributes: { area: 'shape_area', perimeter: 'shape_leng' },
+      outputColumnName: 'compactness',
+      wgslFunction: 'return (4.0 * 3.1415927 * area) / (perimeter * perimeter);',
+      writeBack: true,
+    },
+  ],
+}`
+
+const linkedComputeCode = `
+import { AutkComputeEngine } from '@urban-toolkit/autk-compute';
+import { ColorMapInterpolator } from '@urban-toolkit/autk-core';
+import { AutkMap } from '@urban-toolkit/autk-map';
+import { AutkPlot } from '@urban-toolkit/autk-plot';
+
+const neighborhoods = await fetch('/data/mnt_neighs_proj.geojson').then((r) => r.json());
+const compute = new AutkComputeEngine();
+const enriched = await compute.gpgpuPipeline({
+  collection: neighborhoods,
+  variableMapping: { area: 'shape_area', perimeter: 'shape_leng' },
+  resultField: 'compactness',
+  wgslBody: 'return (4.0 * 3.1415927 * area) / (perimeter * perimeter);',
+});
+
+const map = new AutkMap(canvas);
+await map.init();
 map.loadCollection('neighborhoods', { collection: enriched, type: 'polygons' });
+map.updateColorMap('neighborhoods', {
+  colorMap: { interpolator: ColorMapInterpolator.SEQ_BLUES },
+});
 map.updateThematic('neighborhoods', {
   collection: enriched,
   property: 'properties.compute.compactness',
 });
 map.updateRenderInfo('neighborhoods', { isColorMap: true });
-```
+map.draw();
 
-Use this pattern when the computed result is only needed for the current view.
-
-## Compute → update table → reuse later
-
-When the new metric should become part of the working dataset, write the enriched collection back to `autk-db`.
-
-```ts
-const geojson = await db.getLayer('buildings');
-
-const compute = new AutkComputeEngine();
-const enriched = await compute.gpgpuPipeline({
-  collection: geojson,
-  variableMapping: {
-    area: 'area',
-    floors: 'floors',
-  },
-  resultField: 'volumeProxy',
-  wgslBody: 'return area * floors;',
+new AutkPlot(plot, {
+  type: 'barchart',
+  collection: enriched,
+  attributes: { axis: ['ntaname', 'compute.compactness'] },
+  labels: { axis: ['Neighborhood', 'Compactness'], title: 'Compactness by neighborhood' },
+  width: plot.clientWidth || 520,
+  height: 320,
+  margins: { left: 56, right: 20, top: 44, bottom: 90 },
 });
+`
 
-await db.updateTable({
-  tableName: 'buildings',
-  data: enriched,
-  strategy: 'replace',
-});
-```
-
-Use this pattern when later queries, joins, or views should reuse the new property.
-
-## Render analysis → thematic map
-
-The render pipeline often ends in the same thematic rendering workflow as the GPGPU pipeline.
-
-```ts
-const roadsWithSky = await compute.renderPipeline({
-  layers: [{ id: 'buildings', collection: buildings, type: 'buildings' }],
-  viewpoints: { collection: roads, sampling: { directions: 1 } },
-  aggregation: { type: 'classes', includeBackground: true, backgroundLayerType: 'sky' },
-});
-
-const enrichedRoads = {
-  ...roadsWithSky,
-  features: roadsWithSky.features.map((feature) => ({
-    ...feature,
-    properties: {
-      ...feature.properties,
-      compute: {
-        ...(feature.properties?.compute ?? {}),
-        skyViewFactor: Number(feature.properties?.compute?.render?.classes?.sky ?? 0),
-      },
+const linkedComputeGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_neighs.geojson',
+      outputTableName: 'neighborhoods',
+      coordinateFormat: 'EPSG:4326',
     },
-  })),
-};
+  ],
+  compute: [
+    {
+      dataRef: 'neighborhoods',
+      attributes: { area: 'shape_area', perimeter: 'shape_leng' },
+      outputColumnName: 'compactness',
+      wgslFunction: 'return (4.0 * 3.1415927 * area) / (perimeter * perimeter);',
+    },
+  ],
+  map: {
+    layerRefs: [
+      {
+        dataRef: 'neighborhoods',
+        getFnv: 'compute.compactness',
+        colorMapInterpolator: 'interpolateBlues',
+        legend: true,
+      },
+    ],
+  },
+  plot: {
+    dataRef: 'neighborhoods',
+    mark: 'bar',
+    axis: ['ntaname', 'compute.compactness'],
+    title: 'Compactness by neighborhood',
+    width: 640,
+    height: 320,
+  },
+  layout: { type: 'vertical', gap: 12 },
+}`
 
-map.updateThematic('roads', {
-  collection: enrichedRoads,
-  property: 'properties.compute.skyViewFactor',
-});
-map.updateRenderInfo('roads', { isColorMap: true });
-```
+const linkedComputePython = `import pyautark as ak
 
-Use this pattern for sky exposure, visible green share, water visibility, and similar metrics.
+neighborhoods = ak.GeoJSON("neighborhoods", url="/data/mnt_neighs.geojson", coordinate_format="EPSG:4326")
 
-## Click selection → focused render analysis
+compactness = ak.Compute.gpgpu(
+    source=neighborhoods,
+    variable_mapping={"area": "shape_area", "perimeter": "shape_leng"},
+    result_field="compactness",
+    wgsl_body="return (4.0 * 3.1415927 * area) / (perimeter * perimeter);",
+)
 
-Interactive workflows often start with a picked feature and then launch a targeted render analysis.
+spec = ak.Spec(
+    data=[neighborhoods],
+    transforms=[compactness],
+    views=[
+        ak.Map(
+            layers=[
+                ak.Layer(neighborhoods).encode(
+                    color=ak.field("compute.compactness", ak.Scale(scheme="blues"))
+                )
+            ]
+        ),
+        ak.Barchart(
+            source=neighborhoods,
+            x="ntaname",
+            y="compute.compactness",
+            title="Compactness by neighborhood",
+            width=640,
+            height=320,
+        ),
+    ],
+    layout=ak.Layout(type="vertical", gap=12),
+)
+spec.widget()
+`
+</script>
 
-A common pattern is:
+<style scoped>
+.package-page :is(p, li, .custom-block p, .custom-block li, h1, h2, h3, h4, h5, h6) {
+  text-align: justify;
+}
 
-1. enable clicking on buildings with `isClick: true`;
-2. listen for `MapEvent.CLICK`;
-3. derive viewpoints from the selected building;
-4. run `renderPipeline()` for that local scene;
-5. update a thematic overlay, mesh, or linked panel.
+.package-page table th:first-child,
+.package-page table td:first-child {
+  width: 24%;
+  white-space: nowrap;
+}
+</style>
 
-This is the pattern used by the gallery examples for building visibility and window-based view scoring.
+<div class="package-page">
 
-## Compute + plot or linked views
+# Patterns
 
-Because both pipelines write results back into GeoJSON properties, the enriched collection can also feed charts, tables, or linked selection views.
+GPU computation is strongest when combined with DuckDB queries, thematic maps, and linked plots. This page covers the most common end-to-end pipelines.
 
-Typical flow:
+## Compute → write back → SQL query
 
-1. compute a metric with `autk-compute`;
-2. store or keep the enriched collection in memory;
-3. send it to `autk-map` for spatial display;
-4. send the same data to `autk-plot` for charts or summaries.
+When a derived metric should feed downstream SQL queries, spatial joins, or heatmaps, write the computed collection back into DuckDB.
 
-## Notes
+<ClientOnly>
+  <CodePlayground :code="writeBackCode" :grammar-spec="writeBackGrammar" out="console" :auto-run="false" />
+</ClientOnly>
 
-- `autk-compute` is strongest when it is part of a larger `db → compute → map/plot` workflow.
-- `gpgpuPipeline()` is usually best for attribute-derived metrics.
-- `renderPipeline()` is usually best for visibility and scene-based metrics.
-- For very small datasets, plain JavaScript may still be faster than GPU dispatch.
+<ApiOnly mode="js">
+
+In `autark`, call `db.updateTable({ tableName, strategy: 'replace', data: enriched })` after `gpgpuPipeline()` or `renderPipeline()`, then query `properties->'compute'->>'<field>'` with `db.rawQuery()` or `db.spatialQuery()`.
+
+</ApiOnly>
+
+<ApiOnly mode="grammar">
+
+In `autk-grammar`, set `writeBack: true` on the compute pass and `after: 'compute'` on any downstream `sql`, `join`, `heatmap`, `update`, or `drop` data source that reads the computed result.
+
+</ApiOnly>
+
+<ApiOnly mode="python">
+
+:::info pyautark support
+Post-compute SQL queries (`after: 'compute'` + `writeBack: true`) are currently available in `autark` and `autk-grammar` and will be added to `pyautark` in a future release.
+:::
+
+</ApiOnly>
+
+## Compute → map and plot
+
+Because both GPU pipelines write results into `feature.properties.compute`, the same enriched table can drive a thematic map and a chart side by side.
+
+<ClientOnly>
+  <CodePlayground
+    :code="linkedComputeCode"
+    :grammar-spec="linkedComputeGrammar"
+    :python-code="linkedComputePython"
+    out="dom"
+    :auto-run="false"
+    :canvas-height="360"
+    :mounts="[{ name: 'plot', height: 340 }]"
+  />
+</ClientOnly>
+
+<ApiOnly mode="grammar">
+
+## Shorthand urban passes
+
+In addition to custom WGSL (`gpgpu`) and `render` passes, `autk-grammar` provides two built-in compute passes for common urban geometry workflows.
+
+| Pass | Required options | Output |
+|---|---|---|
+| `type: 'windows'` | `dataRef`, `outputTableName`, optional `floors` | Point table of generated building facade windows. |
+| `type: 'clusters'` | `dataRef`, `outputColumnName` (or `outputTableName`) | Connected-component cluster IDs for touching buildings. |
+
+Both passes accept `writeBack: true` when downstream `after: 'compute'` SQL or join steps need to query the generated windows or cluster IDs.
+
+</ApiOnly>
+
+## Selection → focused render analysis
+
+Interactive apps often start from a picked building and launch a local render analysis (for example, evaluating views from every window of the selected building or checking building-to-building visibility). See the live gallery examples [Calculate a view score](/gallery/examples/a07) and [Analyze visibility](/gallery/examples/a08) for complete interactive implementations.
+
+</div>

@@ -63,6 +63,7 @@ const guideSections = [
             { text: 'Series and Annotations', link: '/autk-plot/series-and-annotations' },
             { text: 'Transformations', link: '/autk-plot/transformations' },
             { text: 'Interactivity', link: '/autk-plot/interactivity' },
+            { text: 'Composing Views', link: '/autk-plot/composing-views' },
             { text: 'Extending', link: '/autk-plot/extending' },
         ],
     },

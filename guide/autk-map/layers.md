@@ -437,6 +437,12 @@ One logical building is represented by **one feature** whose canonical geometry 
 
 Common building attributes are inherited by parts, while part-specific height or level tags override them. Parts without height metadata are skipped by default unless `buildingsZeroHeight: true` is enabled (`loadConfig` in `autark` or on a `layerRefs` entry in `autk-grammar`). [`normalizeBuildingFeature()`](/api/autk-core/functions/normalizeBuildingFeature) also wraps a single polygon in a `GeometryCollection` without unioning footprints or cloning coordinates. Each part must carry a valid `geometryIndex`; duplicate or out-of-range indices and nested geometry collections are rejected.
 
+<ApiOnly mode="grammar">
+
+To render each retained OSM building element separately instead of consolidated building features, set `osmElements: true` on the `map.layerRefs` entry.
+
+</ApiOnly>
+
 For per-layer line widths, point radii, opacity, and borders, see [Layer render state](./styling#layer-render-state).
 
 ## Vector layers

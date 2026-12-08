@@ -3,29 +3,175 @@ package: autk-compute
 title: Overview
 ---
 
+<script setup>
+const gpgpuCode = `
+import { AutkComputeEngine } from '@urban-toolkit/autk-compute';
+import { AutkDb } from '@urban-toolkit/autk-db';
+
+const db = new AutkDb();
+await db.init();
+await db.loadGeojson({
+  geojsonFileUrl: '/data/mnt_neighs.geojson',
+  outputTableName: 'neighborhoods',
+});
+
+const compute = new AutkComputeEngine();
+const result = await compute.gpgpuPipeline({
+  collection: await db.getLayer('neighborhoods'),
+  variableMapping: { area: 'shape_area', perimeter: 'shape_leng' },
+  resultField: 'compactness',
+  wgslBody: 'return (4.0 * 3.1415927 * area) / (perimeter * perimeter);',
+});
+
+console.log('neighborhoods: ' + result.features.length + ' features');
+console.log(result.features.slice(0, 3).map((f) => f.properties));
+`
+
+const gpgpuGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_neighs.geojson',
+      outputTableName: 'neighborhoods',
+      coordinateFormat: 'EPSG:4326',
+    },
+  ],
+  compute: [
+    {
+      dataRef: 'neighborhoods',
+      attributes: { area: 'shape_area', perimeter: 'shape_leng' },
+      outputColumnName: 'compactness',
+      wgslFunction: 'return (4.0 * 3.1415927 * area) / (perimeter * perimeter);',
+    },
+  ],
+}`
+
+const gpgpuPython = `import pyautark as ak
+
+neighborhoods = ak.GeoJSON("neighborhoods", url="/data/mnt_neighs.geojson", coordinate_format="EPSG:4326")
+
+spec = ak.Spec(
+    data=[neighborhoods],
+    transforms=[
+        ak.Compute.gpgpu(
+            source=neighborhoods,
+            variable_mapping={"area": "shape_area", "perimeter": "shape_leng"},
+            result_field="compactness",
+            wgsl_body="return (4.0 * 3.1415927 * area) / (perimeter * perimeter);",
+        )
+    ],
+    views=[ak.Map(layers=[ak.Layer(neighborhoods)])],
+)
+spec.widget()
+`
+
+const renderCode = `
+import { AutkComputeEngine } from '@urban-toolkit/autk-compute';
+import { AutkDb } from '@urban-toolkit/autk-db';
+
+const db = new AutkDb();
+await db.init();
+await db.loadOsm({
+  pbfFileUrl: '/data/lower_mnt.osm.pbf',
+  outputTableName: 'mnt',
+  queryArea: { bbox: [-74.015, 40.703, -74.003, 40.713] },
+  autoLoadLayers: { layers: ['surface', 'roads', 'buildings'] },
+});
+
+const roads = await db.getLayer('mnt_roads');
+const buildings = await db.getLayer('mnt_buildings');
+
+const compute = new AutkComputeEngine();
+const sky = await compute.renderPipeline({
+  layers: [{ id: 'buildings', collection: buildings, type: 'buildings' }],
+  viewpoints: { collection: roads, sampling: { directions: 1 } },
+  aggregation: { type: 'classes', includeBackground: true, backgroundLayerType: 'sky' },
+  tileSize: 64,
+});
+
+for (const { name } of db.getLayersMetadata()) {
+  const fc = await db.getLayer(name);
+  console.log(name + ': ' + fc.features.length + ' features');
+  console.log(fc.features.slice(0, 3).map((f) => f.properties));
+}
+console.log('sky: ' + sky.features.length + ' features');
+console.log(sky.features.slice(0, 3).map((f) => f.properties));
+`
+
+const renderGrammar = `{
+  data: [
+    {
+      type: 'osm',
+      pbfFileUrl: '/data/lower_mnt.osm.pbf',
+      outputTableName: 'mnt',
+      queryArea: { bbox: [-74.015, 40.703, -74.003, 40.713] },
+      autoLoadLayers: { layers: ['surface', 'roads', 'buildings'] },
+    },
+  ],
+  compute: [
+    {
+      type: 'render',
+      outputTableName: 'sky',
+      layers: [{ id: 'buildings', dataRef: 'mnt_buildings', type: 'buildings' }],
+      viewpoints: { dataRef: 'mnt_roads', sampling: { directions: 1 } },
+      aggregation: { type: 'classes', includeBackground: true, backgroundLayerType: 'sky' },
+      tileSize: 64,
+    },
+  ],
+}`
+
+const renderPython = `import pyautark as ak
+
+osm = ak.OSM(
+    "mnt",
+    bbox=(-74.015, 40.703, -74.003, 40.713),
+    layers=["surface", "roads", "buildings"],
+    source="pbf",
+    pbf_file_url="/data/lower_mnt.osm.pbf",
+)
+
+sky = ak.Compute.render(
+    output="sky",
+    layers=[{"id": "buildings", "source": "mnt_buildings", "type": "buildings"}],
+    viewpoints={"source": "mnt_roads", "sampling": {"directions": 1}},
+    aggregation={"type": "classes", "includeBackground": True, "backgroundLayerType": "sky"},
+    tile_size=64,
+)
+
+spec = ak.Spec(
+    data=[osm],
+    transforms=[sky],
+    views=[ak.Map(layers=[ak.Layer("sky")])],
+)
+spec.widget()
+`
+</script>
+
+<style scoped>
+.package-page :is(p, li, .custom-block p, .custom-block li, h1, h2, h3, h4, h5, h6) {
+  text-align: justify;
+}
+
+.package-page table th:first-child,
+.package-page table td:first-child {
+  width: 26%;
+  white-space: nowrap;
+}
+</style>
+
+<div class="package-page">
+
 <h1 id="autk-compute" class="package-title">autk-compute <PackageBadge pkg="autk-compute" color="10b981" /></h1>
 
-`autk-compute` is Autark's GPU analysis module. It runs computations in the browser on GeoJSON feature collections, and stores the results in `feature.properties.compute`.
+Autark runs GPU-accelerated urban analyses directly in the browser with [WebGPU](https://webgpu.org/), storing derived results under `feature.properties.compute` so they flow straight into thematic maps, charts, or DuckDB tables.
 
-**Key capabilities:**
+**Key capabilities**
 
-- Run **custom WGSL** over every feature in parallel, with scalars, per-feature arrays, matrices, and global uniforms as inputs.
-- Bind each feature's **geometry** — points, lines, polygons, and their components — and read it topologically, so edges are never invented between separate parts.
-- Derive one or several **result columns** per feature with a single dispatch.
-- Analyze a **scene**, not just attributes: sky exposure, shadows, visibility, view scores, and any visibility-style rule you write.
-- Choose **viewpoints** (centroids, building windows) and **aggregation** (classes or objects) per run.
-- Write results into `properties.compute`, ready for a thematic map, a chart, or another database table.
-
-## The two pipelines
-
-The package supports two complementary pipelines:
-
-| Pipeline | What it does | Typical output |
-|---|---|---|
-| `gpgpuPipeline()` | Runs a custom WGSL expression over every feature attribute in parallel | New scalar or multi-column properties |
-| `renderPipeline()` | Renders a scene from sampled viewpoints and aggregates what each viewpoint can see | Visibility, sky exposure, class shares, object scores |
-
-In a typical workflow, `autk-db` loads the data, `autk-compute` derives new metrics, and `autk-map` or `autk-plot` displays the result.
+- Run **custom WGSL** over every feature in parallel with scalars, per-feature arrays, matrices, and global uniforms.
+- Bind feature **geometry** (points, lines, polygons, and their components) topologically without inventing edges between separate parts.
+- Derive one or multiple **result columns** per feature in a single GPU dispatch.
+- Analyze a **3D scene** from sampled viewpoints for sky exposure, shadows, visibility, and view scores.
+- Choose **viewpoint sampling** (centroids or building windows) and **aggregation** (by class or by object) per run.
 
 ## Package installation
 
@@ -58,102 +204,50 @@ pip install "pyautark[desktop]"     # Native desktop window (pywebview)
   </template>
 </ApiTabs>
 
-## Initialization
+## The two pipelines
 
-GPU compute passes run directly in WebGPU and attach derived metrics to your feature collections or write new tables.
+GPU computation is organized around two complementary pipelines.
 
-<ApiTabs>
-  <template #js>
+| Pipeline | What it does | Typical output |
+|---|---|---|
+| **Property computation** | Runs a custom WGSL expression over every feature in parallel | New scalar or multi-column properties under `properties.compute` |
+| **Render analysis** | Renders a 3D scene from sampled viewpoints and aggregates what each viewpoint sees | Visibility, sky exposure, class shares, and object scores under `properties.compute.render` |
 
-```ts
-import { AutkComputeEngine } from '@urban-toolkit/autk-compute';
+<ApiOnly mode="grammar">
 
-const compute = new AutkComputeEngine();
-await compute.gpgpuPipeline(...);
-await compute.renderPipeline(...);
-```
+In addition to `gpgpu` and `render` passes, `autk-grammar` also includes shorthand `type: 'windows'` (generate building window points) and `type: 'clusters'` (group touching buildings) compute passes.
 
-  </template>
-  <template #grammar>
-
-```ts
-const spec = {
-  data: [/* ... */],
-  compute: [
-    // Property pass (WGSL) or render pass (type: 'render')
-  ],
-}
-```
-
-  </template>
-  <template #python>
-
-```python
-import pyautark as ak
-
-spec = ak.Spec(
-    data=[...],
-    transforms=[
-        ak.Compute.gpgpu(...),
-        ak.Compute.render(...),
-    ],
-)
-```
-
-  </template>
-</ApiTabs>
-
-## What each pipeline returns
+</ApiOnly>
 
 ### Property computation
 
-`gpgpuPipeline()` returns a new `FeatureCollection` where each feature receives values under `properties.compute`.
+Property computation evaluates a WGSL body for every feature and writes the result under `properties.compute.<field>`.
 
-```ts
-const result = await compute.gpgpuPipeline({
-  collection,
-  variableMapping: { area: 'shape_area', perimeter: 'shape_leng' },
-  resultField: 'compactness',
-  wgslBody: 'return (4.0 * 3.1415927 * area) / (perimeter * perimeter);',
-});
-```
+<ClientOnly>
+  <CodePlayground :code="gpgpuCode" :grammar-spec="gpgpuGrammar" :python-code="gpgpuPython" out="console" :auto-run="false" />
+</ClientOnly>
 
 ### Render analysis
 
-`renderPipeline()` returns aggregated render metrics under `properties.compute.render`. With the default `centroid` strategy, these enrich a copy of the source viewpoints collection; `building-windows` returns a derived collection of window points instead. See [Output shape](./render-analysis#output-shape).
+Render analysis samples viewpoints across the scene and aggregates visible classes or objects into `properties.compute.render`. With the default `centroid` strategy, metrics enrich a copy of the viewpoints collection; `building-windows` produces a derived collection of window points instead (see [Output shape](./render-analysis#output-shape)).
 
-```ts
-const result = await compute.renderPipeline({
-  layers: [{ id: 'buildings', collection: buildings, type: 'buildings' }],
-  viewpoints: { collection: roads, sampling: { directions: 1 } },
-  aggregation: { type: 'classes', includeBackground: true, backgroundLayerType: 'sky' },
-});
-```
+<ClientOnly>
+  <CodePlayground :code="renderCode" :grammar-spec="renderGrammar" :python-code="renderPython" out="console" :auto-run="false" />
+</ClientOnly>
 
-## When to use autk-compute
+## When to use GPU compute
 
-Use `autk-compute` when you need **per-feature GPU processing** or **view-based analysis**. For simple filtering, grouping, joins, and aggregations, `autk-db` is usually the better first choice.
+Use GPU compute for **per-feature WGSL formulas** or **view-based 3D analysis**. For filtering, grouping, counting, and spatial joins, SQL and DuckDB in [autk-db](/autk-db/) are usually simpler and faster to write.
 
 | Scenario | Best tool |
 |---|---|
-| SQL filtering, grouping, counting, spatial joins | `autk-db` |
+| SQL filtering, grouping, counting, and spatial joins | `autk-db` |
 | Simple arithmetic already easy to express in SQL | `autk-db` |
-| Custom per-feature formulas over many features | `autk-compute.gpgpuPipeline()` |
-| Visibility, sky exposure, view quality, line-of-sight style metrics | `autk-compute.renderPipeline()` |
-
-## Common workflow
-
-1. Load GeoJSON, CSV, or OSM layers with `autk-db`
-2. Run GPU computation with `autk-compute`
-3. Send the result to `autk-map` for thematic rendering or interaction
-4. Optionally write the enriched data back into `autk-db`
-
-## User Guide {#guide}
-
-- [Property computation](./computing-properties) — derive per-feature values from attributes
-- [Render analysis](./render-analysis) — compute visibility-style metrics from sampled viewpoints
-- [Patterns](./patterns) — combine `autk-compute` with `autk-db`, `autk-map`, and interactive workflows
+| Custom per-feature formulas over many features or geometries | Property computation (GPGPU) |
+| Visibility, sky exposure, view quality, and line-of-sight metrics | Render analysis |
 
 ---
 
 [API Reference →](/api/autk-compute/globals)
+
+</div>

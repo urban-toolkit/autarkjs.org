@@ -282,9 +282,14 @@ Set `isPick: true` on a `map.layerRefs` entry to allow interactive double-click 
 
 <ApiOnly mode="python">
 
-:::info pyautark support
-Interactive click selection on standalone maps is wired through `ak.point()` and `ak.Link()` when linking a map to a plot, and selected IDs are exposed on the Jupyter widget's `w.picked` trait.
-:::
+In Jupyter notebooks, `spec.widget()` exposes reactive traits for inspecting and driving map interactions directly from Python.
+
+```python
+w = spec.widget()
+w.observe(lambda change: print("Picked:", change["new"]), names=["picked"])
+w.hidden = {"neighborhoods": [0, 3]}
+w.feature_tooltip = {"neighborhoods": ["ntaname", "shape_area"]}
+```
 
 </ApiOnly>
 
@@ -393,6 +398,19 @@ Configure the initial camera on a `map` entry using `camera`.
 | `pitch` | `number` | Tilt from straight down in degrees (`0` to `< 90`). |
 | `bearing` | `number` | Compass heading in degrees clockwise from north (`0`–`360`). |
 | `motion` | `CameraMotionStep[]` | Optional sequential camera tour played after drawing. |
+
+Pass `motion` to animate the camera through a sequence of viewpoints after the map draws, and inspect or cancel active playback via `grammar.tours`.
+
+```js
+camera: {
+  pitch: 45,
+  zoom: 14,
+  motion: [
+    { bearing: 90, pitch: 55, seconds: 4 },
+    { center: [-74.011, 40.708], zoom: 15, bearing: 180, seconds: 5 },
+  ],
+}
+```
 
 </ApiOnly>
 
