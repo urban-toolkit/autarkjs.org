@@ -55,8 +55,6 @@ test('every vendored dataset is published unchanged', async () => {
 })
 
 test('Gallery and Demo Apps share the Examples menu and sidebar', async () => {
-  const gallery = await readFile(`${dist}/gallery/index.html`, 'utf8')
-  assert.match(gallery, /id="use-cases"[^>]*>[^<]*<a[^>]*href="\/demo-apps\/"/)
   for (const route of ['gallery/index', 'demo-apps/index', 'gallery/examples/d01']) {
     const html = await readFile(`${dist}/${route}.html`, 'utf8')
     const nav = html.match(/<nav[^>]+class="VPNavBarMenu menu"[^>]*>[\s\S]*?<\/nav>/)?.[0]

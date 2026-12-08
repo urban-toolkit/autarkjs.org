@@ -6,117 +6,116 @@ title: Overview
 ---
 
 <script setup>
+const basicCode = `
+import { AutkPlot } from '@urban-toolkit/autk-plot';
+
+const geojson = await fetch('/data/mnt_neighs_proj.geojson').then((res) => res.json());
+
+new AutkPlot(plot, {
+  type: 'scatterplot',
+  collection: geojson,
+  attributes: { axis: ['shape_leng', 'shape_area'] },
+  labels: {
+    axis: ['Perimeter', 'Area'],
+    title: 'Neighborhood area vs perimeter',
+  },
+  width: plot.clientWidth || 640,
+  height: 380,
+  margins: { left: 64, right: 30, top: 50, bottom: 56 },
+});
+`
+
+const basicGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      outputTableName: 'neighborhoods',
+      geojsonFileUrl: '/data/mnt_neighs.geojson',
+      coordinateFormat: 'EPSG:4326',
+    },
+  ],
+  plot: {
+    dataRef: 'neighborhoods',
+    mark: 'scatter',
+    axis: ['shape_leng', 'shape_area'],
+    axisLabels: ['Perimeter', 'Area'],
+    title: 'Neighborhood area vs perimeter',
+    width: 640,
+    height: 380,
+  },
+}`
+
+const basicPython = `import pyautark as ak
+
+neighborhoods = ak.GeoJSON("neighborhoods", url="/data/mnt_neighs.geojson", coordinate_format="EPSG:4326")
+
+spec = ak.Spec(
+    data=[neighborhoods],
+    views=[
+        ak.Scatterplot(
+            source=neighborhoods,
+            x="shape_leng",
+            y="shape_area",
+            title="Neighborhood area vs perimeter",
+            width=640,
+            height=380,
+        )
+    ],
+)
+spec.widget()
+`
+
 const linkedCode = `
-import { AutkMap, MapEvent } from '@urban-toolkit/autk-map'
-import { AutkPlot, PlotEvent } from '@urban-toolkit/autk-plot'
+import { AutkMap, MapEvent } from '@urban-toolkit/autk-map';
+import { AutkPlot, PlotEvent } from '@urban-toolkit/autk-plot';
 
-setStatus('Loading neighborhood dataset...')
-const geojson = await fetch('/data/mnt_neighs_proj.geojson').then((res) => res.json())
+const geojson = await fetch('/data/mnt_neighs_proj.geojson').then((res) => res.json());
 
-setStatus('Initializing map...')
-const map = new AutkMap(canvas)
-await map.init()
-map.loadCollection('neighborhoods', { collection: geojson })
-map.updateRenderInfo('neighborhoods', { isClick: true, isHover: true })
-map.draw()
+const map = new AutkMap(canvas);
+await map.init();
+map.loadCollection('neighborhoods', { collection: geojson });
+map.updateRenderInfo('neighborhoods', { isClick: true, isHover: true });
+map.draw();
 
-setStatus('Initializing chart...')
 const chart = new AutkPlot(plot, {
   type: 'barchart',
   collection: geojson,
   attributes: { axis: ['shape_area', '@transform'] },
   labels: {
     axis: ['Area range', 'Neighborhood count'],
-    title: 'Neighborhood area histogram',
+    title: 'Neighborhood area distribution',
   },
   transform: {
     preset: 'binning-1d',
-    options: { bins: 12, reducer: 'count' },
+    options: { bins: 8, reducer: 'count' },
   },
-  width: plot.clientWidth || 900,
-  height: 420,
+  width: plot.clientWidth || 640,
+  height: 360,
   margins: { left: 56, right: 20, top: 50, bottom: 64 },
   events: [PlotEvent.CLICK, PlotEvent.BRUSH_X, PlotEvent.HOVER],
-})
+});
 
-clearStatus()
-
-// Map → plot: keep the map selection mirrored in the chart.
 map.events.on(MapEvent.CLICK, ({ selection }) => {
-  chart.setSelection(selection)
-})
+  chart.setSelection(selection);
+});
 
-// Map → plot: hover is transient and never changes the selection.
 map.events.on(MapEvent.HOVER, ({ selection, source }) => {
-  if (source === 'pointer') chart.setHover(selection)
-})
+  if (source === 'pointer') chart.setHover(selection);
+});
 
-// Plot → map: click and brush share the same component ids.
 chart.events.on(PlotEvent.CLICK, ({ selection }) => {
-  map.setSelection('neighborhoods', selection)
-})
+  map.setSelection('neighborhoods', selection);
+});
 
 chart.events.on(PlotEvent.BRUSH_X, ({ selection }) => {
-  map.setSelection('neighborhoods', selection)
-})
+  map.setSelection('neighborhoods', selection);
+});
 
-// Plot → map: hovering a bar previews its neighborhoods.
 chart.events.on(PlotEvent.HOVER, ({ selection }) => {
-  map.setHover('neighborhoods', selection)
-})
-`
-const numericColorCode = `
-import { AutkPlot } from '@urban-toolkit/autk-plot';
-import { ColorMapDomainStrategy, ColorMapInterpolator } from '@urban-toolkit/autk-core';
-
-const neighborhoods = await fetch('/data/mnt_neighs_proj.geojson').then(res => res.json());
-const numericPlot = new AutkPlot(plot, {
-  type: 'scatterplot',
-  collection: neighborhoods,
-  attributes: { axis: ['shape_area', 'shape_leng'], color: 'shape_area' },
-  style: {
-    colorMap: {
-      interpolator: ColorMapInterpolator.SEQ_BLUES,
-      domainSpec: { type: ColorMapDomainStrategy.USER, params: [0, 40000000] },
-    },
-  },
-  ticks: { x: { format: '~s' }, y: { format: ',.0f' } },
-  width: plot.clientWidth || 800, height: 400,
+  map.setHover('neighborhoods', selection);
 });
-numericPlot.draw();
-// Apply the initial unselected color state.
-numericPlot.setSelection([]);
 `
 
-const categoricalColorCode = `
-import { AutkPlot } from '@urban-toolkit/autk-plot';
-import { ColorMapDomainStrategy, ColorMapInterpolator } from '@urban-toolkit/autk-core';
-
-const neighborhoods = await fetch('/data/mnt_neighs_proj.geojson').then(res => res.json());
-// Derived categories make the sample self-contained; use your own classifications in production.
-const categories = ['residential', 'commercial', 'mixed'];
-const categorizedNeighborhoods = {
-  ...neighborhoods,
-  features: neighborhoods.features.map((feature, index) => ({
-    ...feature, properties: { ...feature.properties, category: categories[index % categories.length] },
-  })),
-};
-const categoricalPlot = new AutkPlot(plot, {
-  type: 'scatterplot',
-  collection: categorizedNeighborhoods,
-  attributes: { axis: ['shape_area', 'shape_leng'], color: 'category' },
-  style: {
-    colorMap: {
-      interpolator: ColorMapInterpolator.CAT_OBSERVABLE10,
-      domainSpec: { type: ColorMapDomainStrategy.USER, params: categories },
-    },
-  },
-  width: plot.clientWidth || 800, height: 400,
-});
-categoricalPlot.draw();
-// Apply the initial unselected color state.
-categoricalPlot.setSelection([]);
-`
 const linkedGrammar = `{
   data: [
     {
@@ -135,13 +134,15 @@ const linkedGrammar = `{
     dataRef: 'neighborhoods',
     mark: 'bar',
     axis: ['shape_area', '@transform'],
+    axisLabels: ['Area range', 'Neighborhood count'],
     transform: { preset: 'binning-1d', options: { bins: 8, reducer: 'count' } },
     title: 'Neighborhood area distribution',
-    width: 600,
-    events: ['brush'],
+    width: 640,
+    height: 360,
+    events: ['brushX', 'click'],
   },
-  links: [{ from: 'area_hist', to: 'map1', layer: 'neighborhoods' }],
-  layout: { type: 'vertical' },
+  links: [{ source: 'area_hist', target: 'map1', layer: 'neighborhoods' }],
+  layout: { type: 'vertical', gap: 12 },
 }`
 
 const linkedPython = `import pyautark as ak
@@ -153,29 +154,186 @@ spec = ak.Spec(
     data=[neighborhoods],
     views=[
         ak.Map(layers=[ak.Layer(neighborhoods, id="neighborhoods_layer")]),
-        ak.Histogram(source=neighborhoods, x="shape_area", bins=8, selection=brush),
+        ak.Histogram(
+            source=neighborhoods,
+            x="shape_area",
+            bins=8,
+            title="Neighborhood area distribution",
+            width=640,
+            height=360,
+            selection=brush,
+        ),
     ],
     links=[ak.Link(brush, target="neighborhoods_layer")],
-    layout=ak.Layout(type="vertical"),
+    layout=ak.Layout(type="vertical", gap=12),
 )
 spec.widget()
 `
+
+const numericColorCode = `
+import { AutkPlot } from '@urban-toolkit/autk-plot';
+import { ColorMapDomainStrategy, ColorMapInterpolator } from '@urban-toolkit/autk-core';
+
+const neighborhoods = await fetch('/data/mnt_neighs_proj.geojson').then((res) => res.json());
+const numericPlot = new AutkPlot(plot, {
+  type: 'scatterplot',
+  collection: neighborhoods,
+  attributes: { axis: ['shape_area', 'shape_leng'], color: 'shape_area' },
+  labels: { axis: ['Area', 'Perimeter'], title: 'Colored by area' },
+  style: {
+    colorMap: {
+      interpolator: ColorMapInterpolator.SEQ_BLUES,
+      domainSpec: { type: ColorMapDomainStrategy.USER, params: [0, 40000000] },
+    },
+  },
+  ticks: { x: { format: '~s' }, y: { format: ',.0f' } },
+  width: 640,
+  height: 380,
+});
+numericPlot.setSelection([]);
+`
+
+const numericColorGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_neighs.geojson',
+      outputTableName: 'neighborhoods',
+      coordinateFormat: 'EPSG:4326',
+    },
+  ],
+  plot: {
+    dataRef: 'neighborhoods',
+    mark: 'scatter',
+    axis: ['shape_area', 'shape_leng'],
+    axisLabels: ['Area', 'Perimeter'],
+    color: 'shape_area',
+    colorMapInterpolator: 'interpolateBlues',
+    colorMapRange: [0, 40000000],
+    tickFormats: ['~s', ',.0f'],
+    title: 'Colored by area',
+    width: 640,
+    height: 380,
+  },
+}`
+
+const categoricalColorCode = `
+import { AutkPlot } from '@urban-toolkit/autk-plot';
+import { ColorMapDomainStrategy, ColorMapInterpolator } from '@urban-toolkit/autk-core';
+
+const neighborhoods = await fetch('/data/mnt_neighs_proj.geojson').then((res) => res.json());
+const districts = ['MN01', 'MN02', 'MN03', 'MN04', 'MN05'];
+
+const categoricalPlot = new AutkPlot(plot, {
+  type: 'scatterplot',
+  collection: neighborhoods,
+  attributes: { axis: ['shape_area', 'shape_leng'], color: 'cdta2020' },
+  labels: { axis: ['Area', 'Perimeter'], title: 'Colored by community district' },
+  style: {
+    colorMap: {
+      interpolator: ColorMapInterpolator.CAT_OBSERVABLE10,
+      domainSpec: { type: ColorMapDomainStrategy.USER, params: districts },
+    },
+  },
+  width: 640,
+  height: 380,
+});
+categoricalPlot.setSelection([]);
+`
+
+const categoricalColorGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_neighs.geojson',
+      outputTableName: 'neighborhoods',
+      coordinateFormat: 'EPSG:4326',
+    },
+  ],
+  plot: {
+    dataRef: 'neighborhoods',
+    mark: 'scatter',
+    axis: ['shape_area', 'shape_leng'],
+    axisLabels: ['Area', 'Perimeter'],
+    color: 'cdta2020',
+    categoricalColorMapInterpolator: 'schemeObservable10',
+    colorMapDomain: ['MN01', 'MN02', 'MN03', 'MN04', 'MN05'],
+    title: 'Colored by community district',
+    width: 640,
+    height: 380,
+  },
+}`
+
+const filterTopKCode = `
+import { AutkPlot } from '@urban-toolkit/autk-plot';
+
+const geojson = await fetch('/data/mnt_neighs_proj.geojson').then((res) => res.json());
+const numeric = {
+  ...geojson,
+  features: geojson.features.map((f) => ({
+    ...f,
+    properties: { ...f.properties, area_km2: Number(f.properties.shape_area) / 1e7 },
+  })),
+};
+
+new AutkPlot(plot, {
+  type: 'barchart',
+  collection: numeric,
+  attributes: { axis: ['ntaname', 'area_km2'] },
+  labels: { axis: ['Neighborhood', 'Area (scaled)'], title: 'Top 8 neighborhoods by area' },
+  filter: { attribute: 'area_km2', op: '>', value: 0 },
+  topK: { k: 8, others: true },
+  width: plot.clientWidth || 640,
+  height: 380,
+  margins: { left: 56, right: 20, top: 50, bottom: 96 },
+});
+`
+
+const manualScalesCode = `
+import { AutkPlot } from '@urban-toolkit/autk-plot';
+
+const geojson = await fetch('/data/mnt_neighs_proj.geojson').then((res) => res.json());
+
+new AutkPlot(plot, {
+  type: 'scatterplot',
+  collection: geojson,
+  attributes: { axis: ['shape_leng', 'shape_area'] },
+  labels: {
+    axis: ['Perimeter (0 to 50k)', 'Area (0 to 40M)'],
+    title: 'Fixed comparison window',
+  },
+  scales: {
+    x: { domain: [0, 50000] },
+    y: { domain: [0, 40000000] },
+  },
+  width: 640,
+  height: 380,
+  margins: { left: 64, right: 30, top: 50, bottom: 56 },
+});
+`
 </script>
+
+<style scoped>
+.package-page :is(p, li, .custom-block p, .custom-block li, h1, h2, h3, h4, h5, h6) {
+  text-align: justify;
+}
+</style>
+
+<div class="package-page">
 
 <h1 id="autk-plot" class="package-title">autk-plot <PackageBadge pkg="autk-plot" color="8b5cf6" /></h1>
 
-`autk-plot` is a D3-based chart library that takes a GeoJSON `FeatureCollection` as input and turns `feature.properties` into interactive charts. Because it shares the same data model as [`autk-db`](../autk-db/) and [`autk-map`](../autk-map/), it is straightforward to build coordinated visualizations where charts and maps selection stay in sync.
+`autk-plot` is a D3-based chart library that takes a GeoJSON `FeatureCollection` (or tabular query output) and turns `feature.properties` into interactive charts. Because it shares the same feature-index model as [`autk-db`](../autk-db/) and [`autk-map`](../autk-map/), chart selections and map highlights stay in sync with no separate data-frame conversion.
 
-The library is also extensible. Built-in plots and transforms are registered with the same public functions available to you, so a custom chart reuses the GeoJSON input, event model, selection mechanism, and provenance tracking. See [Extending autk-plot](./extending).
+The library is also extensible. Built-in plots and transforms are registered with the same public functions available to user code, so custom D3 charts inherit GeoJSON input, events, selection, and provenance tracking. See [Extending autk-plot](./extending).
 
-**Key capabilities:**
+**Key capabilities**
 
-- Draw one of **24 chart types** from a single constructor: scatter, bubble, hexbin, parallel coordinates, bar, stacked bar, line, area, box, violin, density, ECDF, calendar, heat matrix, table, pie, donut, treemap, sunburst, waffle, sankey, radar, chord, and Pareto.
-- Prepare data with **12 transform presets** — binning, box stats, density, flows, hierarchy, fold, and more — with reducers, time resolutions, filters, and top-K.
-- **Link views** both ways: click, hover, or brush in a chart and the map follows, with the share each feature contributes.
-- Read **brush extents** (pixels, numeric ranges, or category keys) and keep selections honest across aggregated and raw views through provenance.
-- Style with **custom color maps**, axis tick counts and formats, column formats, and margins; charts can also render statically.
-- **Extend it:** register your own D3 chart or transform with the same API.
+- Draw **24 chart types** from one unified interface: scatter, bubble, hexbin, parallel coordinates, bar, stacked bar, line, area, box, violin, density, ECDF, calendar, heat matrix, table, pie, donut, treemap, sunburst, waffle, sankey, radar, chord, and Pareto.
+- Prepare data with **12 transform presets** (binning, box stats, density, flows, hierarchy, fold, and more) with reducers, time resolutions, filters, and top-K.
+- **Link views** in both directions so clicks, hovers, and brushes in a chart highlight the matching features on a map, including partial shares for aggregated marks.
+- Style with **numeric and categorical color maps**, axis tick formats, custom domains, and margins.
+- **Extend** with custom D3 charts and transforms through the public registry.
 
 ## Installation
 
@@ -210,164 +368,102 @@ pip install "pyautark[desktop]"     # Native desktop window (pywebview)
 
 ## Basic usage
 
-Charts read attributes straight from GeoJSON feature properties with no separate data-frame abstraction.
-
-<ApiTabs>
-  <template #js>
-
-```typescript
-import { AutkPlot } from '@urban-toolkit/autk-plot';
-
-const plot = new AutkPlot(div, {
-  type: 'scatterplot',
-  collection: geojson,
-  attributes: { axis: ['shape_leng', 'shape_area'] },
-  labels: {
-    axis: ['Perimeter', 'Area'],
-    title: 'Neighborhood area vs perimeter',
-  },
-  width: 800,
-  height: 420,
-});
-```
-
-  </template>
-  <template #grammar>
-
-```ts
-const spec = {
-  data: [{ type: 'geojson', outputTableName: 'neighborhoods', geojsonFileUrl: '/data/mnt_neighs.geojson' }],
-  plot: {
-    dataRef: 'neighborhoods',
-    mark: 'scatter',
-    axis: ['shape_leng', 'shape_area'],
-    axisTitles: ['Perimeter', 'Area'],
-    title: 'Neighborhood area vs perimeter',
-    width: 600,
-  },
-}
-```
-
-  </template>
-  <template #python>
-
-```python
-import pyautark as ak
-
-neighborhoods = ak.GeoJSON("neighborhoods", url="/data/mnt_neighs.geojson")
-spec = ak.Spec(
-    data=[neighborhoods],
-    views=[
-        ak.Scatterplot(
-            source=neighborhoods,
-            x="shape_leng",
-            y="shape_area",
-            title="Neighborhood area vs perimeter",
-            width=600,
-        )
-    ],
-)
-```
-
-  </template>
-</ApiTabs>
-
-::: tip Property names are just strings
-`attributes.axis` accepts the property keys found in `feature.properties`. There is no data-frame abstraction — the chart reads directly from GeoJSON.
-:::
-
-## Linked map + plot example
-
-The example below loads the same neighborhood layer into a map and a histogram. The bars are created with a `binning-1d` transform; clicking or brushing a bin highlights every neighborhood that falls inside that area range on the map.
+Charts read attributes straight from `feature.properties` by key name.
 
 <ClientOnly>
-  <CodePlayground :code="linkedCode" :grammar-spec="linkedGrammar" :python-code="linkedPython" out="both" :auto-run="false" :canvas-height="500" :mounts="[{ name: 'plot', height: 420 }]" />
+  <CodePlayground :code="basicCode" :grammar-spec="basicGrammar" :python-code="basicPython" out="dom" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 400 }]" />
 </ClientOnly>
 
-## Common configuration
+## Linked map and plot
 
-| Option | Type | Description |
-|---|---|---|
-| `type` | `string` | Chart type: `scatterplot`, `parallel-coordinates`, `barchart`, `linechart`, `table`, `heatmatrix`. |
-| `collection` | `FeatureCollection` | Source GeoJSON. |
-| `attributes.axis` | `string[]` | Property names mapped to axes. |
-| `attributes.color` | `string` | Optional property mapped to the color channel. |
-| `attributes.series` | `string` | Groups scatter, bubble, bar, or reduced line rows on shared scales; mutually exclusive with `color`. |
-| `labels` | `object` | Human-readable axis labels and title. |
-| `margins` | `object` | Pixel margins around the drawing area. |
-| `width` / `height` | `number` (width also accepts `'auto'`) | Size in pixels; `width: 'auto'` follows the host width. |
-| `preserveBrushOnResize` | `boolean` | When `width: 'auto'` resizes a chart, proportionally scales an active brush instead of clearing it. |
-| `events` | `PlotEvent[]` | Events the plot should emit. |
-| `transform` | `object` | Optional pre-render transform such as sorting or binning. |
-| `style` | `object` | Per-plot appearance: `radius`, `barPadding`, `columnFormats`, and `colorMap` for both numeric and categorical values. |
-| `ticks` | `object` | Axis tick counts and D3 format strings: `ticks.x`, `ticks.y`, and `ticks.dimensions` for parallel coordinates. |
-| `scales` | `object` | Manual display domains for `x`, `y`, bubble `size`, or parallel-coordinate `dimensions`. |
-| `filter` | `object` | Keeps only rows meeting one or more conditions (`==`, `!=`, `>`, `>=`, `<`, `<=`, `in`, `not-in`). |
-| `topK` | `object` | Keeps the `k` largest rows, optionally gathering the rest in an “Others” row. |
-| `provenance` | `object` | `{ path: true }` shows how far a selection reaches at each stage; `{ highlight }` picks `boolean`, `subset`, or a custom preset. |
+This example loads the neighborhood layer into a map and a binned area histogram. Click or brush a bar to highlight every neighborhood inside that range on the map, or click a polygon on the map to highlight its bin in the chart.
 
-::: warning Categorical vs numeric axes
-Scatter plots and parallel coordinates require numeric axes. Bar charts expect a categorical first axis and a numeric second axis.
-:::
+<ClientOnly>
+  <CodePlayground :code="linkedCode" :grammar-spec="linkedGrammar" :python-code="linkedPython" out="dom" :auto-run="false" :canvas-height="380" :mounts="[{ name: 'plot', height: 380 }]" />
+</ClientOnly>
 
 ## Colors and axis formatting
 
-The color scale lives in [`style.colorMap`](/api/autk-plot/type-aliases/PlotConfig), which accepts the same object as `map.updateColorMap(layerId, { colorMap })`. Named interpolators handle numeric ramps and categorical schemes alike; `domainSpec` decides where the values fall. The chart reads the field from `attributes.color`, so there is no separate numeric or categorical palette option.
+Charts map a property to colors using either a numeric ramp or a categorical palette, and share the same domain strategies as [`autk-map`](../autk-map/thematic) so equal values receive identical colors across linked maps and charts.
+
+### Numeric color scale and tick formats
 
 <ClientOnly>
-  <CodePlayground :code="numericColorCode" out="dom" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 420 }]" />
+  <CodePlayground :code="numericColorCode" :grammar-spec="numericColorGrammar" out="dom" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 400 }]" />
 </ClientOnly>
 
-`ticks: { x: { format: '~s' }, y: { format: ',.0f' } }` formats axis labels: `~s` gives compact SI values and `,.0f` integers with thousands separators. These are [D3 format strings](https://d3js.org/d3-format), not JavaScript format expressions. On categorical and bucketed axes (`barchart`, `stackedbar`, `linechart`, `areachart`), `ticks.x.format` formats canonical numeric keys (such as `"3"` or `"2020"`) while preserving zero-padded or non-canonical identifiers (such as `"00501"` or `"3.0"`). Add `count` to request about a number of ticks; D3 may adjust it to keep tick values round. Table columns use `style.columnFormats`, and parallel coordinates use `ticks.dimensions`.
+<ApiOnly mode="js">
 
-`MIN_MAX` derives a numeric range from the data; `PERCENTILE` can limit it to percentile bounds such as `params: [5, 95]`. `USER` accepts explicit numeric bounds or category strings. Share the same numeric domain and interpolator across charts (or a thematic map) to keep equal values the same color.
+Configure `style.colorMap` with `interpolator` and `domainSpec` (`MIN_MAX`, `PERCENTILE` with `params: [5, 95]`, or `USER` with explicit bounds). Format axes with `ticks: { x: { format: '~s' }, y: { format: ',.0f' } }` using [D3 format strings](https://d3js.org/d3-format) (optional `count` suggests tick density). Use `style.columnFormats` for tables, `ticks.dimensions` for parallel coordinates, and `style.radius` (`0` hides point marks while keeping data brushable) for point-bearing charts.
 
-For a string property such as `category`, configure a categorical palette and an explicit category order:
+</ApiOnly>
+
+<ApiOnly mode="grammar">
+
+Set `color` with `colorMapInterpolator` (any `interpolate*` scheme, defaulting to `'interpolateReds'`), `colorMapRange: [low, high]` or `normalization: { mode: 'percentile', lowerPercentile, upperPercentile }`, and `tickFormats: [xFmt, yFmt]` (defaulting to `['~s', '~s']`). Use `markColor` and `highlightColor` (`'#rrggbb'`) to override the page-wide default and selection colors across all plots in a spec.
+
+</ApiOnly>
+
+<ApiOnly mode="python">
+
+:::info pyautark support
+`ak.Scatterplot(..., color="field_name")` colors points using the default palette. Custom plot color ramps, explicit domains, and D3 tick format strings are currently available in `autark` and `autk-grammar` and will be added to `pyautark` in a future release.
+:::
+
+</ApiOnly>
+
+### Categorical color scale
 
 <ClientOnly>
-  <CodePlayground :code="categoricalColorCode" out="dom" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 420 }]" />
+  <CodePlayground :code="categoricalColorCode" :grammar-spec="categoricalColorGrammar" out="dom" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 400 }]" />
 </ClientOnly>
 
-The named properties must exist in your collection. Reuse the same category domain in related views. See [`PlotConfig`](/api/autk-plot/type-aliases/PlotConfig) for all options.
+<ApiOnly mode="js">
 
-`style.radius` controls points on scatterplots, line/area charts, and other point-bearing built-ins. `0` hides point marks while keeping their data available to brushing and programmatic selection; hidden marks cannot be individually hit-tested. A negative or nonfinite radius uses the default. Bubble sizes still come from their size encoding.
+Supply a categorical interpolator (such as `ColorMapInterpolator.CAT_OBSERVABLE10`) and an ordered `USER` category list in `domainSpec.params`.
 
-## Comparing groups and adding references
+</ApiOnly>
 
-Use `attributes.series` to color groups on shared scales, draw grouped bars, or reduce one line per group. Add fixed lines, bands, points, means, centroids, or fitted lines with `plot.setAnnotations(list)`; clear them with `plot.setAnnotations([])`. Reference marks do not change selection or automatic domains.
+<ApiOnly mode="grammar">
 
-See [Series and annotations](./series-and-annotations) for runnable examples and [Manual scale domains](./chart-types#manual-scale-domains) to keep comparison windows consistent.
+Use `categoricalColorMapInterpolator` (any `scheme*` scheme, defaulting to `'schemeObservable10'`) and `colorMapDomain` to fix category order. Categories omitted from `colorMapDomain` render in the default `markColor`.
+
+</ApiOnly>
+
+## Manual scale domains
+
+Plots infer axis domains from the data by default. Override specific channels with `scales` when you need a fixed display window or a shared comparison scale across views.
+
+<ClientOnly>
+  <CodePlayground :code="manualScalesCode" out="dom" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 400 }]" />
+</ClientOnly>
+
+<ApiOnly :mode="['grammar', 'python']">
+
+:::info autk-grammar and pyautark support
+Manual axis scale domains (`scales`) are currently available in `autark` and will be added to `autk-grammar` and `pyautark` in a future release.
+:::
+
+</ApiOnly>
+
+Numeric domains require two finite, increasing bounds; marks outside the window are clipped visually without altering underlying statistics or provenance. Categorical domains take an ordered list of raw string keys (missing categories reserve empty slots; omitted categories are not drawn). For bubble charts, `scales.size.domain` must be nonnegative, and for parallel coordinates, configure `scales.dimensions[field].domain`.
 
 ## Filtering and top-K
 
-`filter` keeps only the source features that match every condition, before the transform runs. Each condition names a dot-path `attribute`, an operator (`==`, `!=`, `>`, `>=`, `<`, `<=`, `in`, or `not-in`), and a `value`. Ordering operators compare numbers; equality and membership compare strings. Excluded features have no image in the provenance graph, so a selection still points back to the right features.
+Pre-transform filtering keeps only source features matching one or more conditions (`==`, `!=`, `>`, `>=`, `<`, `<=`, `in`, `not-in`), while `topK` retains the `k` largest rendered rows after transforms (with `others: true` gathering the rest into an `"Others"` bar). Excluded rows leave no provenance entry, so selections still map back to exact source indices.
 
-`topK` keeps only the `k` rendered rows with the highest value of `attributes.axis[1]`, after the transform runs. It is supported by the bar, pie, and donut charts, and by user plots whose rows have a label and a value. `others: true` gathers the rest into an "Others" row instead of dropping them.
+<ClientOnly>
+  <CodePlayground :code="filterTopKCode" out="dom" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 400 }]" />
+</ClientOnly>
 
-```ts
-new AutkPlot(div, {
-  type: 'barchart',
-  collection,
-  attributes: { axis: ['name', 'value'] },
-  filter: { attribute: 'value', op: '>', value: 0 },
-  topK: { k: 10, others: true },
-})
-```
+<ApiOnly :mode="['grammar', 'python']">
 
-## Margins
+:::info autk-grammar and pyautark support
+Declarative `filter` and `topK` options on plots are currently available in `autark` and will be added to `autk-grammar` and `pyautark` in a future release. In `autk-grammar`, you can filter or limit rows up front with a `sql` data source.
+:::
 
-Default margins work for most cases, but long labels or rotated tick text often need more room. Override them in the constructor:
+</ApiOnly>
 
-```typescript
-new AutkPlot(div, {
-  ...
-  margins: { left: 80, right: 20, top: 50, bottom: 80 },
-});
-```
+Continue to [Chart types](./chart-types) for the full catalog of marks and manual scale domains.
 
-## What’s next
-
-- [Chart Types](./chart-types) — the full catalog, and which charts work without a transform.
-- [Transformations](./transformations) — binning, aggregation, and the twelve presets.
-- [Interactivity](./interactivity) — click, brush, hover, and programmatic selection.
-- [Extending](./extending) — register your own chart or transform.
+</div>

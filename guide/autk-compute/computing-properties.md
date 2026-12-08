@@ -354,6 +354,12 @@ Bind a feature's geometry by mapping a variable to `'geometry'` (Autark infers t
 
 For fixed-length per-feature arrays, read `name[index]` up to `name_length`. For row-major matrices (`rows: number | 'auto'`, `cols: number`), read `name[row * name_cols + col]` with `name_rows` and `name_cols`. Global `uniformArrays` and `uniformMatrices` are read-only storage bindings shared across all features; invalid dimensions or GPU errors reject the dispatch cleanly instead of returning zeroed output.
 
+<ApiOnly mode="grammar">
+
+In `autk-grammar`, `uniforms` and `uniformMatrices` entries can also read values directly from another layer via `{ fromFeature: { dataRef, index?, path } }` (either a single feature by `index` or batched across all features of that layer).
+
+</ApiOnly>
+
 ## OSM road example
 
 This example loads Lower Manhattan OSM roads, normalizes missing lane counts in WGSL, and colors the road network by the computed value.

@@ -1,13 +1,40 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { PlaygroundResources } from '../../../../playground/resources.js'
+import { API_MODES, useApiMode } from '../composables/useApiMode'
 
+const { apiMode, setApiMode } = useApiMode()
 const canvas = ref<HTMLCanvasElement | null>(null)
 const status = ref('Initializing…')
 const error = ref('')
 const activeTab = ref<'install' | 'example'>('install')
 const resources = new PlaygroundResources()
 let disposed = false
+
+const installMeta = computed(() => {
+  if (apiMode.value === 'grammar') {
+    return {
+      href: 'https://www.npmjs.com/package/@urban-toolkit/autk-grammar',
+      label: 'Install @urban-toolkit/autk-grammar from npm',
+      cmd: 'npm install @urban-toolkit/autk-grammar',
+      file: 'minimal-spec.ts',
+    }
+  }
+  if (apiMode.value === 'python') {
+    return {
+      href: 'https://pypi.org/project/pyautark/',
+      label: 'Install pyautark from PyPI',
+      cmd: 'pip install "pyautark[widget]"',
+      file: 'minimal_example.py',
+    }
+  }
+  return {
+    href: 'https://www.npmjs.com/package/@urban-toolkit/autk',
+    label: 'Install @urban-toolkit/autk from npm',
+    cmd: 'npm install @urban-toolkit/autk',
+    file: 'minimal-example.ts',
+  }
+})
 
 // After the install command has had a moment, show what the toolkit produces.
 let tabTimer: ReturnType<typeof setTimeout> | undefined
@@ -97,8 +124,22 @@ onMounted(async () => {
         <h2 class="section-title">Quick Start</h2>
         <div class="section-divider" aria-hidden="true"></div>
         <p class="section-description">
-          Install the full toolkit, copy the minimal example, and see the result directly in the browser.
+          Install the toolkit, copy the minimal example, and see the result directly in the browser.
         </p>
+        <nav class="quickstart-api-switcher" role="tablist" aria-label="Quick start library">
+          <button
+            v-for="mode in API_MODES"
+            :key="mode.id"
+            type="button"
+            role="tab"
+            class="quickstart-api-tab"
+            :class="{ 'is-active': apiMode === mode.id }"
+            :aria-selected="apiMode === mode.id"
+            @click="setApiMode(mode.id)"
+          >
+            {{ mode.label }}
+          </button>
+        </nav>
       </div>
 
       <div class="quickstart-grid">
@@ -123,22 +164,79 @@ onMounted(async () => {
                   :aria-selected="activeTab === 'example'"
                   @click="focusTab('example')"
                 >
-                  minimal-example.ts
+                  {{ installMeta.file }}
                 </button>
               </div>
             </div>
 
             <div class="home-terminal-body">
               <Transition name="home-tab" mode="out-in">
-              <div v-if="activeTab === 'install'" key="install" class="home-terminal-panel home-terminal-panel--install">
-                <a class="home-terminal-link" href="https://www.npmjs.com/package/@urban-toolkit/autk" aria-label="Install @urban-toolkit/autk from npm">
+              <div v-if="activeTab === 'install'" :key="`install-${apiMode}`" class="home-terminal-panel home-terminal-panel--install">
+                <a class="home-terminal-link" :href="installMeta.href" :aria-label="installMeta.label">
                   <span class="home-terminal-prompt">$</span>
-                  <span class="home-terminal-command" aria-hidden="true">npm install @urban-toolkit/autk</span>
-                  <span class="sr-only">npm install @urban-toolkit/autk</span>
+                  <span class="home-terminal-command" aria-hidden="true">{{ installMeta.cmd }}</span>
+                  <span class="sr-only">{{ installMeta.cmd }}</span>
                 </a>
               </div>
 
-              <div v-else key="example" class="home-terminal-panel home-terminal-panel--example">
+              <div v-else-if="apiMode === 'grammar'" key="example-grammar" class="home-terminal-panel home-terminal-panel--example">
+                <pre class="home-terminal-code"><code><span class="token-keyword">import</span> { <span class="token-class">AutkGrammar</span> } <span class="token-keyword">from</span> <span class="token-string">"@urban-toolkit/autk-grammar"</span>;
+
+<span class="token-keyword">const</span> spec = {
+  data: [{
+    type: <span class="token-string">"osm"</span>,
+    pbfFileUrl: <span class="token-string">"/data/lower_mnt.osm.pbf"</span>,
+    outputTableName: <span class="token-string">"mnt"</span>,
+    queryArea: {
+      geocodeArea: <span class="token-string">"New York"</span>,
+      areas: [<span class="token-string">"Battery Park City"</span>, <span class="token-string">"Financial District"</span>],
+    },
+    autoLoadLayers: {
+      layers: [<span class="token-string">"surface"</span>, <span class="token-string">"parks"</span>, <span class="token-string">"water"</span>, <span class="token-string">"roads"</span>, <span class="token-string">"buildings"</span>],
+    },
+  }],
+  map: {
+    style: <span class="token-string">"apple"</span>,
+    layerRefs: [
+      { dataRef: <span class="token-string">"mnt_surface"</span> }, { dataRef: <span class="token-string">"mnt_parks"</span> },
+      { dataRef: <span class="token-string">"mnt_water"</span> },   { dataRef: <span class="token-string">"mnt_roads"</span>, width: 18 },
+      { dataRef: <span class="token-string">"mnt_buildings"</span> },
+    ],
+  },
+};
+
+<span class="token-keyword">await</span> <span class="token-keyword">new</span> <span class="token-class">AutkGrammar</span>({ map: <span class="token-string">"map"</span> }).run(spec);</code></pre>
+              </div>
+
+              <div v-else-if="apiMode === 'python'" key="example-python" class="home-terminal-panel home-terminal-panel--example">
+                <pre class="home-terminal-code"><code><span class="token-keyword">import</span> pyautark <span class="token-keyword">as</span> ak
+
+osm = ak.<span class="token-class">OSM</span>(
+    <span class="token-string">"mnt"</span>,
+    area=<span class="token-string">"New York"</span>,
+    areas=[<span class="token-string">"Battery Park City"</span>, <span class="token-string">"Financial District"</span>],
+    layers=[<span class="token-string">"surface"</span>, <span class="token-string">"parks"</span>, <span class="token-string">"water"</span>, <span class="token-string">"roads"</span>, <span class="token-string">"buildings"</span>],
+    source=<span class="token-string">"pbf"</span>,
+    pbf_file_url=<span class="token-string">"/data/lower_mnt.osm.pbf"</span>,
+)
+
+spec = ak.<span class="token-class">Spec</span>(
+    data=[osm],
+    views=[
+        ak.<span class="token-class">Map</span>(
+            style=<span class="token-string">"apple"</span>,
+            layers=[
+                ak.<span class="token-class">Layer</span>(<span class="token-string">"mnt_surface"</span>), ak.<span class="token-class">Layer</span>(<span class="token-string">"mnt_parks"</span>),
+                ak.<span class="token-class">Layer</span>(<span class="token-string">"mnt_water"</span>),   ak.<span class="token-class">Layer</span>(<span class="token-string">"mnt_roads"</span>).style(width=18),
+                ak.<span class="token-class">Layer</span>(<span class="token-string">"mnt_buildings"</span>),
+            ],
+        )
+    ],
+)
+spec.widget()</code></pre>
+              </div>
+
+              <div v-else key="example-js" class="home-terminal-panel home-terminal-panel--example">
                 <pre class="home-terminal-code"><code><span class="token-keyword">import</span> { <span class="token-class">AutkDb</span> } <span class="token-keyword">from</span> <span class="token-string">"@urban-toolkit/autk-db"</span>;
 <span class="token-keyword">import</span> { <span class="token-class">AutkMap</span> } <span class="token-keyword">from</span> <span class="token-string">"@urban-toolkit/autk-map"</span>;
 
@@ -249,6 +347,41 @@ map.draw();</code></pre>
   font-size: 1rem;
   line-height: 1.75;
   color: var(--vp-c-text-2);
+}
+
+.quickstart-api-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 22px;
+  margin-top: 18px;
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+
+.quickstart-api-tab {
+  position: relative;
+  appearance: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--vp-c-text-2);
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.4;
+  padding: 6px 2px 9px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.quickstart-api-tab:hover {
+  color: var(--vp-c-text-1);
+}
+
+.quickstart-api-tab.is-active {
+  color: var(--vp-c-brand-1);
+  font-weight: 600;
+  border-bottom-color: var(--vp-c-brand-1);
 }
 
 .quickstart-grid {
@@ -571,7 +704,7 @@ map.draw();</code></pre>
     max-width: 0;
   }
   to {
-    max-width: 32ch;
+    max-width: 44ch;
   }
 }
 

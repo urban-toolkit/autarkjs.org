@@ -104,6 +104,54 @@
       margins: {left: 56, right: 20, top: 50, bottom: 64},
     });
   </script>
+  <script type="text/plain" data-api="grammar">
+    {
+      data: [
+        {
+          type: 'geojson',
+          geojsonFileUrl: '/tutorial/apps/data/shared/mnt_neighs.geojson',
+          outputTableName: 'neighborhoods',
+          coordinateFormat: 'EPSG:4326',
+        },
+      ],
+      plot: {
+        dataRef: 'neighborhoods',
+        mark: 'scatter',
+        axis: ['shape_leng', 'shape_area'],
+        axisLabels: ['Perimeter', 'Area'],
+        title: 'Perimeter vs Area',
+        width: 640,
+        height: 400,
+        tickFormats: ['~s', '~s'],
+        margins: { left: 56, right: 20, top: 50, bottom: 64 },
+      },
+    }
+  </script>
+  <script type="text/plain" data-api="python">
+    import pyautark as ak
+
+    neighborhoods = ak.GeoJSON(
+        "neighborhoods",
+        url="/tutorial/apps/data/shared/mnt_neighs.geojson",
+        coordinate_format="EPSG:4326",
+    )
+
+    spec = ak.Spec(
+        data=[neighborhoods],
+        views=[
+            ak.Scatterplot(
+                source=neighborhoods,
+                x="shape_leng",
+                y="shape_area",
+                title="Perimeter vs Area",
+                width=640,
+                height=400,
+                margins={"left": 56, "right": 20, "top": 50, "bottom": 64},
+            )
+        ],
+    )
+    spec.widget()
+  </script>
   </figure>
 </section>
 
@@ -138,6 +186,54 @@
       ticks: {y: {format: ",.0f"}},
       margins: {left: 56, right: 20, top: 50, bottom: 64},
     });
+  </script>
+  <script type="text/plain" data-api="grammar">
+    {
+      data: [
+        {
+          type: 'geojson',
+          geojsonFileUrl: '/tutorial/apps/data/shared/mnt_neighs.geojson',
+          outputTableName: 'neighborhoods',
+          coordinateFormat: 'EPSG:4326',
+        },
+      ],
+      plot: {
+        dataRef: 'neighborhoods',
+        mark: 'bar',
+        axis: ['shape_area', '@transform'],
+        axisLabels: ['Area range', 'Count'],
+        transform: { preset: 'binning-1d', options: { bins: 8, reducer: 'count' } },
+        title: 'Area histogram',
+        width: 640,
+        height: 400,
+        margins: { left: 56, right: 20, top: 50, bottom: 64 },
+      },
+    }
+  </script>
+  <script type="text/plain" data-api="python">
+    import pyautark as ak
+
+    neighborhoods = ak.GeoJSON(
+        "neighborhoods",
+        url="/tutorial/apps/data/shared/mnt_neighs.geojson",
+        coordinate_format="EPSG:4326",
+    )
+
+    spec = ak.Spec(
+        data=[neighborhoods],
+        views=[
+            ak.Histogram(
+                source=neighborhoods,
+                x="shape_area",
+                bins=8,
+                title="Area histogram",
+                width=640,
+                height=400,
+                margins={"left": 56, "right": 20, "top": 50, "bottom": 64},
+            )
+        ],
+    )
+    spec.widget()
   </script>
   </figure>
 </section>
@@ -222,6 +318,94 @@
     });
     p02.events.on(PlotEvent.HOVER, ({selection}) => p01.setHover(selection));
   </script>
+  <script type="text/plain" data-api="grammar">
+    {
+      data: [
+        {
+          type: 'geojson',
+          geojsonFileUrl: '/tutorial/apps/data/shared/mnt_neighs.geojson',
+          outputTableName: 'neighborhoods',
+          coordinateFormat: 'EPSG:4326',
+        },
+      ],
+      map: {
+        id: 'map1',
+        layerRefs: [{ dataRef: 'neighborhoods', isPick: true }],
+      },
+      plot: [
+        {
+          id: 'scatter_plot',
+          dataRef: 'neighborhoods',
+          mark: 'scatter',
+          axis: ['shape_leng', 'shape_area'],
+          axisLabels: ['Perimeter', 'Area'],
+          title: 'Brush points to select neighborhoods',
+          width: 640,
+          height: 320,
+          events: ['brush'],
+        },
+        {
+          id: 'area_hist',
+          dataRef: 'neighborhoods',
+          mark: 'bar',
+          axis: ['shape_area', '@transform'],
+          axisLabels: ['Area range', 'Neighborhood count'],
+          transform: { preset: 'binning-1d', options: { bins: 8, reducer: 'count' } },
+          title: 'Click bars to select neighborhoods',
+          width: 640,
+          height: 320,
+          events: ['click'],
+        },
+      ],
+      links: [
+        { source: 'scatter_plot', target: 'map1', layer: 'neighborhoods' },
+        { source: 'area_hist', target: 'map1', layer: 'neighborhoods' },
+      ],
+      layout: { type: 'vertical', gap: 12 },
+    }
+  </script>
+  <script type="text/plain" data-api="python">
+    import pyautark as ak
+
+    neighborhoods = ak.GeoJSON(
+        "neighborhoods",
+        url="/tutorial/apps/data/shared/mnt_neighs.geojson",
+        coordinate_format="EPSG:4326",
+    )
+    brush = ak.interval("scatter_plot")
+    click = ak.point("area_hist")
+
+    spec = ak.Spec(
+        data=[neighborhoods],
+        views=[
+            ak.Map(layers=[ak.Layer(neighborhoods, id="neighborhoods_layer")]),
+            ak.Scatterplot(
+                source=neighborhoods,
+                x="shape_leng",
+                y="shape_area",
+                title="Brush points to select neighborhoods",
+                width=640,
+                height=320,
+                selection=brush,
+            ),
+            ak.Histogram(
+                source=neighborhoods,
+                x="shape_area",
+                bins=8,
+                title="Click bars to select neighborhoods",
+                width=640,
+                height=320,
+                selection=click,
+            ),
+        ],
+        links=[
+            ak.Link(brush, target="neighborhoods_layer"),
+            ak.Link(click, target="neighborhoods_layer"),
+        ],
+        layout=ak.Layout(type="vertical", gap=12),
+    )
+    spec.widget()
+  </script>
   </figure>
   <p>On responsive charts with <code>width: "auto"</code>, pass <code>preserveBrushOnResize: true</code> to proportionally scale an active brush when the container resizes instead of clearing it.</p>
 </section>
@@ -229,6 +413,7 @@
 <section id="series-references">
   <h2><span class="num">4</span>Compare groups and add references</h2>
   <p>Use <code>attributes.series</code> to compare groups with categorical colors on shared scales. Here we split the neighborhoods around their median area without changing their source indices. A manual <code>scales</code> domain fixes the display window; it clips marks, rather than filtering the data before statistics or aggregation.</p>
+  <aside class="note" data-api="grammar python">Grouped series (<code>attributes.series</code>), manual <code>scales</code>, and reference annotations (<code>setAnnotations()</code>) are currently available in <code>autark</code> and will be added to <code>autk-grammar</code> and <code>pyautark</code> in a future release.</aside>
   <figure class="example" data-output="visual" data-title="4.1 · Series, domains, and references" data-needs="1.3">
   <script type="text/plain">
     if (!ctx.neighs) throw new Error("Run cell 1.3 first.");
@@ -267,12 +452,13 @@
   </script>
   </figure>
   <p>Annotations are reference marks, not selectable data. They do not expand domains or change provenance; <code>setAnnotations([])</code> clears them. Statistics pool finite observations across groups after filtering and transforms, before the manual window. Do not combine <code>series</code> with <code>attributes.color</code> or <code>topK</code>.</p>
-  <p>For grouped bars, provide one nonnegative value per category/series pair. For grouped lines, combine <code>series</code> with <code>reduce-series</code>; missing buckets break the path instead of becoming zero. Explore <a href="/autk-plot/series-and-annotations">Series and annotations</a> in the User Guide and the linked studies <a href="/gallery/examples/p10">Manhattan’s noise rhythms</a>, <a href="/gallery/examples/p11">Two airports, one destination</a>, and <a href="/gallery/examples/p12">Same route, different ride</a>.</p>
+  <p>For grouped bars, provide one nonnegative value per category/series pair. For grouped lines, combine <code>series</code> with <code>reduce-series</code>; missing buckets break the path instead of becoming zero. Explore <a href="/autk-plot/series">Series</a> and <a href="/autk-plot/annotations">Annotations</a> in the User Guide and the linked studies <a href="/gallery/examples/p10">Manhattan’s noise rhythms</a>, <a href="/gallery/examples/p11">Two airports, one destination</a>, and <a href="/gallery/examples/p12">Same route, different ride</a>.</p>
 </section>
 
 <section id="series-linking">
   <h2><span class="num">5</span>Inspect series-aware selections</h2>
   <p>Click a bucket point. The console shows one original feature index and its keyed series share; the table receives the same indices and shares. The table is ungrouped, so it ignores series restrictions. Use <code>style.radius: 0</code> to hide point marks without removing their data from brushes or programmatic selection.</p>
+  <aside class="note" data-api="grammar python">Series-aware linked selections (<code>shares</code>) are currently available in <code>autark</code> and will be added to <code>autk-grammar</code> and <code>pyautark</code> in a future release.</aside>
   <figure class="example" data-output="visual" data-title="5.1 · Series-aware linked selections">
   <script type="text/plain">
     const collection = {type: "FeatureCollection", features: [

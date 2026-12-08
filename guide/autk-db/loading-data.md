@@ -549,11 +549,16 @@ With `ak.GeoJSON()`, pass `url` or an inline `values` dict. You can also constru
 
 ```python
 import geopandas as gpd
+import osmnx as ox
 import pandas as pd
 import pyautark as ak
 
 gdf = gpd.read_file("neighborhoods.shp")
 neighborhoods = ak.GeoJSON.from_geopandas("neighborhoods", gdf)
+
+G = ox.graph_from_place("Lower Manhattan, New York, USA", network_type="walk")
+_, edges = ox.graph_to_gdfs(G)
+streets = ak.GeoJSON.from_geopandas("streets", edges)
 
 df = pd.read_csv("trees.csv")
 trees = ak.GeoJSON.from_dataframe("trees", df, latitude="lat", longitude="lon")

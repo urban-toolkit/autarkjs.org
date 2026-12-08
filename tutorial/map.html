@@ -105,6 +105,36 @@
     map.draw();
     ctx.firstMap = map;
   </script>
+  <script type="text/plain" data-api="grammar">
+    {
+      data: [
+        {
+          type: 'geojson',
+          geojsonFileUrl: '/tutorial/apps/data/shared/mnt_neighs.geojson',
+          outputTableName: 'neighborhoods',
+          coordinateFormat: 'EPSG:4326',
+        },
+      ],
+      map: {
+        layerRefs: [{ dataRef: 'neighborhoods' }],
+      },
+    }
+  </script>
+  <script type="text/plain" data-api="python">
+    import pyautark as ak
+
+    neighborhoods = ak.GeoJSON(
+        "neighborhoods",
+        url="/tutorial/apps/data/shared/mnt_neighs.geojson",
+        coordinate_format="EPSG:4326",
+    )
+
+    spec = ak.Spec(
+        data=[neighborhoods],
+        views=[ak.Map(layers=[ak.Layer(neighborhoods)])],
+    )
+    spec.widget()
+  </script>
   </figure>
   <p>Use the map with the mouse:</p>
   <div class="table-wrap"><table class="fields">
@@ -168,6 +198,54 @@
     map.fitBounds();
     map.draw();
   </script>
+  <script type="text/plain" data-api="grammar">
+    {
+      data: [
+        {
+          type: 'geojson',
+          geojsonFileUrl: '/tutorial/apps/data/shared/mnt_neighs.geojson',
+          outputTableName: 'neighborhoods',
+          coordinateFormat: 'EPSG:4326',
+        },
+        {
+          type: 'csv',
+          csvFileUrl: '/tutorial/apps/data/map/mnt_noise.csv',
+          outputTableName: 'noise',
+          geometryColumns: {
+            latColumnName: 'latitude',
+            longColumnName: 'longitude',
+            coordinateFormat: 'EPSG:4326',
+          },
+        },
+      ],
+      map: {
+        layerRefs: [
+          { dataRef: 'neighborhoods' },
+          { dataRef: 'noise' },
+        ],
+      },
+    }
+  </script>
+  <script type="text/plain" data-api="python">
+    import pyautark as ak
+
+    neighborhoods = ak.GeoJSON(
+        "neighborhoods",
+        url="/tutorial/apps/data/shared/mnt_neighs.geojson",
+        coordinate_format="EPSG:4326",
+    )
+    noise = ak.CSV(
+        "noise",
+        url="/tutorial/apps/data/map/mnt_noise.csv",
+        geometry=ak.latlng("latitude", "longitude", coordinate_format="EPSG:4326"),
+    )
+
+    spec = ak.Spec(
+        data=[neighborhoods, noise],
+        views=[ak.Map(layers=[ak.Layer(neighborhoods), ak.Layer(noise)])],
+    )
+    spec.widget()
+  </script>
   </figure>
 </section>
 
@@ -209,6 +287,52 @@
     }
     map.fitBounds();
     map.draw();
+  </script>
+  <script type="text/plain" data-api="grammar">
+    {
+      data: [
+        {
+          type: 'osm',
+          outputTableName: 'lower_mnt',
+          queryArea: { bbox: [-74.0225, 40.7000, -74.0005, 40.7185] },
+          autoLoadLayers: { layers: ['surface', 'parks', 'water', 'roads', 'buildings'] },
+        },
+      ],
+      map: {
+        layerRefs: [
+          { dataRef: 'lower_mnt_surface' },
+          { dataRef: 'lower_mnt_parks' },
+          { dataRef: 'lower_mnt_water' },
+          { dataRef: 'lower_mnt_roads' },
+          { dataRef: 'lower_mnt_buildings' },
+        ],
+      },
+    }
+  </script>
+  <script type="text/plain" data-api="python">
+    import pyautark as ak
+
+    osm = ak.OSM(
+        "lower_mnt",
+        bbox=(-74.0225, 40.7000, -74.0005, 40.7185),
+        layers=["surface", "parks", "water", "roads", "buildings"],
+    )
+
+    spec = ak.Spec(
+        data=[osm],
+        views=[
+            ak.Map(
+                layers=[
+                    ak.Layer("lower_mnt_surface"),
+                    ak.Layer("lower_mnt_parks"),
+                    ak.Layer("lower_mnt_water"),
+                    ak.Layer("lower_mnt_roads"),
+                    ak.Layer("lower_mnt_buildings"),
+                ]
+            )
+        ],
+    )
+    spec.widget()
   </script>
   </figure>
 </section>
@@ -257,6 +381,82 @@
     });
     map.fitBounds(raster.bbox);
     map.draw();
+  </script>
+  <script type="text/plain" data-api="grammar">
+    {
+      data: [
+        {
+          type: 'geojson',
+          geojsonFileUrl: '/tutorial/apps/data/shared/mnt_neighs.geojson',
+          outputTableName: 'neighborhood',
+          coordinateFormat: 'EPSG:4326',
+        },
+        {
+          type: 'csv',
+          csvFileUrl: '/tutorial/apps/data/map/mnt_noise.csv',
+          outputTableName: 'noise',
+          geometryColumns: {
+            latColumnName: 'latitude',
+            longColumnName: 'longitude',
+            coordinateFormat: 'EPSG:4326',
+          },
+        },
+        {
+          type: 'heatmap',
+          outputTableName: 'heatmap',
+          joinDataRef: 'noise',
+          near: { distance: 700 },
+          grid: { rows: 100, columns: 15 },
+          groupBy: [{ column: '*', aggregateFn: 'count' }],
+          smoothingSigma: 1,
+        },
+      ],
+      map: {
+        layerRefs: [
+          { dataRef: 'neighborhood' },
+          {
+            dataRef: 'heatmap',
+            getFnv: 'band_1',
+            normalization: { mode: 'percentile', lowerPercentile: 5, upperPercentile: 99 },
+          },
+        ],
+      },
+    }
+  </script>
+  <script type="text/plain" data-api="python">
+    import pyautark as ak
+
+    neighborhood = ak.GeoJSON(
+        "neighborhood",
+        url="/tutorial/apps/data/shared/mnt_neighs.geojson",
+        coordinate_format="EPSG:4326",
+    )
+    noise = ak.CSV(
+        "noise",
+        url="/tutorial/apps/data/map/mnt_noise.csv",
+        geometry=ak.latlng("latitude", "longitude", coordinate_format="EPSG:4326"),
+    )
+    heatmap = ak.Heatmap(
+        source=noise,
+        output="heatmap",
+        near=ak.Near(700),
+        grid={"rows": 100, "columns": 15},
+        group_by=[ak.count("*")],
+    )
+
+    spec = ak.Spec(
+        data=[neighborhood, noise],
+        transforms=[heatmap],
+        views=[
+            ak.Map(
+                layers=[
+                    ak.Layer(neighborhood),
+                    ak.Layer("heatmap").encode(color=ak.field("band_1", ak.Scale(scheme="reds"))),
+                ]
+            )
+        ],
+    )
+    spec.widget()
   </script>
   </figure>
 </section>
@@ -310,6 +510,59 @@
     map.fitBounds();
     map.draw();
   </script>
+  <script type="text/plain" data-api="grammar">
+    {
+      data: [
+        {
+          type: 'osm',
+          outputTableName: 'lower_mnt',
+          queryArea: { bbox: [-74.0225, 40.7000, -74.0005, 40.7185] },
+          autoLoadLayers: { layers: ['roads'] },
+        },
+      ],
+      map: {
+        layerRefs: [
+          {
+            dataRef: 'lower_mnt_roads',
+            getFnv: 'highway',
+            colorMapInterpolator: 'schemeObservable10',
+            colorMapDomain: ['primary', 'secondary', 'tertiary', 'residential', 'footway'],
+            legend: true,
+          },
+        ],
+      },
+    }
+  </script>
+  <script type="text/plain" data-api="python">
+    import pyautark as ak
+
+    osm = ak.OSM(
+        "lower_mnt",
+        bbox=(-74.0225, 40.7000, -74.0005, 40.7185),
+        layers=["roads"],
+    )
+
+    spec = ak.Spec(
+        data=[osm],
+        views=[
+            ak.Map(
+                layers=[
+                    ak.Layer("lower_mnt_roads").encode(
+                        color=ak.field(
+                            "highway",
+                            ak.Scale(
+                                type="categorical",
+                                scheme="observable10",
+                                domain=["primary", "secondary", "tertiary", "residential", "footway"],
+                            ),
+                        )
+                    )
+                ]
+            )
+        ],
+    )
+    spec.widget()
+  </script>
   </figure>
 
   <h3>5.2 Ordered numeric attributes</h3>
@@ -342,6 +595,52 @@
     map.updateRenderInfo("neighborhoods", {isColorMap: true});
     map.fitBounds();
     map.draw();
+  </script>
+  <script type="text/plain" data-api="grammar">
+    {
+      data: [
+        {
+          type: 'geojson',
+          geojsonFileUrl: '/tutorial/apps/data/shared/mnt_neighs.geojson',
+          outputTableName: 'neighborhoods',
+          coordinateFormat: 'EPSG:4326',
+        },
+      ],
+      map: {
+        layerRefs: [
+          {
+            dataRef: 'neighborhoods',
+            getFnv: 'shape_area',
+            colorMapInterpolator: 'interpolateBlues',
+            normalization: { mode: 'percentile' },
+            legend: true,
+          },
+        ],
+      },
+    }
+  </script>
+  <script type="text/plain" data-api="python">
+    import pyautark as ak
+
+    neighborhoods = ak.GeoJSON(
+        "neighborhoods",
+        url="/tutorial/apps/data/shared/mnt_neighs.geojson",
+        coordinate_format="EPSG:4326",
+    )
+
+    spec = ak.Spec(
+        data=[neighborhoods],
+        views=[
+            ak.Map(
+                layers=[
+                    ak.Layer(neighborhoods).encode(
+                        color=ak.field("shape_area", ak.Scale(scheme="blues"))
+                    )
+                ]
+            )
+        ],
+    )
+    spec.widget()
   </script>
   </figure>
 
@@ -383,6 +682,84 @@
     map.updateRenderInfo("lower_mnt_buildings", {isColorMap: true});
     map.fitBounds();
     map.draw();
+  </script>
+  <script type="text/plain" data-api="grammar">
+    {
+      data: [
+        {
+          type: 'osm',
+          outputTableName: 'lower_mnt',
+          queryArea: { bbox: [-74.0225, 40.7000, -74.0005, 40.7185] },
+          autoLoadLayers: { layers: ['surface', 'parks', 'water', 'roads', 'buildings'] },
+        },
+        {
+          type: 'csv',
+          csvFileUrl: '/tutorial/apps/data/map/mnt_noise.csv',
+          outputTableName: 'noise',
+          geometryColumns: {
+            latColumnName: 'latitude',
+            longColumnName: 'longitude',
+            coordinateFormat: 'EPSG:4326',
+          },
+        },
+        {
+          type: 'join',
+          dataRef: 'lower_mnt_buildings',
+          joinDataRef: 'noise',
+          near: { distance: 1000 },
+          groupBy: [{ column: 'key', aggregateFn: 'count' }],
+        },
+      ],
+      map: {
+        layerRefs: [
+          { dataRef: 'lower_mnt_surface' },
+          { dataRef: 'lower_mnt_parks' },
+          { dataRef: 'lower_mnt_water' },
+          { dataRef: 'lower_mnt_roads' },
+          { dataRef: 'lower_mnt_buildings', getFnv: 'sjoin.count.noise', legend: true },
+        ],
+      },
+    }
+  </script>
+  <script type="text/plain" data-api="python">
+    import pyautark as ak
+
+    osm = ak.OSM(
+        "lower_mnt",
+        bbox=(-74.0225, 40.7000, -74.0005, 40.7185),
+        layers=["surface", "parks", "water", "roads", "buildings"],
+    )
+    noise = ak.CSV(
+        "noise",
+        url="/tutorial/apps/data/map/mnt_noise.csv",
+        geometry=ak.latlng("latitude", "longitude", coordinate_format="EPSG:4326"),
+    )
+
+    spec = ak.Spec(
+        data=[osm, noise],
+        transforms=[
+            ak.SpatialJoin(
+                root="lower_mnt_buildings",
+                join=noise,
+                near=ak.Near(1000),
+                group_by=[ak.count("key")],
+            )
+        ],
+        views=[
+            ak.Map(
+                layers=[
+                    ak.Layer("lower_mnt_surface"),
+                    ak.Layer("lower_mnt_parks"),
+                    ak.Layer("lower_mnt_water"),
+                    ak.Layer("lower_mnt_roads"),
+                    ak.Layer("lower_mnt_buildings").encode(
+                        color=ak.field("sjoin.count.noise", ak.Scale(scheme="reds"))
+                    ),
+                ]
+            )
+        ],
+    )
+    spec.widget()
   </script>
   </figure>
 </section>
@@ -445,6 +822,43 @@
     map.fitBounds();
     map.draw();
   </script>
+  <script type="text/plain" data-api="grammar">
+    {
+      data: [
+        {
+          type: 'geojson',
+          geojsonFileUrl: '/tutorial/apps/data/shared/mnt_neighs.geojson',
+          outputTableName: 'neighborhoods',
+          coordinateFormat: 'EPSG:4326',
+        },
+      ],
+      map: {
+        layerRefs: [
+          {
+            dataRef: 'neighborhoods',
+            isPick: true,
+            pickedComps: [0, 3],
+            skippedComps: [5],
+          },
+        ],
+      },
+    }
+  </script>
+  <script type="text/plain" data-api="python">
+    import pyautark as ak
+
+    neighborhoods = ak.GeoJSON(
+        "neighborhoods",
+        url="/tutorial/apps/data/shared/mnt_neighs.geojson",
+        coordinate_format="EPSG:4326",
+    )
+
+    spec = ak.Spec(
+        data=[neighborhoods],
+        views=[ak.Map(layers=[ak.Layer(neighborhoods, id="neighborhoods")])],
+    )
+    spec.widget()
+  </script>
   </figure>
   <p><code>map.style.setPredefinedStyle()</code> accepts <code>default</code>, <code>light</code>, <code>dark</code>, <code>google</code>, <code>apple</code>, and <code>osm</code>. The <code>s</code> key cycles the built-in styles. To go beyond vector and analytical raster layers, see the User Guide chapters on <a href="/autk-map/imagery.html">imagery and basemaps</a> and <a href="/autk-map/terrain.html">terrain</a>.</p>
 </section>
@@ -452,6 +866,7 @@
 <section id="named-regions">
   <h2><span class="num">7</span>Draw named regions and flows</h2>
   <p>The native editor is independent of ordinary feature-index selection. Enable it through per-element UI configuration, create a named group, and choose Polygon or Rectangle. Move, Undo, Delete, and Flow Arrow edit the geographic selection; <code>MapEvent.NAMED_SELECTION</code> reports changes.</p>
+  <aside class="note" data-api="grammar python">Interactive region and flow drawing (<code>MapEvent.NAMED_SELECTION</code>) is currently available in <code>autark</code> and will be added to <code>autk-grammar</code> and <code>pyautark</code> in a future release.</aside>
   <figure class="example" data-output="visual" data-title="7.1 · Native region editor" data-needs="0.2">
   <script type="text/plain">
     if (!ctx.neighborhoods) throw new Error("Run cell 0.2 first.");

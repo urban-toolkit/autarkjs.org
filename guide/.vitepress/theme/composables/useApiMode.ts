@@ -10,7 +10,21 @@ export const API_MODES: ReadonlyArray<{ id: ApiMode; label: string; shortLabel: 
 
 export function isUnifiedApiPage(relativePath?: string): boolean {
   const rel = relativePath || ''
-  return rel === 'introduction.md' || /^autk-(db|map|compute|plot)\//.test(rel)
+  return (
+    rel === 'introduction.md' ||
+    rel === 'gallery/index.md' ||
+    /^autk-(db|map|compute|plot)\//.test(rel) ||
+    /^tutorial\/chapter0[1-5]\.md$/.test(rel)
+  )
+}
+
+export function resolvePageApis(frontmatter?: Record<string, unknown>): ApiMode[] {
+  const raw = frontmatter?.apis
+  if (Array.isArray(raw)) {
+    const filtered = raw.filter((m): m is ApiMode => VALID_MODES.has(m as ApiMode))
+    if (filtered.length > 0) return filtered
+  }
+  return ['js', 'grammar', 'python']
 }
 
 const STORAGE_KEY = 'autark-api-mode'

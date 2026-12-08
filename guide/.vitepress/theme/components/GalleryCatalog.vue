@@ -45,22 +45,34 @@
 import { computed } from 'vue'
 import { examples, modules, sections } from '../../../../gallery/catalog'
 import { demoApps } from '../data/demoApps'
+import { gallerySupportedApis } from '../data/galleryMultiLib'
+import { useApiMode } from '../composables/useApiMode'
 
 const props = defineProps<{ demoApps?: boolean }>()
-const gallery = sections.map(section => ({
+const { apiMode } = useApiMode()
+
+const allSections = sections.map(section => ({
   ...section,
   cards: examples.filter(example => example.section === section.id).map(example => ({
     ...example,
     href: `/gallery/examples/${example.id.toLowerCase()}`,
     img: `/imgs/gallery/${example.id}.png`,
+    apis: gallerySupportedApis(example.id),
   })),
 }))
-const catalog = computed(() => props.demoApps
-  ? [{
-      id: 'full-applications',
-      cards: demoApps,
-    }]
-  : gallery)
+
+const catalog = computed(() => {
+  if (props.demoApps) {
+    return [{ id: 'full-applications', cards: demoApps }]
+  }
+  const mode = apiMode.value
+  return allSections
+    .map(section => ({
+      ...section,
+      cards: section.cards.filter(card => card.apis.includes(mode)),
+    }))
+    .filter(section => section.cards.length > 0)
+})
 
 /** A missing screenshot leaves the card's accent panel instead of a broken icon. */
 function hideImage(event: Event) {

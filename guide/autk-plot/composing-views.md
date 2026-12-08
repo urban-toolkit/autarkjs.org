@@ -7,7 +7,7 @@ outline: deep
 <script setup>
 const layoutCode = `
 import { AutkMap } from '@urban-toolkit/autk-map';
-import { Barchart } from '@urban-toolkit/autk-plot';
+import { AutkPlot } from '@urban-toolkit/autk-plot';
 
 const collection = await fetch('/data/mnt_neighs_proj.geojson').then((r) => r.json());
 
@@ -16,13 +16,15 @@ await map.init();
 map.loadCollection('neighborhoods', { collection, type: 'polygons' });
 map.draw();
 
-new Barchart({
-  div: mounts.plot,
-  data: collection,
-  attributes: ['properties.ntaname', 'properties.shape_area'],
-  labels: { axisX: 'Neighborhood', axisY: 'Area' },
-  width: 520,
-  height: 300,
+new AutkPlot(plot, {
+  type: 'barchart',
+  collection,
+  attributes: { axis: ['shape_area', '@transform'] },
+  transform: { preset: 'binning-1d', options: { bins: 8, reducer: 'count' } },
+  labels: { axis: ['Area range', 'Neighborhood count'], title: 'Neighborhood area distribution' },
+  width: plot.clientWidth || 640,
+  height: 320,
+  margins: { left: 56, right: 20, top: 44, bottom: 64 },
 });
 `
 
@@ -41,25 +43,42 @@ const layoutGrammar = `{
   },
   plot: {
     id: 'area-chart',
-    type: 'barchart',
     dataRef: 'neighborhoods',
-    x: 'ntaname',
-    y: 'shape_area',
+    mark: 'bar',
+    axis: ['shape_area', '@transform'],
+    axisLabels: ['Area range', 'Neighborhood count'],
+    transform: { preset: 'binning-1d', options: { bins: 8, reducer: 'count' } },
+    title: 'Neighborhood area distribution',
+    width: 640,
+    height: 320,
+    events: ['click'],
   },
-  layout: { type: 'horizontal', gap: 12 },
+  links: [{ source: 'area-chart', target: 'main-map' }],
+  layout: { type: 'vertical', gap: 12 },
 }`
 
 const layoutPython = `import pyautark as ak
 
 neighborhoods = ak.GeoJSON("neighborhoods", url="/data/mnt_neighs.geojson", coordinate_format="EPSG:4326")
+sel = ak.point("area-chart")
 
 spec = ak.Spec(
     data=[neighborhoods],
     views=[
-        ak.Map(name="main-map", layers=[ak.Layer(neighborhoods)]),
-        ak.Barchart(name="area-chart", source=neighborhoods, x="ntaname", y="shape_area"),
+        ak.Map(name="main-map", layers=[ak.Layer(neighborhoods, id="neighborhoods")]),
+        ak.Histogram(
+            name="area-chart",
+            source=neighborhoods,
+            x="shape_area",
+            bins=8,
+            title="Neighborhood area distribution",
+            width=640,
+            height=320,
+            selection=sel,
+        ),
     ],
-    layout=ak.Layout(type="horizontal", gap=12),
+    links=[ak.Link(sel, target="neighborhoods")],
+    layout=ak.Layout(type="vertical", gap=12),
 )
 spec.widget()
 `
@@ -99,7 +118,7 @@ Real urban analytics applications rarely stop at a single map. Autark lets you c
 
 <ApiOnly mode="js">
 
-With `autark`, you control the DOM layout directly (CSS Flexbox, Grid, or any frontend framework) and pass your own `<canvas>` and container `<div>` elements into `AutkMap` and `autk-plot` constructors. Multiple views can share one `AutkDb` instance and coordinate selections through `map.events` and `plot.plotEvents`.
+With `autark`, you control the DOM layout directly (CSS Flexbox, Grid, or any frontend framework) and pass your own `<canvas>` and container `<div>` elements into `AutkMap` and `AutkPlot` constructors. Multiple views can share one `AutkDb` instance and coordinate selections through `map.events` and `plot.events`.
 
 </ApiOnly>
 
@@ -117,7 +136,7 @@ An `autk-grammar` spec composes an entire multi-view app from top-level sections
 
 <ApiOnly mode="python">
 
-In `pyautark`, pass a list of `ak.Map` and chart views into `ak.Spec(data=[...], transforms=[...], views=[...], links=[...], layout=ak.Layout(...))`.
+In `pyautark`, pass a list of `ak.Map` and chart views into `ak.Spec(data=[...], transforms=[...], views=[...], links=[...], layout=ak.Layout(...))`. Give plots in a `'grid'` layout explicit `width` and `height` values so they fit their cells cleanly.
 
 | Parameter | Type | Description |
 |---|---|---|
@@ -163,13 +182,31 @@ spec.window(height="760px")      # native desktop window (pyautark[desktop])
 
 The package also installs a `pyautark` CLI for validating, opening, and exporting `.json` specs directly from a terminal.
 
+### Python to UrbanSpec reference
+
+Each `pyautark` builder serializes directly to standard UrbanSpec fields:
+
+| `pyautark` | UrbanSpec |
+|---|---|
+| source `name` / `url` / `values` | `outputTableName`, `*FileUrl` / `*Object` |
+| `ak.latlng(lat, lon)`, `ak.wkt(col)` | `geometryColumns` |
+| `ak.OSM(area=..., layers=[...])`, `bbox=...` | `queryArea`, `autoLoadLayers` |
+| `ak.Layer(source, id=..., visible=False)` | `dataRef`, `title`, `isSkip` |
+| `.encode(color=ak.field(path, scale))` | `getFnv`, `isColorMap`, `colorMapInterpolator` |
+| `ak.Scale(type="categorical", domain=..., colors=...)` | `colorMapDomain`, `colorMapCategoryColors` |
+| `.style(color, opacity, strokeColor, width, size)` | `color`, `opacity`, `stroke`, `width`, `pointSize` |
+| `ak.SpatialJoin` / `ak.Heatmap` | `data` entries with `type: 'join'` / `'heatmap'` |
+| `ak.Compute.gpgpu` / `ak.Compute.render` | `compute` entries (`wgslFunction` / `type: 'render'`) |
+| `ak.Map(name=..., basemap=..., camera=...)` | `map` with `id`, `basemap`, `camera` |
+| `ak.Link(selection, target)` | `links[]` |
+
 </ApiOnly>
 
 ## Host integration and reactivity
 
 <ApiOnly mode="js">
 
-Wire views together imperatively through `map.events.on(...)` and `plot.plotEvents.on(...)`. When unmounting a multi-view component, call `map.destroy()` on every map and `await db.destroy()` on the shared database so WebGPU and DuckDB worker resources are released cleanly.
+Wire views together imperatively through `map.events.on(...)` and `plot.events.on(...)`. When unmounting a multi-view component, call `map.destroy()` on every map, `plot.destroy()` on every chart, and `await db.destroy()` on the shared database so WebGPU and DuckDB worker resources are released cleanly.
 
 </ApiOnly>
 
@@ -182,9 +219,17 @@ A host application embedding `AutkGrammar` can inspect and control the running v
 | `grammar.maps` | Read-only array of the `AutkMap` instances created by the spec, in order. |
 | `grammar.tours` | Active camera tour handles corresponding to each map's `camera.motion`. |
 | `grammar.data` | Lazily evaluated `Promise<FeatureCollection>` map for loaded spatial layers. |
+| `grammar.mapLayers(dataRef, mapId?)` | Live `collection` references handed to each matching map layer. |
+| `grammar.plotCollection(plotId)` | Live `FeatureCollection` handed to a plot view. |
+| `grammar.on(event, handler)` | Listen for `'map:picking'` and `'plot:selection'` events across views. |
 | `grammar.highlightOnMap(dataRef, ids, mapId?)` | Programmatically highlight features on a map and any linked plots. |
+| `grammar.setPlotSelection(plotId, ids)` | Programmatically select rows in a plot and its linked map layers. |
 | `grammar.clearHighlight(dataRef?, mapId?)` | Clear active highlights on the target map and linked plots. |
 | `grammar.destroy()` | Dispose all maps, plots, camera tours, and the underlying DuckDB worker. |
+
+### Low-level host and adapter API
+
+Hosts that run parts of a spec themselves (for example, preloading data on a server or inspecting each GPU pass) can use `arrangeViews(spec)` to lay out map/plot panes, `createComputeSteps()` to execute `workspaces`, `data`, and `compute` step by step against a host-owned `AutkDb`, or pass `{ wrapDataAdapter, wrapComputeAdapter }` into `new AutkGrammar(targets, options)`. For Node.js environments without WebGPU, `@urban-toolkit/autk-grammar/data` exports `createDataAdapter`, `dataPhases`, `enterWorkspace`, and `tableKey` without importing `autk-map`, `autk-plot`, or `autk-compute`.
 
 </ApiOnly>
 
@@ -201,7 +246,7 @@ w.observe(lambda c: print("Picked:", c["new"]), names=["picked"])
 
 # Drive map state from Python
 w.hidden = {"neighborhoods": [0, 3]}
-w.feature_tooltip = {"neighborhoods": ["ntaname", "shape_area"]}
+w.feature_tooltip = {"neighborhoods": {"ntaname": "Neighborhood", "shape_area": "Area"}}
 ```
 
 </ApiOnly>

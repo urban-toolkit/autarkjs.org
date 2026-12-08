@@ -71,7 +71,7 @@
   </script>
   </figure>
   <p>The computation itself:</p>
-  <figure class="example" data-title="1.3 · Floor-area proxy" data-needs="1.3, WebGPU">
+  <figure class="example" data-title="1.3 · Floor-area proxy" data-needs="1.3, WebGPU" data-out="console">
   <script type="text/plain">
     if (!ctx.sampleBuildings) throw new Error("Run the previous cell first.");
     const {compute} = autk;
@@ -91,6 +91,48 @@
       floors: f.properties.floors,
       floorArea: f.properties.compute.floorArea,
     })));
+  </script>
+  <script type="text/plain" data-api="grammar">
+    {
+      data: [
+        {
+          type: 'geojson',
+          geojsonFileUrl: '/tutorial/apps/data/compute/lower_mnt_buildings.geojson',
+          outputTableName: 'buildings',
+          coordinateFormat: 'EPSG:4326',
+        },
+      ],
+      compute: [
+        {
+          dataRef: 'buildings',
+          attributes: { area: 'area', floors: 'floors' },
+          outputColumnName: 'floorArea',
+          wgslFunction: 'return area * floors;',
+        },
+      ],
+    }
+  </script>
+  <script type="text/plain" data-api="python">
+    import pyautark as ak
+
+    buildings = ak.GeoJSON(
+        "buildings",
+        url="/tutorial/apps/data/compute/lower_mnt_buildings.geojson",
+        coordinate_format="EPSG:4326",
+    )
+    floor_area = ak.Compute.gpgpu(
+        source=buildings,
+        variable_mapping={"area": "area", "floors": "floors"},
+        result_field="floorArea",
+        wgsl_body="return area * floors;",
+    )
+
+    spec = ak.Spec(
+        data=[buildings],
+        transforms=[floor_area],
+        views=[ak.Map(layers=[ak.Layer(buildings)])],
+    )
+    spec.widget()
   </script>
   </figure>
 </section>
@@ -127,7 +169,7 @@
 
   <h3>2.4 Scalar and multi-column outputs</h3>
   <p>Use <code>resultField</code> when returning one <code>f32</code>. Use <code>outputColumns</code> when returning an <code>array&lt;f32, N&gt;</code>; the array length and order must match the declared columns. This computes two related measures in one pass:</p>
-  <figure class="example" data-title="2.4 · Two outputs in one pass" data-needs="1.3, WebGPU">
+  <figure class="example" data-title="2.4 · Two outputs in one pass" data-needs="1.3, WebGPU" data-out="console">
   <script type="text/plain">
     if (!ctx.sampleBuildings) throw new Error("Run cell 1.3 first.");
     const {compute} = autk;
@@ -154,12 +196,54 @@
       footprintPerFloor: f.properties.compute.footprintPerFloor,
     })));
   </script>
+  <script type="text/plain" data-api="grammar">
+    {
+      data: [
+        {
+          type: 'geojson',
+          geojsonFileUrl: '/tutorial/apps/data/compute/lower_mnt_buildings.geojson',
+          outputTableName: 'buildings',
+          coordinateFormat: 'EPSG:4326',
+        },
+      ],
+      compute: [
+        {
+          dataRef: 'buildings',
+          attributes: { area: 'area', floors: 'floors' },
+          outputColumns: ['floorArea', 'footprintPerFloor'],
+          wgslFunction: 'var result: array<f32, 2>; result[0] = area * floors; result[1] = area / max(floors, 1.0); return result;',
+        },
+      ],
+    }
+  </script>
+  <script type="text/plain" data-api="python">
+    import pyautark as ak
+
+    buildings = ak.GeoJSON(
+        "buildings",
+        url="/tutorial/apps/data/compute/lower_mnt_buildings.geojson",
+        coordinate_format="EPSG:4326",
+    )
+    metrics = ak.Compute.gpgpu(
+        source=buildings,
+        variable_mapping={"area": "area", "floors": "floors"},
+        output_columns=["floorArea", "footprintPerFloor"],
+        wgsl_body="var result: array<f32, 2>; result[0] = area * floors; result[1] = area / max(floors, 1.0); return result;",
+    )
+
+    spec = ak.Spec(
+        data=[buildings],
+        transforms=[metrics],
+        views=[ak.Map(layers=[ak.Layer(buildings)])],
+    )
+    spec.widget()
+  </script>
   </figure>
 
   <h3>2.5 Example: computing building compactness</h3>
   <p>For a footprint with area <strong>A</strong> and perimeter <strong>P</strong>, define compactness as <strong>C = 4πA / P²</strong>. A circle has C = 1, a square has C = π/4 ≈ 0.7854, and an elongated rectangle has a smaller value. The measure describes shape, not size or building quality.</p>
   <p>The cell computes compactness for every building in the sample. A value near 1 means a compact footprint; lower values mean elongated footprints or multipart buildings with more boundary per unit area. The collection keeps the original OSM tags and geometry and adds the result at <code>properties.compute.compactness</code>.</p>
-  <figure class="example" data-title="2.5 · Building compactness" data-needs="1.3, WebGPU">
+  <figure class="example" data-title="2.5 · Building compactness" data-needs="1.3, WebGPU" data-out="console">
   <script type="text/plain">
     if (!ctx.sampleBuildings) throw new Error("Run cell 1.3 first.");
     const {compute} = autk;
@@ -182,12 +266,54 @@
       compactness: f.properties.compute.compactness,
     })));
   </script>
+  <script type="text/plain" data-api="grammar">
+    {
+      data: [
+        {
+          type: 'geojson',
+          geojsonFileUrl: '/tutorial/apps/data/compute/lower_mnt_buildings.geojson',
+          outputTableName: 'buildings',
+          coordinateFormat: 'EPSG:4326',
+        },
+      ],
+      compute: [
+        {
+          dataRef: 'buildings',
+          attributes: { area: 'area', perimeter: 'perimeter' },
+          outputColumnName: 'compactness',
+          wgslFunction: 'if (perimeter <= 0.0) { return -1.0; } return (4.0 * 3.1415927 * area) / (perimeter * perimeter);',
+        },
+      ],
+    }
+  </script>
+  <script type="text/plain" data-api="python">
+    import pyautark as ak
+
+    buildings = ak.GeoJSON(
+        "buildings",
+        url="/tutorial/apps/data/compute/lower_mnt_buildings.geojson",
+        coordinate_format="EPSG:4326",
+    )
+    compactness = ak.Compute.gpgpu(
+        source=buildings,
+        variable_mapping={"area": "area", "perimeter": "perimeter"},
+        result_field="compactness",
+        wgsl_body="if (perimeter <= 0.0) { return -1.0; } return (4.0 * 3.1415927 * area) / (perimeter * perimeter);",
+    )
+
+    spec = ak.Spec(
+        data=[buildings],
+        transforms=[compactness],
+        views=[ak.Map(layers=[ak.Layer(buildings)])],
+    )
+    spec.widget()
+  </script>
   </figure>
 
   <h3>2.6 Measuring a multipart road</h3>
   <p>Autark 5 can pass feature geometry to WGSL through a topology-aware binding. Map <code>road</code> to <code>"geometry"</code>, not <code>"geometry.coordinates"</code> as an attribute matrix. Each <code>LineString</code> node has its own point range, so a <code>MultiLineString</code> does not gain a false segment between parts.</p>
   <p>Run this example with two disjoint line segments in projected meters. Their lengths are 3 m and 4 m. The result should be 7 m, regardless of the gap between them. Try moving the second segment without changing its length.</p>
-  <figure class="example" data-title="2.6 · Measure a multipart road" data-needs="WebGPU">
+  <figure class="example" data-title="2.6 · Measure a multipart road" data-needs="WebGPU" data-out="console">
   <script type="text/plain">
     const collection = {
       type: "FeatureCollection",
@@ -215,6 +341,66 @@
       `,
     });
     return measured.features[0].properties.compute;
+  </script>
+  <script type="text/plain" data-api="grammar">
+    {
+      data: [
+        {
+          type: 'geojson',
+          outputTableName: 'roads',
+          coordinateFormat: 'EPSG:3395',
+          geojsonObject: {
+            type: 'FeatureCollection',
+            features: [
+              {
+                type: 'Feature',
+                geometry: { type: 'MultiLineString', coordinates: [[[0, 0], [3, 0]], [[100, 0], [100, 4]]] },
+                properties: { name: 'sample_road' },
+              },
+            ],
+          },
+        },
+      ],
+      compute: [
+        {
+          dataRef: 'roads',
+          attributes: { road: 'geometry' },
+          outputColumnName: 'lengthMeters',
+          wgslFunction: 'var total = 0.0; for (var n = road.index; n < road.next; n++) { let line = road_node(n); if (line.kind != 3u) { continue; } for (var i = line.pointStart; i + 1u < line.pointEnd; i++) { total += distance(road_points[i].xy, road_points[i + 1u].xy); } } return total;',
+        },
+      ],
+    }
+  </script>
+  <script type="text/plain" data-api="python">
+    import pyautark as ak
+
+    roads = ak.GeoJSON(
+        "roads",
+        values={
+            "type": "FeatureCollection",
+            "features": [
+                {
+                    "type": "Feature",
+                    "geometry": {"type": "MultiLineString", "coordinates": [[[0, 0], [3, 0]], [[100, 0], [100, 4]]]},
+                    "properties": {"name": "sample_road"},
+                }
+            ],
+        },
+        coordinate_format="EPSG:3395",
+    )
+    measure = ak.Compute.gpgpu(
+        source=roads,
+        variable_mapping={"road": "geometry"},
+        result_field="lengthMeters",
+        wgsl_body="var total = 0.0; for (var n = road.index; n < road.next; n++) { let line = road_node(n); if (line.kind != 3u) { continue; } for (var i = line.pointStart; i + 1u < line.pointEnd; i++) { total += distance(road_points[i].xy, road_points[i + 1u].xy); } } return total;",
+    )
+
+    spec = ak.Spec(
+        data=[roads],
+        transforms=[measure],
+        views=[ak.Map(layers=[ak.Layer(roads)])],
+    )
+    spec.widget()
   </script>
   </figure>
 </section>
@@ -268,7 +454,7 @@ const viewpoints = {collection: ctx.skyRoads, sampling: {directions: 1}};</code>
 
   <h3>3.4 Example: measuring sky exposure</h3>
   <p>We now have what a render analysis needs: a scene built from the buildings and a set of viewpoints sampled from the roads. The cell runs <code>renderPipeline()</code> with the <code>layers</code>, <code>viewpoints</code> and <code>aggregation</code> options above, using class aggregation with sky as the background layer.</p>
-  <figure class="example" data-title="3.4 · Sky exposure per road" data-needs="3.2, WebGPU">
+  <figure class="example" data-title="3.4 · Sky exposure per road" data-needs="3.2, WebGPU" data-out="console">
   <script type="text/plain">
     if (!ctx.skyBuildings) throw new Error("Run cell 3.2 first.");
     const {compute} = autk;
@@ -286,6 +472,51 @@ const viewpoints = {collection: ctx.skyRoads, sampling: {directions: 1}};</code>
     // Each feature now carries properties.compute.render.classes; `sky` is the fraction of sampled
     // pixels that no building covered: a per-road estimate of sky exposure.
     return roadsWithSky.features[0].properties.compute.render.classes;
+  </script>
+  <script type="text/plain" data-api="grammar">
+    {
+      data: [
+        {
+          type: 'osm',
+          outputTableName: 'sky_example',
+          queryArea: { bbox: [-74.0225, 40.7000, -74.0005, 40.7185] },
+          autoLoadLayers: { layers: ['surface', 'roads', 'buildings'] },
+        },
+      ],
+      compute: [
+        {
+          type: 'render',
+          outputTableName: 'roads_sky',
+          layers: [{ id: 'buildings', dataRef: 'sky_example_buildings', type: 'buildings' }],
+          viewpoints: { dataRef: 'sky_example_roads', sampling: { directions: 1 } },
+          aggregation: { type: 'classes', includeBackground: true, backgroundLayerType: 'sky' },
+          tileSize: 64,
+        },
+      ],
+    }
+  </script>
+  <script type="text/plain" data-api="python">
+    import pyautark as ak
+
+    osm = ak.OSM(
+        "sky_example",
+        bbox=(-74.0225, 40.7000, -74.0005, 40.7185),
+        layers=["surface", "roads", "buildings"],
+    )
+    sky = ak.Compute.render(
+        output="roads_sky",
+        layers=[{"id": "buildings", "source": "sky_example_buildings", "type": "buildings"}],
+        viewpoints={"source": "sky_example_roads", "sampling": {"directions": 1}},
+        aggregation={"type": "classes", "includeBackground": True, "backgroundLayerType": "sky"},
+        tile_size=64,
+    )
+
+    spec = ak.Spec(
+        data=[osm],
+        transforms=[sky],
+        views=[ak.Map(layers=[ak.Layer("roads_sky")])],
+    )
+    spec.widget()
   </script>
   </figure>
   <p>The render pipeline returns a new collection of viewpoint features enriched with render metrics. Here are the ten roads with the most sky:</p>

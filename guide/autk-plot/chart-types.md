@@ -7,42 +7,21 @@ title: Chart types
 
 <script setup>
 const scatterCode = `
-import { AutkPlot } from '@urban-toolkit/autk-plot'
+import { AutkPlot } from '@urban-toolkit/autk-plot';
 
-const geojson = await fetch('/data/mnt_neighs_proj.geojson').then((res) => res.json())
+const geojson = await fetch('/data/mnt_neighs_proj.geojson').then((res) => res.json());
 
-const chart = new AutkPlot(plot, {
+new AutkPlot(plot, {
   type: 'scatterplot',
   collection: geojson,
   attributes: { axis: ['shape_leng', 'shape_area'] },
-  labels: {
-    axis: ['Perimeter', 'Area'],
-    title: 'Neighborhood area vs perimeter',
-  },
-  width: plot.clientWidth || 900,
-  height: 420,
+  labels: { title: 'Neighborhood area vs perimeter' },
+  width: 640,
+  height: 380,
   margins: { left: 64, right: 30, top: 50, bottom: 56 },
-})
+});
 `
 
-const parallelCode = `
-import { AutkPlot } from '@urban-toolkit/autk-plot'
-
-const geojson = await fetch('/data/mnt_neighs_proj.geojson').then((res) => res.json())
-
-const chart = new AutkPlot(plot, {
-  type: 'parallel-coordinates',
-  collection: geojson,
-  attributes: { axis: ['shape_area', 'shape_leng'] },
-  labels: {
-    axis: ['Area', 'Perimeter'],
-    title: 'Neighborhood metrics',
-  },
-  width: plot.clientWidth || 900,
-  height: 420,
-  margins: { left: 60, right: 40, top: 50, bottom: 40 },
-})
-`
 const scatterGrammar = `{
   data: [
     {
@@ -57,7 +36,9 @@ const scatterGrammar = `{
     mark: 'scatter',
     axis: ['shape_leng', 'shape_area'],
     title: 'Neighborhood area vs perimeter',
-    width: 600,
+    width: 640,
+    height: 380,
+    margins: { left: 64, right: 30, top: 50, bottom: 56 },
   },
 }`
 
@@ -73,11 +54,29 @@ spec = ak.Spec(
             x="shape_leng",
             y="shape_area",
             title="Neighborhood area vs perimeter",
-            width=600,
+            width=640,
+            height=380,
+            margins={"left": 64, "right": 30, "top": 50, "bottom": 56},
         )
     ],
 )
 spec.widget()
+`
+
+const parallelCode = `
+import { AutkPlot } from '@urban-toolkit/autk-plot';
+
+const geojson = await fetch('/data/mnt_neighs_proj.geojson').then((res) => res.json());
+
+new AutkPlot(plot, {
+  type: 'parallel-coordinates',
+  collection: geojson,
+  attributes: { axis: ['shape_area', 'shape_leng'] },
+  labels: { title: 'Neighborhood metrics' },
+  width: 640,
+  height: 380,
+  margins: { left: 60, right: 40, top: 50, bottom: 40 },
+});
 `
 
 const parallelGrammar = `{
@@ -92,9 +91,11 @@ const parallelGrammar = `{
   plot: {
     dataRef: 'neighborhoods',
     mark: 'parallel-coordinates',
-    axis: ['shape_leng', 'shape_area'],
+    axis: ['shape_area', 'shape_leng'],
     title: 'Neighborhood metrics',
-    width: 600,
+    width: 640,
+    height: 380,
+    margins: { left: 60, right: 40, top: 50, bottom: 40 },
   },
 }`
 
@@ -107,93 +108,204 @@ spec = ak.Spec(
     views=[
         ak.ParallelCoordinates(
             source=neighborhoods,
-            columns=["shape_leng", "shape_area"],
+            columns=["shape_area", "shape_leng"],
             title="Neighborhood metrics",
-            width=600,
+            width=640,
+            height=380,
+            margins={"left": 60, "right": 40, "top": 50, "bottom": 40},
         )
     ],
 )
 spec.widget()
 `
+
+const bubbleCode = `
+import { AutkPlot } from '@urban-toolkit/autk-plot';
+
+const geojson = await fetch('/data/mnt_neighs_proj.geojson').then((res) => res.json());
+const withCompactness = {
+  ...geojson,
+  features: geojson.features.map((f) => {
+    const area = Number(f.properties.shape_area);
+    const perim = Number(f.properties.shape_leng);
+    return {
+      ...f,
+      properties: { ...f.properties, compactness: (4 * Math.PI * area) / (perim * perim) },
+    };
+  }),
+};
+
+new AutkPlot(plot, {
+  type: 'bubble',
+  collection: withCompactness,
+  attributes: { axis: ['shape_leng', 'shape_area', 'compactness'] },
+  labels: { axis: ['Perimeter', 'Area', 'Compactness'], title: 'Area, perimeter, and compactness' },
+  width: 640,
+  height: 380,
+  margins: { left: 64, right: 30, top: 50, bottom: 56 },
+});
+`
+
+const hexbinCode = `
+import { AutkPlot } from '@urban-toolkit/autk-plot';
+
+const geojson = await fetch('/data/mnt_neighs_proj.geojson').then((res) => res.json());
+
+new AutkPlot(plot, {
+  type: 'hexbin',
+  collection: geojson,
+  attributes: { axis: ['shape_leng', 'shape_area'], color: '@transform' },
+  transform: { preset: 'binning-hex' },
+  labels: { axis: ['Perimeter', 'Area'], title: 'Hexbin density of neighborhoods' },
+  width: 640,
+  height: 380,
+  margins: { left: 64, right: 30, top: 50, bottom: 56 },
+});
+`
+
+const densityCode = `
+import { AutkPlot } from '@urban-toolkit/autk-plot';
+
+const geojson = await fetch('/data/mnt_neighs_proj.geojson').then((res) => res.json());
+
+new AutkPlot(plot, {
+  type: 'density',
+  collection: geojson,
+  attributes: { axis: ['shape_area', '@transform'] },
+  transform: { preset: 'density' },
+  labels: { axis: ['Area', 'Density'], title: 'Kernel density of neighborhood area' },
+  width: 640,
+  height: 380,
+  margins: { left: 64, right: 30, top: 50, bottom: 56 },
+});
+`
+
+const donutCode = `
+import { AutkPlot } from '@urban-toolkit/autk-plot';
+
+const geojson = await fetch('/data/mnt_neighs_proj.geojson').then((res) => res.json());
+const numeric = {
+  ...geojson,
+  features: geojson.features.map((f) => ({
+    ...f,
+    properties: { ...f.properties, area_km2: Number(f.properties.shape_area) / 1e7 },
+  })),
+};
+
+new AutkPlot(plot, {
+  type: 'donut',
+  collection: numeric,
+  attributes: { axis: ['ntaname', 'area_km2'] },
+  labels: { title: 'Largest neighborhoods share of area' },
+  topK: { k: 6, others: true },
+  width: 640,
+  height: 380,
+});
+`
 </script>
 
-# Chart Types
+<style scoped>
+.package-page :is(p, li, .custom-block p, .custom-block li, h1, h2, h3, h4, h5, h6) {
+  text-align: justify;
+}
+</style>
 
-`AutkPlot` supports more than twenty chart types through a single `type` discriminator. This page introduces scatterplots and parallel coordinates, which work directly on the input GeoJSON. Bar and bubble charts can also use raw rows; many other types are most useful with a pre-render transform and are covered in [Transformations](./transformations).
+<div class="package-page">
 
-| Family | Types |
-| --- | --- |
-| Relationships | `scatterplot`, `bubble`, `hexbin`, `parallel-coordinates`, `chord` |
-| Comparisons | `barchart`, `stackedbar`, `linechart`, `areachart`, `pareto` |
-| Distributions | `histogram` via `binning-1d`, `boxplot`, `violin`, `density`, `ecdf` |
-| Time | `calendar`, `linechart` with `binning-events` |
-| Composition | `pie`, `donut`, `treemap`, `sunburst`, `waffle`, `sankey` |
-| Inspection | `table`, `heatmatrix` |
-| Custom | `registered` |
+# Chart types
 
-Charts without `events` are static: they render, show tooltips, and display selections coming from other views, but they do not select, sort, or recolor on their own. Add the events a chart should emit to make it interactive.
+Autark supports more than twenty chart types for exploring urban attributes directly from GeoJSON collections. Scatter plots, parallel coordinates, bubble charts, and donut charts work directly on raw rows, whereas bar charts (with `sort` or `binning-1d`), line charts (`reduce-series` or `binning-events`), tables (`sort`), and heat matrices (`binning-2d`) are typically paired with a pre-render transform and are covered with live examples in [Transformations](./transformations).
+
+Charts without `events` are static: they render, show tooltips, and display selections coming from other views, without selecting or brushing on their own.
 
 ## Scatter plot
 
-A scatter plot maps two numeric properties to the X and Y axes. It is ideal for exploring correlations and supports rectangular brush selection.
-
-- Both `attributes.axis[0]` and `attributes.axis[1]` must be numeric.
-- Emits `PlotEvent.BRUSH` when the user drags a selection rectangle.
+A scatter plot maps two numeric properties to the X and Y axes, making it ideal for exploring correlations and brushing rectangular subsets.
 
 <ClientOnly>
-  <CodePlayground :code="scatterCode" :grammar-spec="scatterGrammar" :python-code="scatterPython" out="dom" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 420 }]" />
+  <CodePlayground :code="scatterCode" :grammar-spec="scatterGrammar" :python-code="scatterPython" out="dom" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 400 }]" />
 </ClientOnly>
 
 ## Parallel coordinates
 
-Parallel coordinates show multiple numeric attributes at once. Each feature is drawn as a polyline that crosses every vertical axis at its value.
-
-- `attributes.axis` is an array of numeric property names.
-- Each axis can be brushed independently on the Y axis.
-- Emits `PlotEvent.BRUSH_Y`.
+Parallel coordinates plot multiple numeric attributes simultaneously. Each feature is drawn as a polyline crossing every vertical axis at its value, and each axis can be brushed independently.
 
 <ClientOnly>
-  <CodePlayground :code="parallelCode" :grammar-spec="parallelGrammar" :python-code="parallelPython" out="dom" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 420 }]" />
+  <CodePlayground :code="parallelCode" :grammar-spec="parallelGrammar" :python-code="parallelPython" out="dom" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 400 }]" />
 </ClientOnly>
 
-## Charts that use transforms
+## Bubble chart
 
-The following chart types are usually paired with a transform. Live examples for each one are in the [Transformations](./transformations) page.
+A bubble chart extends a scatter plot with a third numeric property mapped to circle radius (`attributes.axis[2]`).
 
-| Chart | Typical transform | Use case |
-|---|---|---|
-| `barchart` | `sort`, `binning-1d` | Compare magnitudes or show a histogram. |
-| `linechart` | `reduce-series`, `binning-events` | Show aggregated time series. |
-| `table` | `sort` | Inspect and sort raw values. |
-| `heatmatrix` | `binning-2d` | Show 2D density. |
+<ClientOnly>
+  <CodePlayground :code="bubbleCode" out="dom" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 400 }]" />
+</ClientOnly>
 
-## Manual scale domains
+## Hexbin
 
-Plots infer domains by default. Override only the channels that need a fixed display window or a shared comparison scale:
+A hexbin chart aggregates dense 2D point clouds into hexagonal bins using the `binning-hex` transform, coloring each cell by the reduced count or statistic.
 
-```ts
-scales: {
-  x: { domain: ['Low', 'Medium', 'High'] },
-  y: { domain: [0, 1] },
-}
-```
+<ClientOnly>
+  <CodePlayground :code="hexbinCode" out="dom" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 400 }]" />
+</ClientOnly>
 
-Numeric domains require two finite, increasing bounds. Marks are clipped to the drawing area, not filtered before aggregation; statistics and provenance still use the underlying rows. Categorical domains are ordered lists of unique string keys: missing categories reserve empty slots, while omitted categories are not drawn. Use raw category/bucket keys, not formatted labels. Domains do not change scale types or pixel ranges.
+## Density plot
 
-| Chart | Supported domains |
-| --- | --- |
-| Bar, stacked bar, box, violin | Categorical `x`, numeric `y` |
-| Scatter, bubble | Numeric `x` and `y`; bubble also supports numeric `size` |
-| Line, area | Categorical `x` (equally spaced buckets), numeric `y` |
-| Heat matrix | Categorical `x` and `y` |
-| Density, hexbin | Numeric `x` and `y`, without recomputing the density or bins |
-| Parallel coordinates | `scales.dimensions[field].domain`, numeric or categorical to match the field |
+A density plot estimates a smooth kernel density curve over a single numeric attribute via the `density` transform.
 
-For bubbles, `scales.size.domain` must be nonnegative; out-of-domain values use the nearest endpoint radius. Colors use `style.colorMap.domainSpec`, not `scales`. See [Series and annotations](./series-and-annotations) for a runnable example with fixed domains, grouped bars, and reference marks.
+<ClientOnly>
+  <CodePlayground :code="densityCode" out="dom" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 400 }]" />
+</ClientOnly>
 
-## Next steps
+## Donut chart
 
-- [Transformations](./transformations) — bar charts, line charts, tables, and heat matrices with transforms.
-- [Series and annotations](./series-and-annotations) — compare groups and add statistical references.
-- [Interactivity](./interactivity) — click, brush, hover, and programmatic selection.
-- [Extending](./extending) — write a chart in plain D3 and register it.
+A donut chart compares parts of a whole from a categorical label and a nonnegative numeric value, pairing naturally with `topK` and `others: true`.
+
+<ClientOnly>
+  <CodePlayground :code="donutCode" out="dom" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 400 }]" />
+</ClientOnly>
+
+<ApiOnly :mode="['grammar', 'python']">
+
+:::info autk-grammar and pyautark support
+`bubble`, `hexbin`, `density`, `donut`, and the remaining extended marks are currently available in `autark` and will be added to `autk-grammar` and `pyautark` in a future release.
+:::
+
+</ApiOnly>
+
+## Available chart types
+
+<ApiOnly mode="js">
+
+- **Relationships**: `scatterplot`, `bubble`, `hexbin`, `parallel-coordinates`, `chord`
+- **Comparisons**: `barchart`, `stackedbar`, `linechart`, `areachart`, `pareto`
+- **Distributions**: `barchart` (with `binning-1d`), `boxplot`, `violin`, `density`, `ecdf`
+- **Time**: `calendar`, `linechart` (with `binning-events` or `reduce-series`)
+- **Composition**: `pie`, `donut`, `treemap`, `sunburst`, `waffle`, `sankey`, `radar`
+- **Inspection**: `table`, `heatmatrix`
+- **Custom**: `registered` (see [Extending autk-plot](./extending))
+
+</ApiOnly>
+
+<ApiOnly mode="grammar">
+
+- **Relationships**: `'scatter'`, `'parallel-coordinates'`
+- **Comparisons and distributions**: `'bar'` (categorical or `binning-1d` histogram)
+- **Time**: `'linechart'` / `'line'` (with `binning-events` or `reduce-series`)
+- **Inspection**: `'table'`, `'heatmatrix'` (with `binning-2d`)
+
+</ApiOnly>
+
+<ApiOnly mode="python">
+
+- **Relationships**: `ak.Scatterplot`, `ak.ParallelCoordinates`
+- **Comparisons and distributions**: `ak.Barchart`, `ak.Histogram`
+- **Time**: `ak.Timeseries`, `ak.EventSeries`
+- **Inspection**: `ak.Table`, `ak.Heatmatrix`
+
+</ApiOnly>
+
+Continue to [Transformations](./transformations) for binning, sorting, and time-series aggregation.
+
+</div>

@@ -60,7 +60,8 @@ const guideSections = [
         items: [
             { text: 'Overview', link: '/autk-plot/' },
             { text: 'Chart Types', link: '/autk-plot/chart-types' },
-            { text: 'Series and Annotations', link: '/autk-plot/series-and-annotations' },
+            { text: 'Series', link: '/autk-plot/series' },
+            { text: 'Annotations', link: '/autk-plot/annotations' },
             { text: 'Transformations', link: '/autk-plot/transformations' },
             { text: 'Interactivity', link: '/autk-plot/interactivity' },
             { text: 'Composing Views', link: '/autk-plot/composing-views' },
@@ -165,21 +166,13 @@ gtag('config', 'G-P6EVSF42L8');`],
                 ],
             },
             {
-                text: 'API Reference',
+                text: 'JavaScript API',
                 items: [
                     { text: 'autk-core', link: '/api/autk-core/globals' },
                     { text: 'autk-map', link: '/api/autk-map/globals' },
                     { text: 'autk-db', link: '/api/autk-db/globals' },
                     { text: 'autk-compute', link: '/api/autk-compute/globals' },
                     { text: 'autk-plot', link: '/api/autk-plot/globals' },
-                ],
-            },
-            {
-                text: 'Ecosystem',
-                activeMatch: '^/(grammar|pyautark)/',
-                items: [
-                    { text: 'autk-grammar', link: '/grammar/' },
-                    { text: 'pyautark', link: '/pyautark/' },
                 ],
             },
         ],

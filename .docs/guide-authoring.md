@@ -16,7 +16,7 @@ All pages under `guide/introduction.md` and `guide/autk-{db,map,compute,plot}/` 
 
 ### `<ApiTabs>` (static code comparisons)
 - **Code only**: never place explanatory prose inside `<ApiTabs>` slots. Put prose above or below the block (using `<ApiOnly>` if it applies to only one library).
-- Always renders all three tabs (`autark`, `autk-grammar`, `pyautark`). Any omitted slot is automatically disabled and labeled `<lib> (soon)`.
+- Has no per-block tab bar (switching happens solely through the top-of-page `<PageApiSwitcher />`). Renders only when a slot exists for the currently selected library.
 
 ### `<ApiOnly>` (library-specific prose and parameter tables)
 - Accepts a single mode (`mode="js"`, `mode="grammar"`, `mode="python"`) or an array (`:mode="['js', 'grammar']"`).
@@ -27,8 +27,8 @@ All pages under `guide/introduction.md` and `guide/autk-{db,map,compute,plot}/` 
 
 ### `<CodePlayground>` (live runnable examples)
 - **Never auto-run**: always set `:auto-run="false"` (auto-run is also globally disabled in `CodePlayground.vue`).
-- On unified pages, `<CodePlayground>` always displays all three tabs (`autark`, `autk-grammar`, `pyautark`). Any missing tab (`:code`, `:grammar-spec`, `:python-code`) is automatically disabled and labeled `<lib> (soon)`.
-- When a feature is unavailable in one or two libraries, **keep the playground visible** rather than hiding it inside `<ApiOnly>`, so users see the disabled `(soon)` tab and a short `:::info <lib> support` note below.
+- Has no per-playground tab bar on unified pages; switching happens solely through the top-of-page `<PageApiSwitcher />`.
+- Renders only when the selected library has a matching prop (`:code` for `autark`, `:grammar-spec` for `autk-grammar`, `:python-code` for `pyautark`). When a feature is unavailable in a library, pair the playground with an `<ApiOnly>` `:::info <lib> support` note explaining the current status.
 
 ---
 

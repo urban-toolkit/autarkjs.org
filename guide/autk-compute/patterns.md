@@ -184,6 +184,88 @@ spec = ak.Spec(
 )
 spec.widget()
 `
+
+const selectionRenderCode = `
+import { AutkComputeEngine } from '@urban-toolkit/autk-compute';
+import { ColorMapInterpolator } from '@urban-toolkit/autk-core';
+import { AutkDb } from '@urban-toolkit/autk-db';
+import { AutkMap, MapEvent } from '@urban-toolkit/autk-map';
+
+const db = new AutkDb();
+await db.init();
+await db.loadOsm({
+  pbfFileUrl: '/data/lower_mnt.osm.pbf',
+  outputTableName: 'mnt',
+  queryArea: { bbox: [-74.014, 40.704, -74.008, 40.709] },
+  autoLoadLayers: { layers: ['surface', 'parks', 'water', 'buildings'] },
+});
+
+const surface = await db.getLayer('mnt_surface');
+const parks = await db.getLayer('mnt_parks');
+const water = await db.getLayer('mnt_water');
+const buildings = await db.getLayer('mnt_buildings');
+
+const map = new AutkMap(canvas);
+await map.init();
+map.loadCollection('surface', { collection: surface, type: 'surface' });
+map.loadCollection('parks', { collection: parks, type: 'parks' });
+map.loadCollection('water', { collection: water, type: 'water' });
+map.loadCollection('buildings', { collection: buildings, type: 'buildings' });
+map.updateRenderInfo('buildings', { isClick: true, opacity: 0.75 });
+map.draw();
+
+console.log('Click any building on the map to evaluate its facade windows.');
+
+const compute = new AutkComputeEngine();
+let hasWindows = false;
+
+map.events.on(MapEvent.CLICK, async ({ selection, layerId }) => {
+  if (layerId !== 'buildings' || selection.length === 0) return;
+
+  const pickedIndex = selection[selection.length - 1];
+  const picked = buildings.features[pickedIndex];
+  if (!picked) return;
+
+  const windows = await compute.renderPipeline({
+    layers: [
+      { id: 'parks', collection: parks, type: 'parks' },
+      { id: 'water', collection: water, type: 'water' },
+      { id: 'buildings', collection: buildings, type: 'buildings' },
+    ],
+    viewpoints: {
+      collection: { type: 'FeatureCollection', features: [picked] },
+      strategy: { type: 'building-windows', floors: 4 },
+    },
+    aggregation: { type: 'classes', includeBackground: true, backgroundLayerType: 'sky' },
+    tileSize: 64,
+  });
+
+  if (hasWindows) map.removeLayer('windows');
+  map.loadCollection('windows', { collection: windows, type: 'points' });
+  map.updateColorMap('windows', {
+    colorMap: { interpolator: ColorMapInterpolator.SEQ_BLUES },
+  });
+  map.updateThematic('windows', {
+    collection: windows,
+    property: 'properties.compute.render.classes.sky',
+  });
+  map.updateRenderInfo('windows', { isColorMap: true, renderInfo: { pointSize: 10 } });
+  map.draw();
+  hasWindows = true;
+
+  const mean = (key) =>
+    windows.features.reduce((sum, f) => sum + (f.properties?.compute?.render?.classes?.[key] ?? 0), 0) /
+    Math.max(1, windows.features.length);
+
+  console.log({
+    buildingIndex: pickedIndex,
+    windows: windows.features.length,
+    meanSky: Number(mean('sky').toFixed(3)),
+    meanParks: Number(mean('parks').toFixed(3)),
+    meanWater: Number(mean('water').toFixed(3)),
+  });
+});
+`
 </script>
 
 <style scoped>
@@ -265,6 +347,30 @@ Both passes accept `writeBack: true` when downstream `after: 'compute'` SQL or j
 
 ## Selection → focused render analysis
 
-Interactive apps often start from a picked building and launch a local render analysis (for example, evaluating views from every window of the selected building or checking building-to-building visibility). See the live gallery examples [Calculate a view score](/gallery/examples/a07) and [Analyze visibility](/gallery/examples/a08) for complete interactive implementations.
+Running render analysis across an entire district at high sampling density can be expensive when the user only wants to inspect one building at a time. A common interactive pattern is to run `renderPipeline()` on demand when a feature is picked on the map:
+
+1. Enable `isClick: true` on the target layer and listen to `MapEvent.CLICK`.
+2. Wrap the picked feature (or selection subset) into a small `FeatureCollection` for `viewpoints`, while keeping the full surrounding context in `layers`.
+3. Display the returned viewpoints (such as generated facade windows) or aggregated visibility scores back on the map.
+
+Click any building below after running the example to sample its facade windows and color them by sky exposure.
+
+<ClientOnly>
+  <CodePlayground :code="selectionRenderCode" out="both" :auto-run="false" :canvas-height="380" />
+</ClientOnly>
+
+<ApiOnly :mode="['grammar', 'python']">
+
+:::info Event-driven compute support
+Re-running GPU compute passes in response to map clicks is currently an imperative `autark` workflow. In `autk-grammar` and `pyautark`, precompute visibility across the dataset up front or listen to host map events (see [Composing views](/autk-plot/composing-views)).
+:::
+
+</ApiOnly>
+
+:::tip Self-occlusion when inspecting object visibility
+If your viewpoints sit inside a picked building's footprint rather than outside its facades (for example, vertical viewpoints along a building center for building-to-building `objects` aggregation), filter the picked building out of the scene `layers` before calling `renderPipeline()` so it does not occlude its neighbors.
+:::
+
+See the live gallery examples [Calculate a view score](/gallery/examples/a07) and [Analyze visibility](/gallery/examples/a08) for full interactive applications built on this pattern.
 
 </div>

@@ -15,14 +15,14 @@ unregisterPlot('dots-demo');
 registerPlot({
   name: 'dots-demo',
   draw({ group, rows, value, width, height, axisX, axisY }) {
-    const x = d3.scaleLinear(d3.extent(rows, row => Number(value(row, 0))), [0, width]);
-    const y = d3.scaleLinear(d3.extent(rows, row => Number(value(row, 1))), [height, 0]);
+    const x = d3.scaleLinear(d3.extent(rows, (row) => Number(value(row, 0))), [0, width]);
+    const y = d3.scaleLinear(d3.extent(rows, (row) => Number(value(row, 1))), [height, 0]);
     axisX(d3.axisBottom(x));
     axisY(d3.axisLeft(y));
     group.selectAll('circle').data(rows).join('circle')
       .attr('class', 'autkMark')
-      .attr('cx', row => x(Number(value(row, 0))))
-      .attr('cy', row => y(Number(value(row, 1))))
+      .attr('cx', (row) => x(Number(value(row, 0))))
+      .attr('cy', (row) => y(Number(value(row, 1))))
       .attr('r', 4);
   },
 });
@@ -33,8 +33,8 @@ const chart = new AutkPlot(plot, {
   collection: geojson,
   attributes: { axis: ['shape_leng', 'shape_area'] },
   labels: { axis: ['Perimeter', 'Area'], title: 'A chart written in plain D3' },
-  width: plot.clientWidth || 860,
-  height: 420,
+  width: plot.clientWidth || 640,
+  height: 380,
   events: [PlotEvent.BRUSH],
 });
 
@@ -45,51 +45,78 @@ chart.events.on(PlotEvent.BRUSH, ({ selection }) => {
 `
 
 const registeredTransformCode = `
-import { AutkPlot, PlotEvent, binnedProvenance, collectBuckets, indexedBins, registerTransform, unregisterTransform } from '@urban-toolkit/autk-plot'
+import {
+  AutkPlot,
+  PlotEvent,
+  binnedProvenance,
+  collectBuckets,
+  indexedBins,
+  registerTransform,
+  unregisterTransform,
+} from '@urban-toolkit/autk-plot';
 
-const names = ['Chelsea', 'Chinatown', 'Harlem', 'Hamilton Heights', 'Inwood']
+const names = ['Chelsea', 'Chinatown', 'Harlem', 'Hamilton Heights', 'Inwood'];
 const collection = {
   type: 'FeatureCollection',
-  features: names.map(name => ({
-    type: 'Feature', geometry: null, properties: { name },
+  features: names.map((name) => ({
+    type: 'Feature',
+    geometry: null,
+    properties: { name },
   })),
-}
+};
 
 // Replace our definition when rerunning this editable example.
-unregisterTransform('by-initial')
+unregisterTransform('by-initial');
 registerTransform({
   name: 'by-initial',
-  shape: 'category-value', // { label, value } rows
+  shape: 'category-value',
   run(rows, options, columns) {
     const buckets = collectBuckets({
       rows,
       reducer: 'count',
-      bucketOf: row => String(row[columns[0]] ?? '').charAt(0) || null,
-    })
-    const keys = buckets.map(bucket => bucket.key)
+      bucketOf: (row) => String(row[columns[0]] ?? '').charAt(0) || null,
+    });
+    const keys = buckets.map((bucket) => bucket.key);
     return {
-      rows: buckets.map(bucket => ({ label: bucket.key, value: bucket.value, autkIds: bucket.autkIds })),
+      rows: buckets.map((bucket) => ({ label: bucket.key, value: bucket.value, autkIds: bucket.autkIds })),
       provenance: binnedProvenance({
-        rows, buckets, bins: indexedBins(keys, keys, 'initials'),
-        binLabel: 'initials', rowKeys: keys, reducer: 'count',
+        rows,
+        buckets,
+        bins: indexedBins(keys, keys, 'initials'),
+        binLabel: 'initials',
+        rowKeys: keys,
+        reducer: 'count',
       }),
-    }
+    };
   },
-})
+});
 
 const chart = new AutkPlot(plot, {
-  type: 'barchart', collection,
+  type: 'barchart',
+  collection,
   attributes: { axis: ['name', '@transform'] },
   transform: { preset: 'registered', name: 'by-initial' },
   labels: { axis: ['Initial', 'Neighborhood count'], title: 'Neighborhoods by initial' },
-  width: 'auto', height: 360,
+  width: 'auto',
+  height: 360,
   ticks: { y: { format: 'd', count: 2 } },
   events: [PlotEvent.CLICK],
-})
+});
+
 chart.events.on(PlotEvent.CLICK, ({ selection }) => {
-  console.clear()
-  console.log(selection.map(index => names[index]).join(', '))
-})
+  console.clear();
+  console.log(selection.map((index) => names[index]).join(', '));
+});
+`
+
+const checkContractCode = `
+import { checkPlotReport, checkTransformReport, registeredPlot, registeredTransform } from '@urban-toolkit/autk-plot';
+
+const plotReport = checkPlotReport(registeredPlot('barchart'));
+const transformReport = checkTransformReport(registeredTransform('binning-1d'));
+
+console.log('barchart contract:', { ok: plotReport.ok, checks: plotReport.checks?.length ?? 0 });
+console.log('binning-1d contract:', { ok: transformReport.ok, checks: transformReport.checks?.length ?? 0 });
 `
 </script>
 
@@ -103,86 +130,66 @@ chart.events.on(PlotEvent.CLICK, ({ selection }) => {
 
 # Extending autk-plot
 
-<ApiOnly mode="grammar">
+<ApiOnly :mode="['grammar', 'python']">
 
-:::info JavaScript API feature
-Registering custom D3 charts (`registerPlot`) and transforms (`registerTransform`) is part of the direct `autark` JavaScript API.
-:::
-
-</ApiOnly>
-<ApiOnly mode="python">
-
-:::info JavaScript API feature
-Registering custom D3 charts (`registerPlot`) and transforms (`registerTransform`) is part of the direct `autark` JavaScript API.
+:::info autk-grammar and pyautark support
+Registering custom D3 charts (`registerPlot`) and transforms (`registerTransform`) is currently available in `autark` and will be added to `autk-grammar` and `pyautark` in a future release.
 :::
 
 </ApiOnly>
 
-The built-in charts and transforms are not special. All 24 plots and 12 transforms are registered through the same public functions available to your code, and drawn and run by the same engine. `registeredPlot('barchart')` and `registeredTransform('fold')` return the frozen built-in definitions, which you can read as reference implementations.
+All 24 built-in plots and 12 built-in transforms are registered through the same public functions available to your code, and executed by the same engine. Call `registeredPlot('barchart')` or `registeredTransform('fold')` to inspect any frozen built-in definition as a reference implementation.
 
-Built-in names are reserved, so pick your own.
+Built-in names are reserved, so choose a unique name for custom definitions.
 
 ## Registering a chart
 
-A chart is plain D3 code. `draw` receives the rendered rows and an SVG group; bind the rows themselves to selectable marks and give them the class `autkMark`. Selection, linking, the segregated view, and the highlight then come with the engine.
+A custom chart is plain D3 code. `draw` receives the rendered rows and an SVG group; bind the rows themselves to selectable marks and give them the class `autkMark` so selection, linking, and highlighting come automatically from the engine.
 
 <ClientOnly>
-  <CodePlayground :code="registeredPlotCode" out="dom" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 420 }]" />
+  <CodePlayground :code="registeredPlotCode" out="both" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 400 }]" />
 </ClientOnly>
 
 Beyond `group` and `rows`, the drawing context provides:
 
 | Member | Purpose |
-| --- | --- |
-| `value(row, i)` | Reads the i-th field of `attributes.axis`, nested paths included (`'sjoin.count.noise'`). |
-| `axisX(axis)` / `axisY(axis)` | Draws an axis labeled with its field; pass a field index or a custom text. |
+|---|---|
+| `value(row, i)` | Reads the i-th field of `attributes.axis`, including nested paths (`'sjoin.count.noise'`). |
+| `axisX(axis)` / `axisY(axis)` | Draws an axis labeled with its field (pass a field index or custom text). |
 | `format(i)` / `hasFormat(i)` | The axis's configured number format, or the default SI/decimal convention. |
 | `tickCount(i)` | The requested tick count for that axis. |
 | `legend(...)` | Places a legend inside the drawing context. |
-| `html` | A container for HTML marks such as a table body. |
-| `interactive` | Whether the configuration asks for any `events`. |
+| `html` | Container for HTML marks such as a table body. |
+| `interactive` | Whether the configuration enables any `events`. |
 
-Only `name` and `draw` are required. Optional fields declare the transforms and reducers the chart reads (`transforms`, `requiresTransform`, `reducers`), the highlight (`highlight`: `'boolean'`, `'subset'`, `'glyph'`, `'trace'`, a rule per mark family, or a function that draws the parts), and `defaults` / `validate` for the configuration. `markStyle` styles anything that is not the mark's color.
+Only `name` and `draw` are required. Optional fields declare accepted transforms and reducers (`transforms`, `requiresTransform`, `reducers`), highlight modes (`highlight`), configuration defaults and validation (`defaults`, `validate`), and non-color mark styling (`markStyle`).
 
 ## Series and reference marks
 
-Registered Cartesian plots can opt in with `series: true` or `annotations: 'reference'` in their definition. In series mode, `draw` receives `seriesGroups` containing `{ key, color, rows }` for every source group, including empty groups; `color(row)` uses the series encoding. Bind the original draw-context rows to selectable marks. Use `visibleRows?.(includes)` with a row predicate when a categorical display domain omits rows so the legend can omit invisible groups too.
+Registered Cartesian plots can opt in with `series: true` or `annotations: 'reference'`. In series mode, `draw` receives `seriesGroups` containing `{ key, color, rows }` for every source group, and `color(row)` resolves the series encoding. Call `visibleRows?.(includes)` when a categorical display domain omits rows so the legend omits hidden groups.
 
-A custom highlight receives the selected `parts` and can use `colorOf(row)` to preserve the series color. For linked subset paths, return one path descriptor per input series.
-
-The annotation preset uses the scales passed to `axisX` and `axisY`. When tick positions differ from mark positions, call `setAnnotationAxis?.(side, mapping)` with a plot-local position mapping; categorical bands also require category bounds. Use `setAnnotationSeriesPoint?.(lookup)` to resolve a grouped line callout by series and raw X key.
-
-To support statistics, call `setAnnotationObservations?.({ axes: ['x', 'y'], rows })` with observations containing optional numeric `x` and `y` coordinates. Omit missing values and declare supported axes even for empty data. An axis scale alone does not opt in to statistics. See [`PlotDrawContext`](/api/autk-plot/type-aliases/PlotDrawContext) for hook signatures.
+The annotation preset reads scales passed to `axisX` and `axisY`. When tick positions differ from mark positions, call `setAnnotationAxis?.(side, mapping)`; call `setAnnotationSeriesPoint?.(lookup)` for grouped line callouts, and `setAnnotationObservations?.({ axes: ['x', 'y'], rows })` to enable statistical annotations. See [`PlotDrawContext`](/api/autk-plot/type-aliases/PlotDrawContext) for hook signatures.
 
 ## Registering a transform
 
-A transform turns one row per feature into the rows a chart draws, with their provenance. It returns `rows` plus the relation graph that lets selections travel in both directions.
+A transform turns one row per feature into the rows a chart draws, returning both `rows` and a `provenance` relation graph so selections travel in both directions.
 
-This example groups five neighborhood names by their initial and counts each group. Click **C** to see Chelsea and Chinatown in the console: the aggregated bar still selects the original source features. Edit the names or the grouping function, then click **Run**.
+This example groups five neighborhood names by their initial letter and counts each group. Click **C** after running to see `Chelsea, Chinatown` logged in the console.
 
 <ClientOnly>
-  <CodePlayground :code="registeredTransformCode" out="both" :auto-run="true" :render-canvas="false" :mounts="[{ name: 'plot', height: 360 }]" />
+  <CodePlayground :code="registeredTransformCode" out="both" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 380 }]" />
 </ClientOnly>
 
-The row shape decides which charts can read the output: `category-value`, `series`, `hierarchy`, `flows`, and the other eight shapes are shared by every plot that reads them. A registered transform is used as `{ preset: 'registered', name }`.
+The row `shape` (`category-value`, `series`, `hierarchy`, `flows`, and eight others) determines which charts can read the transform output. Invoke a registered transform with `{ preset: 'registered', name }`.
 
 ## Checking a definition
 
-`checkPlot` and `checkTransform` verify the drawing contract before you ship a definition, and `checkPlotReport` / `checkTransformReport` return the violations instead of throwing. A registered plot is checked for six drawing invariants and a transform for six provenance invariants.
+`checkPlot` and `checkTransform` verify the drawing and provenance contracts before shipping a definition, while `checkPlotReport` and `checkTransformReport` return the structured report without throwing.
 
-```ts
-import { checkPlot, registeredPlot } from '@urban-toolkit/autk-plot'
+<ClientOnly>
+  <CodePlayground :code="checkContractCode" out="console" :auto-run="false" />
+</ClientOnly>
 
-// Returns a report; throws on an unmet invariant.
-checkPlot({ name: 'dots', draw: /* … */ })
-```
-
-`treeOf(rows)` builds a hierarchy from flat rows for treemap and sunburst charts, and `PlotStyle` exposes the shared default and highlight style helpers.
-
-## Next steps
-
-- [Overview](./) — the unified constructor and linked map example.
-- [Transformations](./transformations) — the presets and the `@transform` slot.
-- [`PlotDefinition`](/api/autk-plot/type-aliases/PlotDefinition) and [`ContractReport`](/api/autk-plot/type-aliases/ContractReport).
+`treeOf(rows)` builds a hierarchy from flat rows for treemap and sunburst charts, and `PlotStyle` exposes shared default and highlight style helpers. See [`PlotDefinition`](/api/autk-plot/type-aliases/PlotDefinition) and [`ContractReport`](/api/autk-plot/type-aliases/ContractReport) in the API Reference.
 
 </div>

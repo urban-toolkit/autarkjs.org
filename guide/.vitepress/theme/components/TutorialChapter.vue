@@ -4,11 +4,19 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue'
-import { withBase } from 'vitepress'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useData, withBase } from 'vitepress'
+import { resolvePageApis, useApiMode, type ApiMode } from '../composables/useApiMode'
 import '../../../../tutorial/notebook.css'
 
 const props = defineProps<{ source: string; chapter: string }>()
+const { frontmatter } = useData()
+const { apiMode } = useApiMode()
+const effectiveMode = computed<ApiMode>(() => {
+  const supported = resolvePageApis(frontmatter.value)
+  return supported.includes(apiMode.value) ? apiMode.value : supported[0]
+})
+
 const notebookEl = ref<HTMLElement | null>(null)
 const assets = withBase('/tutorial/apps/')
 
@@ -26,11 +34,16 @@ const content = defs + body
   .replace(/href="index\.html#authors"/g, `href="${withBase('/tutorial/')}#credits"`)
   .replace(/href="index\.html#run"/g, `href="${withBase('/tutorial/')}#what-you-need"`)
 
-let dispose: (() => void) | undefined
+let dispose: ((() => void) & { setMode?: (mode: ApiMode) => void }) | undefined
 onMounted(async () => {
   const root = notebookEl.value!
   const { mountNotebook } = await import('../../../../tutorial/notebook.js')
-  if (notebookEl.value === root) dispose = mountNotebook(root, props.chapter, new URL(assets, location.href))
+  if (notebookEl.value === root) {
+    dispose = mountNotebook(root, props.chapter, new URL(assets, location.href), effectiveMode.value)
+  }
+})
+watch(effectiveMode, (mode) => {
+  dispose?.setMode?.(mode)
 })
 onUnmounted(() => dispose?.())
 </script>

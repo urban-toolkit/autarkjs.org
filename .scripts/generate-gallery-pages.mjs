@@ -37,7 +37,7 @@ for (const entry of entries) {
     'editLink: false',
     '---',
     '',
-    `<GalleryExample src="/gallery/apps/${entry.path}" title=${JSON.stringify(entry.title)} />`,
+    `<GalleryExample id=${JSON.stringify(entry.id)} src="/gallery/apps/${entry.path}" title=${JSON.stringify(entry.title)} />`,
     '',
   ].join('\n')
 

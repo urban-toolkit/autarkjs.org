@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useData } from 'vitepress'
-import { API_MODES, isUnifiedApiPage, useApiMode, type ApiMode } from '../composables/useApiMode'
+import { API_MODES, isUnifiedApiPage, resolvePageApis, useApiMode, type ApiMode } from '../composables/useApiMode'
 import { captureConsole, executeSource, formatValue } from '../../../../playground/runtime.js'
 import type { mountPlaygroundEditor } from '../../../../playground/editor.js'
 import { renderTextOutput } from '../../../../playground/output.js'
@@ -55,9 +55,14 @@ const props = withDefaults(defineProps<{
   renderCanvas: true,
 })
 
-const { apiMode, setApiMode } = useApiMode()
+const { apiMode } = useApiMode()
 
-const { page } = useData()
+const { page, frontmatter } = useData()
+
+const effectivePageMode = computed<ApiMode>(() => {
+  const supported = resolvePageApis(frontmatter.value)
+  return supported.includes(apiMode.value) ? apiMode.value : supported[0]
+})
 
 const apiTabs = computed(() => {
   const hasJs = props.code !== undefined || (props.files !== undefined && props.files.length > 0)
@@ -74,14 +79,18 @@ const apiTabs = computed(() => {
 
 const availableApiModes = computed(() => apiTabs.value.filter((m) => m.available))
 
-const showApiBar = computed(() =>
-  availableApiModes.value.length > 1 ||
-  (isUnifiedApiPage(page.value.relativePath) && props.spec === undefined),
+const isUnifiedPage = computed(() =>
+  isUnifiedApiPage(page.value.relativePath) && props.spec === undefined,
 )
 
+const isModeSupported = computed(() => {
+  if (!isUnifiedPage.value) return true
+  return availableApiModes.value.some((m) => m.id === effectivePageMode.value)
+})
+
 const activeApiMode = computed<ApiMode>(() => {
-  if (availableApiModes.value.some((m) => m.id === apiMode.value)) {
-    return apiMode.value
+  if (availableApiModes.value.some((m) => m.id === effectivePageMode.value)) {
+    return effectivePageMode.value
   }
   return availableApiModes.value[0]?.id ?? 'js'
 })
@@ -89,7 +98,7 @@ const activeApiMode = computed<ApiMode>(() => {
 const isGrammarMode = computed(() => activeApiMode.value === 'grammar')
 const isPythonMode = computed(() => activeApiMode.value === 'python')
 const captionTitle = computed(() =>
-  isGrammarMode.value ? 'Live Spec' : isPythonMode.value ? 'Live Python' : 'Live Code',
+  isGrammarMode.value ? 'Live Spec' : isPythonMode.value ? 'Live Python' : 'Live JavaScript',
 )
 const captionMeta = computed(() =>
   isGrammarMode.value ? 'autk-grammar' : isPythonMode.value ? 'pyautark · Pyodide' : 'autark · JavaScript',
@@ -100,6 +109,7 @@ const showCanvas = computed(() => props.renderCanvas)
 const out = computed(() => props.out ?? 'both')
 const canvasHeightStyle = computed(() => props.canvasHeight ? `${props.canvasHeight}px` : undefined)
 const namedMounts = computed(() => props.mounts ?? [])
+const hostEl = ref<HTMLDivElement | null>(null)
 const editorEl = ref<HTMLElement | null>(null)
 let editor: ReturnType<typeof mountPlaygroundEditor> | undefined
 const canvasEl = ref<HTMLCanvasElement | null>(null)
@@ -504,14 +514,7 @@ async function runCode() {
 let mountEditorFn: typeof mountPlaygroundEditor | undefined
 let baseStorageKey = ''
 
-async function setupEditor() {
-  const root = editorEl.value
-  if (!root || unmounted) return
-  if (!mountEditorFn) {
-    const mod = await import('../../../../playground/editor.js')
-    mountEditorFn = mod.mountPlaygroundEditor
-  }
-  if (unmounted) return
+async function teardownActivePlayground() {
   editor?.destroy()
   editor = undefined
   await resources.dispose()
@@ -523,8 +526,19 @@ async function setupEditor() {
   hasConsoleOutput.value = false
   error.value = null
   status.value = ''
+}
 
-  const modeKey = showApiBar.value ? `${baseStorageKey}:${activeApiMode.value}` : baseStorageKey
+async function setupEditor() {
+  const root = editorEl.value
+  if (!root || unmounted) return
+  if (!mountEditorFn) {
+    const mod = await import('../../../../playground/editor.js')
+    mountEditorFn = mod.mountPlaygroundEditor
+  }
+  if (unmounted) return
+  await teardownActivePlayground()
+
+  const modeKey = availableApiModes.value.length > 1 ? `${baseStorageKey}:${activeApiMode.value}` : baseStorageKey
   editor = mountEditorFn(root, {
     files: buildInitialFiles(),
     title: captionTitle.value,
@@ -534,15 +548,22 @@ async function setupEditor() {
 }
 
 onMounted(async () => {
-  const root = editorEl.value
-  if (!root) return
-  const siblings = (root.closest('.vp-doc') ?? document).querySelectorAll('.code-playground__editor')
-  baseStorageKey = `autark-playground:${page.value.relativePath}:${Array.from(siblings).indexOf(root)}`
-  await setupEditor()
+  const host = hostEl.value
+  if (!host) return
+  const siblings = (host.closest('.vp-doc') ?? document).querySelectorAll('.code-playground-host')
+  baseStorageKey = `autark-playground:${page.value.relativePath}:${Array.from(siblings).indexOf(host)}`
+  if (isModeSupported.value) {
+    await setupEditor()
+  }
 })
 
-watch(activeApiMode, async () => {
+watch([isModeSupported, activeApiMode], async ([supported]) => {
   if (!baseStorageKey || unmounted) return
+  if (!supported) {
+    await teardownActivePlayground()
+    return
+  }
+  await nextTick()
   await setupEditor()
 })
 
@@ -559,28 +580,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="code-playground playground-card">
-    <div v-if="showApiBar" class="code-playground__api-bar" role="tablist" aria-label="API interface">
-      <button
-        v-for="mode in apiTabs"
-        :key="mode.id"
-        type="button"
-        role="tab"
-        class="code-playground__api-tab"
-        :class="{ 'is-active': activeApiMode === mode.id, 'is-disabled': !mode.available }"
-        :disabled="!mode.available"
-        :aria-disabled="!mode.available"
-        :aria-selected="activeApiMode === mode.id"
-        @click="mode.available && setApiMode(mode.id, $event.currentTarget as HTMLElement)"
-      >
-        {{ mode.available ? mode.label : `${mode.label} (soon)` }}
-      </button>
-    </div>
-    <div v-else class="playground-card__caption">
-      {{ captionTitle }}
-      <span class="playground-card__meta">{{ captionMeta }}</span>
-    </div>
-    <div ref="editorEl" class="code-playground__editor" />
+  <div ref="hostEl" class="code-playground-host">
+    <div v-if="isModeSupported" class="code-playground playground-card">
+      <div class="playground-card__caption">
+        {{ captionTitle }}
+        <span class="playground-card__meta">{{ captionMeta }}</span>
+      </div>
+      <div ref="editorEl" class="code-playground__editor" />
 
     <div
       ref="outputEl"
@@ -623,9 +629,10 @@ onBeforeUnmount(() => {
         <div ref="consoleEl" class="code-playground__console-entries playground-card__console" />
       </section>
     </div>
-    <div class="playground-card__state" :class="error ? 'error' : isRunning ? 'run' : 'ok'" role="status">
-      <span v-if="!status && !isRunning" class="playground-card__placeholder">Run this example to see the result.</span>
-      <template v-else>{{ status || (isRunning ? 'Running…' : '') }}</template>
+      <div class="playground-card__state" :class="error ? 'error' : isRunning ? 'run' : 'ok'" role="status">
+        <span v-if="!status && !isRunning" class="playground-card__placeholder">Run this example to see the result.</span>
+        <template v-else>{{ status || (isRunning ? 'Running…' : '') }}</template>
+      </div>
     </div>
   </div>
 </template>
@@ -633,48 +640,6 @@ onBeforeUnmount(() => {
 <style scoped>
 .code-playground {
   margin: 24px 0 32px;
-}
-
-.code-playground__api-bar {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 6px;
-  flex-wrap: wrap;
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--vp-c-divider);
-  background: var(--vp-c-bg-soft);
-}
-
-.code-playground__api-tab {
-  appearance: none;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--vp-c-text-2);
-  font-size: 0.88rem;
-  font-weight: 600;
-  line-height: 1.25;
-  padding: 6px 14px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: color 0.15s, background-color 0.15s, border-color 0.15s;
-}
-
-.code-playground__api-tab:hover:not(:disabled) {
-  color: var(--vp-c-text-1);
-  background: var(--vp-c-bg);
-}
-
-.code-playground__api-tab.is-active {
-  color: var(--vp-c-brand-1);
-  background: var(--vp-c-brand-soft);
-  border-color: var(--vp-c-brand-soft);
-}
-
-.code-playground__api-tab.is-disabled {
-  color: var(--vp-c-text-3);
-  opacity: 0.65;
-  cursor: not-allowed;
 }
 
 .code-playground__canvas-wrap {

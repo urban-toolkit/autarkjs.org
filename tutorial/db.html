@@ -69,14 +69,31 @@
   </script>
   </figure>
   <p><code>setWorkspace()</code> selects or creates a workspace. To configure a workspace, pass both <code>crs</code> and <code>precisionGrid</code> before loading tables. The remaining cells reuse this workspace and omit the options when switching back to it.</p>
-  <figure class="example" data-title="1.2 · Switch workspace" data-needs="1.1">
+  <figure class="example" data-title="1.2 · Switch workspace" data-needs="1.1" data-out="console">
   <script type="text/plain">
     const {db} = ctx;
     if (!db) throw new Error("Run cell 1.1 first.");
     await db.setWorkspace("nyc", {crs: "EPSG:3395", precisionGrid: 0.01});
     return {workspaces: db.getWorkspaces(), current: db.getCurrentWorkspace(), ...db.getWorkspaceConfiguration()};
   </script>
+  <script type="text/plain" data-api="grammar">
+    {
+      workspaces: [
+        { name: 'nyc', coordinateFormat: 'EPSG:3395', precisionGrid: 0.01 },
+      ],
+      data: [
+        {
+          type: 'geojson',
+          geojsonFileUrl: '/tutorial/apps/data/db/mnt.geojson',
+          outputTableName: 'neighs_json',
+          coordinateFormat: 'EPSG:4326',
+          workspace: 'nyc',
+        },
+      ],
+    }
+  </script>
   </figure>
+  <aside class="note" data-api="python">Multi-workspace configuration (<code>workspaces[]</code>) is currently available in <code>autark</code> and <code>autk-grammar</code> and will be added to <code>pyautark</code> in a future release.</aside>
 </section>
 
 <section id="loading">
@@ -84,7 +101,7 @@
   <h3>2.1 OpenStreetMap data</h3>
   <p><code>loadOsm()</code> fetches data from the <strong>Overpass API</strong> or parses a downloaded OSM extract (<code>pbfFileUrl</code>), and stores the extracted layers as named tables. A <a href="https://autarkjs.org/autk-db/loading-data.html#openstreetmap">simple query interface</a> names the area and the layers; since each layer is its own table, it can later be queried, transformed and returned as GeoJSON.</p>
   <p>The area is either a <strong>bounding box</strong> (<code>{bbox: [west, south, east, north]}</code>, used here) or <strong>named OSM areas</strong> (<code>{geocodeArea: "New York", areas: ["Battery Park City"]}</code>). We use a box because it keeps the download small: the named form first resolves <code>"New York"</code> to the whole state, and then also downloads every coastline inside the state's bounding box, about 10 MB and over a minute of Overpass time, just to cut the water layer for one neighborhood.</p>
-  <figure class="example" data-title="2.1 · Load OpenStreetMap" data-needs="1.1">
+  <figure class="example" data-title="2.1 · Load OpenStreetMap" data-needs="1.1" data-out="console">
   <script type="text/plain">
     const {db} = ctx;
     if (!db) throw new Error("Run cell 1.1 first.");
@@ -110,11 +127,38 @@
     // Tables are named table_osm_<layer>: table_osm_surface, table_osm_parks, table_osm_water.
     return ctx.osm;
   </script>
+  <script type="text/plain" data-api="grammar">
+    {
+      data: [
+        {
+          type: 'osm',
+          outputTableName: 'table_osm',
+          queryArea: { bbox: [-74.0225, 40.7040, -74.0120, 40.7185] },
+          autoLoadLayers: { layers: ['surface', 'parks', 'water'] },
+        },
+      ],
+    }
+  </script>
+  <script type="text/plain" data-api="python">
+    import pyautark as ak
+
+    osm = ak.OSM(
+        "table_osm",
+        bbox=(-74.0225, 40.7040, -74.0120, 40.7185),
+        layers=["surface", "parks", "water"],
+    )
+
+    spec = ak.Spec(
+        data=[osm],
+        views=[ak.Map(layers=[ak.Layer("table_osm_parks")])],
+    )
+    spec.widget()
+  </script>
   </figure>
 
   <h3>2.2 GeoJSON data</h3>
   <p><code>loadGeojson()</code> stores a GeoJSON <code>FeatureCollection</code> as a named table; <code>outputTableName</code> names it. The GeoJSON can come as a file URL or as an in-memory object. <code>sourceCrs</code> is a top-level loader option and defaults to <code>EPSG:4326</code>. When you read the table with <code>getLayer()</code>, the coordinates are already in the workspace CRS, not longitude and latitude. Spatial tables loaded with <code>loadGeojson()</code>, <code>loadCsv()</code>, or <code>loadJson()</code> participate in the active workspace extent when another geometry layer was loaded first; call <code>setWorkspace()</code> for an independent extent.</p>
-  <figure class="example" data-title="2.2 · Load GeoJSON" data-needs="1.1">
+  <figure class="example" data-title="2.2 · Load GeoJSON" data-needs="1.1" data-out="console">
   <script type="text/plain">
     const {db} = ctx;
     if (!db) throw new Error("Run cell 1.1 first.");
@@ -132,6 +176,33 @@
       workspaceCrs: db.getWorkspaceConfiguration().crs,
     };
   </script>
+  <script type="text/plain" data-api="grammar">
+    {
+      data: [
+        {
+          type: 'geojson',
+          geojsonFileUrl: '/tutorial/apps/data/db/mnt.geojson',
+          outputTableName: 'neighs_json',
+          coordinateFormat: 'EPSG:4326',
+        },
+      ],
+    }
+  </script>
+  <script type="text/plain" data-api="python">
+    import pyautark as ak
+
+    neighs = ak.GeoJSON(
+        "neighs_json",
+        url="/tutorial/apps/data/db/mnt.geojson",
+        coordinate_format="EPSG:4326",
+    )
+
+    spec = ak.Spec(
+        data=[neighs],
+        views=[ak.Map(layers=[ak.Layer(neighs)])],
+    )
+    spec.widget()
+  </script>
   </figure>
   <figure class="example" data-title="2.2 · Read the layer back" data-needs="2.2">
   <script type="text/plain">
@@ -144,7 +215,7 @@
 
   <h3>2.3 CSV with WKT data</h3>
   <p><code>loadCsv()</code> stores a CSV as a named table. When the file holds geometry as <strong>WKT</strong>, tell it which column through <code>geometryColumns</code>. Here the column <code>wkt</code> becomes the spatial layer at import time.</p>
-  <figure class="example" data-title="2.3 · Load CSV with WKT" data-needs="1.1">
+  <figure class="example" data-title="2.3 · Load CSV with WKT" data-needs="1.1" data-out="console">
   <script type="text/plain">
     const {db} = ctx;
     if (!db) throw new Error("Run cell 1.1 first.");
@@ -159,6 +230,33 @@
     });
     return ctx.csv;
   </script>
+  <script type="text/plain" data-api="grammar">
+    {
+      data: [
+        {
+          type: 'csv',
+          csvFileUrl: '/tutorial/apps/data/db/mnt.csv',
+          outputTableName: 'neighs_wkt',
+          geometryColumns: { wktColumnName: 'wkt', coordinateFormat: 'EPSG:4326' },
+        },
+      ],
+    }
+  </script>
+  <script type="text/plain" data-api="python">
+    import pyautark as ak
+
+    neighs = ak.CSV(
+        "neighs_wkt",
+        url="/tutorial/apps/data/db/mnt.csv",
+        geometry=ak.wkt("wkt", coordinate_format="EPSG:4326"),
+    )
+
+    spec = ak.Spec(
+        data=[neighs],
+        views=[ak.Map(layers=[ak.Layer(neighs)])],
+    )
+    spec.widget()
+  </script>
   </figure>
   <figure class="example" data-title="2.3 · Read the layer back" data-needs="2.3">
   <script type="text/plain">
@@ -171,7 +269,7 @@
 
   <h3>2.4 GeoTIFF data</h3>
   <p><code>loadGeoTiff()</code> stores an elevation raster as a named table. Pass the file contents as an <code>ArrayBuffer</code>, declare its <code>sourceCrs</code>, and set a <code>maxRasterCells</code> budget to trade resolution for browser memory. Try lowering the budget and compare the dimensions returned by <code>getRaster()</code>. It returns a packed collection: values live in band arrays, not in one polygon per pixel.</p>
-  <figure class="example" data-title="2.4 · Load a GeoTIFF" data-needs="1.1">
+  <figure class="example" data-title="2.4 · Load a GeoTIFF" data-needs="1.1" data-out="console">
   <script type="text/plain">
     const {db} = ctx;
     if (!db) throw new Error("Run cell 1.1 first.");
@@ -185,6 +283,37 @@
       resampleMethod: "bilinear",
     });
     return ctx.rasterTable;
+  </script>
+  <script type="text/plain" data-api="grammar">
+    {
+      data: [
+        {
+          type: 'geotiff',
+          geotiffFileUrl: '/tutorial/apps/data/db/elevation.tif',
+          outputTableName: 'terrain',
+          coordinateFormat: 'EPSG:4326',
+          maxRasterCells: 12000,
+          resampleMethod: 'bilinear',
+        },
+      ],
+    }
+  </script>
+  <script type="text/plain" data-api="python">
+    import pyautark as ak
+
+    terrain = ak.GeoTIFF(
+        "terrain",
+        url="/tutorial/apps/data/db/elevation.tif",
+        coordinate_format="EPSG:4326",
+        max_pixels=12000,
+        resample_method="bilinear",
+    )
+
+    spec = ak.Spec(
+        data=[terrain],
+        views=[ak.Map(layers=[ak.Layer(terrain)])],
+    )
+    spec.widget()
   </script>
   </figure>
   <figure class="example" data-title="2.4 · Read the raster back" data-needs="2.4">
@@ -205,7 +334,7 @@
 
   <h3>3.1 Filtering data</h3>
   <p>A filter keeps only the rows that satisfy a condition. This query creates <code>large_parks</code> with a few descriptive attributes and keeps the <code>geometry</code> column so it can be read back as a spatial layer. The area is planar in the workspace projection.</p>
-  <figure class="example" data-title="3.1 · Filter" data-needs="2.1">
+  <figure class="example" data-title="3.1 · Filter" data-needs="2.1" data-out="console">
   <script type="text/plain">
     const {db} = ctx;
     if (!ctx.osm) throw new Error("Run cell 2.1 first.");
@@ -237,12 +366,29 @@
     const parks = await db.getLayer("large_parks");
     table(parks.features.map(feature => feature.properties));
   </script>
+  <script type="text/plain" data-api="grammar">
+    {
+      data: [
+        {
+          type: 'osm',
+          outputTableName: 'table_osm',
+          queryArea: { bbox: [-74.0225, 40.7040, -74.0120, 40.7185] },
+          autoLoadLayers: { layers: ['parks'] },
+        },
+        {
+          type: 'sql',
+          outputTableName: 'large_parks',
+          query: "SELECT json_extract_string(properties, '$.name') AS name, json_extract_string(properties, '$.leisure') AS leisure, ROUND(ST_Area(geometry)) AS area_m2, geometry FROM table_osm_parks WHERE geometry IS NOT NULL AND ST_Area(geometry) > 1000 ORDER BY area_m2 DESC LIMIT 10",
+        },
+      ],
+    }
+  </script>
   </figure>
   <p><code>rawQuery()</code> has different output modes through <code>output</code>. With <code>RETURN_OBJECT</code> the result comes back as an array of JavaScript objects, handy for inspection, summaries and intermediate results. With <code>CREATE_TABLE</code> the result is stored as a new table in the current workspace, named by <code>tableName</code>; optional <code>source</code> and <code>tableType</code> metadata let it be treated as a new dataset for later retrieval or visualization.</p>
 
   <h3>3.2 Grouping data</h3>
   <p>Group-by queries summarize data by category. This one counts park features and sums their areas by category, using attributes already present in <code>table_osm_parks</code>.</p>
-  <figure class="example" data-title="3.2 · Group by" data-needs="2.1">
+  <figure class="example" data-title="3.2 · Group by" data-needs="2.1" data-out="console">
   <script type="text/plain">
     const {db} = ctx;
     if (!ctx.osm) throw new Error("Run cell 2.1 first.");
@@ -266,14 +412,32 @@
     const rows = await db.rawQuery({query: sqlGroup, output: {type: "RETURN_OBJECT"}});
     table(rows);
   </script>
+  <script type="text/plain" data-api="grammar">
+    {
+      data: [
+        {
+          type: 'osm',
+          outputTableName: 'table_osm',
+          queryArea: { bbox: [-74.0225, 40.7040, -74.0120, 40.7185] },
+          autoLoadLayers: { layers: ['parks'] },
+        },
+        {
+          type: 'sql',
+          outputTableName: 'parks_by_category',
+          query: "SELECT COALESCE(json_extract_string(properties, '$.leisure'), json_extract_string(properties, '$.landuse'), 'unknown') AS category, COUNT(*) AS feature_count, ROUND(SUM(ST_Area(geometry))) AS total_area_m2 FROM table_osm_parks WHERE geometry IS NOT NULL GROUP BY category ORDER BY total_area_m2 DESC",
+        },
+      ],
+    }
+  </script>
   </figure>
+  <aside class="note" data-api="python">Raw SQL queries (<code>type: 'sql'</code>) are currently available in <code>autark</code> and <code>autk-grammar</code> and will be added to <code>pyautark</code> in a future release.</aside>
 </section>
 
 <section id="spatial">
   <h2><span class="num">4</span>Spatial queries</h2>
   <h3>4.1 Spatial join</h3>
   <p><code>spatialQuery()</code> performs a spatial join between two tables already in the current workspace. It takes a <strong>root table</strong> and a <strong>join table</strong> and enriches the root table with information derived from the spatial relationship of their geometries. That answers questions such as how many nearby features surround each polygon, or how values from one layer aggregate into another. Here we count park features within 200 projected meters of each surface geometry.</p>
-  <figure class="example" data-title="4.1 · Spatial join" data-needs="2.1">
+  <figure class="example" data-title="4.1 · Spatial join" data-needs="2.1" data-out="console">
   <script type="text/plain">
     const {db} = ctx;
     if (!ctx.osm) throw new Error("Run cell 2.1 first.");
@@ -285,6 +449,48 @@
       groupBy: [{column: "*", aggregateFn: "count"}],
     });
     return ctx.spatialJoin;
+  </script>
+  <script type="text/plain" data-api="grammar">
+    {
+      data: [
+        {
+          type: 'osm',
+          outputTableName: 'table_osm',
+          queryArea: { bbox: [-74.0225, 40.7040, -74.0120, 40.7185] },
+          autoLoadLayers: { layers: ['surface', 'parks'] },
+        },
+        {
+          type: 'join',
+          dataRef: 'table_osm_surface',
+          joinDataRef: 'table_osm_parks',
+          near: { distance: 200 },
+          groupBy: [{ column: '*', aggregateFn: 'count' }],
+        },
+      ],
+    }
+  </script>
+  <script type="text/plain" data-api="python">
+    import pyautark as ak
+
+    osm = ak.OSM(
+        "table_osm",
+        bbox=(-74.0225, 40.7040, -74.0120, 40.7185),
+        layers=["surface", "parks"],
+    )
+
+    spec = ak.Spec(
+        data=[osm],
+        transforms=[
+            ak.SpatialJoin(
+                root="table_osm_surface",
+                join="table_osm_parks",
+                near=ak.Near(200),
+                group_by=[ak.count("*")],
+            )
+        ],
+        views=[ak.Map(layers=[ak.Layer("table_osm_surface")])],
+    )
+    spec.widget()
   </script>
   </figure>
   <p>The root table is updated in place. Retrieve it with <code>getLayer()</code> to inspect the enriched geometries and properties.</p>
@@ -299,7 +505,7 @@
 
   <h3>4.2 Heatmaps</h3>
   <p><code>buildHeatmap()</code> builds a grid over the workspace extent. Here each cell counts nearby parks within 200 projected meters. Autark 5 can smooth the resulting band with a Gaussian filter: <code>smoothingSigma</code> is measured in <em>grid cells</em>, not meters. Smoothing turns counts into a continuous surface, so use the unsmoothed values when you need literal counts.</p>
-  <figure class="example" data-title="4.2 · Build a heatmap" data-needs="2.1">
+  <figure class="example" data-title="4.2 · Build a heatmap" data-needs="2.1" data-out="console">
   <script type="text/plain">
     const {db} = ctx;
     if (!ctx.osm) throw new Error("Run cell 2.1 first.");
@@ -315,6 +521,50 @@
       ...config, outputTableName: "parks_heatmap", smoothingSigma: 1.5,
     });
     return {counts: counts.name, smoothed: ctx.parksHeatmap.name};
+  </script>
+  <script type="text/plain" data-api="grammar">
+    {
+      data: [
+        {
+          type: 'osm',
+          outputTableName: 'table_osm',
+          queryArea: { bbox: [-74.0225, 40.7040, -74.0120, 40.7185] },
+          autoLoadLayers: { layers: ['parks'] },
+        },
+        {
+          type: 'heatmap',
+          outputTableName: 'parks_heatmap',
+          joinDataRef: 'table_osm_parks',
+          near: { distance: 200 },
+          groupBy: [{ column: '*', aggregateFn: 'count' }],
+          grid: { rows: 40, columns: 40 },
+          smoothingSigma: 1.5,
+        },
+      ],
+    }
+  </script>
+  <script type="text/plain" data-api="python">
+    import pyautark as ak
+
+    osm = ak.OSM(
+        "table_osm",
+        bbox=(-74.0225, 40.7040, -74.0120, 40.7185),
+        layers=["parks"],
+    )
+    heatmap = ak.Heatmap(
+        source="table_osm_parks",
+        output="parks_heatmap",
+        near=ak.Near(200),
+        grid={"rows": 40, "columns": 40},
+        group_by=[ak.count("*")],
+    )
+
+    spec = ak.Spec(
+        data=[osm],
+        transforms=[heatmap],
+        views=[ak.Map(layers=[ak.Layer("parks_heatmap")])],
+    )
+    spec.widget()
   </script>
   </figure>
   <figure class="example" data-title="4.2 · Read the heatmap raster" data-needs="4.2">
@@ -337,6 +587,7 @@
 <section id="named-selections">
   <h2><span class="num">5</span>Named selections become SQL</h2>
   <p>A <code>NamedSelection</code> contains semantic feature IDs or WGS84 regions, not plot/map collection indices. A table layout states where each row is located. Here a closed region selects two observations without changing their stored coordinates.</p>
+  <aside class="note" data-api="grammar python">Named selection SQL builders (<code>NamedSelection</code> / <code>selectionToSql</code>) are currently available in <code>autark</code> and will be added to <code>autk-grammar</code> and <code>pyautark</code> in a future release.</aside>
   <figure class="example" data-title="5.1 · Query a named region" data-needs="1.1">
   <script type="text/plain">
     const {db} = ctx;

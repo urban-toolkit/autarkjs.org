@@ -7,11 +7,11 @@ title: Transformations
 
 <script setup>
 const barCode = `
-import { AutkPlot } from '@urban-toolkit/autk-plot'
+import { AutkPlot } from '@urban-toolkit/autk-plot';
 
-const geojson = await fetch('/data/mnt_neighs_proj.geojson').then((res) => res.json())
+const geojson = await fetch('/data/mnt_neighs_proj.geojson').then((res) => res.json());
 
-const chart = new AutkPlot(plot, {
+new AutkPlot(plot, {
   type: 'barchart',
   collection: geojson,
   attributes: { axis: ['shape_area', '@transform'] },
@@ -21,83 +21,14 @@ const chart = new AutkPlot(plot, {
   },
   transform: {
     preset: 'binning-1d',
-    options: { bins: 12, reducer: 'count' },
+    options: { bins: 8, reducer: 'count' },
   },
-  width: plot.clientWidth || 900,
-  height: 420,
+  width: plot.clientWidth || 640,
+  height: 380,
   margins: { left: 56, right: 20, top: 50, bottom: 64 },
-})
+});
 `
 
-const lineCode = `
-import { AutkPlot } from '@urban-toolkit/autk-plot'
-
-setStatus('Loading daily noise data...')
-const collection = await fetch('/data/noise_daily.json').then((res) => res.json())
-clearStatus()
-
-const chart = new AutkPlot(plot, {
-  type: 'linechart',
-  collection,
-  attributes: { axis: ['series', '@transform'] },
-  labels: {
-    axis: ['Date', 'Complaints'],
-    title: 'Daily noise complaints in Manhattan',
-  },
-  transform: {
-    preset: 'reduce-series',
-    options: { timestamp: 'timestamp', value: 'value', reducer: 'avg' },
-  },
-  width: plot.clientWidth || 900,
-  height: 420,
-  margins: { left: 56, right: 30, top: 50, bottom: 84 },
-})
-`
-
-const tableCode = `
-import { AutkPlot } from '@urban-toolkit/autk-plot'
-
-const geojson = await fetch('/data/mnt_neighs_proj.geojson').then((res) => res.json())
-
-const chart = new AutkPlot(plot, {
-  type: 'table',
-  collection: geojson,
-  attributes: { axis: ['cdta2020', 'shape_area', 'shape_leng'] },
-  labels: {
-    axis: ['District', 'Area', 'Perimeter'],
-    title: 'Neighborhoods sorted by area',
-  },
-  transform: {
-    preset: 'sort',
-    options: { column: 'shape_area', direction: 'desc' },
-  },
-  width: plot.clientWidth || 900,
-  height: 420,
-})
-`
-
-const heatCode = `
-import { AutkPlot } from '@urban-toolkit/autk-plot'
-
-const geojson = await fetch('/data/mnt_neighs_proj.geojson').then((res) => res.json())
-
-const chart = new AutkPlot(plot, {
-  type: 'heatmatrix',
-  collection: geojson,
-  attributes: { axis: ['shape_leng', 'shape_area'], color: '@transform' },
-  labels: {
-    axis: ['Perimeter', 'Area'],
-    title: '2D density of neighborhood metrics',
-  },
-  transform: {
-    preset: 'binning-2d',
-    options: { binsX: 16, binsY: 16, reducer: 'count' },
-  },
-  width: plot.clientWidth || 900,
-  height: 420,
-  margins: { left: 64, right: 30, top: 50, bottom: 64 },
-})
-`
 const barGrammar = `{
   data: [
     {
@@ -111,9 +42,11 @@ const barGrammar = `{
     dataRef: 'neighborhoods',
     mark: 'bar',
     axis: ['shape_area', '@transform'],
+    axisLabels: ['Area range', 'Neighborhood count'],
     transform: { preset: 'binning-1d', options: { bins: 8, reducer: 'count' } },
     title: 'Neighborhood area histogram',
-    width: 600,
+    width: 640,
+    height: 380,
   },
 }`
 
@@ -124,10 +57,159 @@ neighborhoods = ak.GeoJSON("neighborhoods", url="/data/mnt_neighs.geojson", coor
 spec = ak.Spec(
     data=[neighborhoods],
     views=[
-        ak.Histogram(source=neighborhoods, x="shape_area", bins=8, title="Neighborhood area histogram", width=600)
+        ak.Histogram(
+            source=neighborhoods,
+            x="shape_area",
+            bins=8,
+            title="Neighborhood area histogram",
+            width=640,
+            height=380,
+        )
     ],
 )
 spec.widget()
+`
+
+const lineCode = `
+import { AutkDb } from '@urban-toolkit/autk-db';
+import { AutkPlot } from '@urban-toolkit/autk-plot';
+
+const db = new AutkDb();
+await db.init();
+await db.loadGeojson({
+  geojsonFileUrl: '/data/mnt_neighs.geojson',
+  outputTableName: 'neighborhoods',
+  sourceCrs: 'EPSG:4326',
+});
+await db.loadCsv({
+  csvFileUrl: '/data/noise_manhattan_clean.csv',
+  outputTableName: 'noise',
+  geometryColumns: { latColumnName: 'latitude', longColumnName: 'longitude' },
+  sourceCrs: 'EPSG:4326',
+});
+await db.spatialJoin({
+  tableRootName: 'neighborhoods',
+  tableJoinName: 'noise',
+  spatialPredicate: 'INTERSECT',
+  groupBy: [{ selectColumns: [{ columnName: 'date', aggregateFn: 'collect' }] }],
+});
+
+const joined = await db.getLayer('neighborhoods');
+new AutkPlot(plot, {
+  type: 'linechart',
+  collection: joined,
+  attributes: { axis: ['sjoin.collect.noise', '@transform'] },
+  labels: {
+    axis: ['Date', 'Complaints'],
+    title: 'Daily noise complaints in Manhattan',
+  },
+  transform: {
+    preset: 'binning-events',
+    options: { timestamp: 'date', resolution: 'day', reducer: 'count' },
+  },
+  width: plot.clientWidth || 640,
+  height: 380,
+  margins: { left: 56, right: 24, top: 50, bottom: 96 },
+});
+`
+
+const lineGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_neighs.geojson',
+      outputTableName: 'neighborhoods',
+      coordinateFormat: 'EPSG:4326',
+    },
+    {
+      type: 'csv',
+      csvFileUrl: '/data/noise_manhattan_clean.csv',
+      outputTableName: 'noise',
+      geometryColumns: {
+        latColumnName: 'latitude',
+        longColumnName: 'longitude',
+        coordinateFormat: 'EPSG:4326',
+      },
+    },
+    {
+      type: 'join',
+      dataRef: 'neighborhoods',
+      joinDataRef: 'noise',
+      spatialPredicate: 'INTERSECT',
+      groupBy: [{ column: 'date', aggregateFn: 'collect' }],
+    },
+  ],
+  plot: {
+    dataRef: 'neighborhoods',
+    mark: 'linechart',
+    axis: ['sjoin.collect.noise', '@transform'],
+    axisLabels: ['Date', 'Complaints'],
+    transform: {
+      preset: 'binning-events',
+      options: { timestamp: 'date', resolution: 'day', reducer: 'count' },
+    },
+    title: 'Daily noise complaints in Manhattan',
+    width: 640,
+    height: 380,
+    margins: { left: 56, right: 24, top: 50, bottom: 96 },
+  },
+}`
+
+const linePython = `import pyautark as ak
+
+neighborhoods = ak.GeoJSON("neighborhoods", url="/data/mnt_neighs.geojson", coordinate_format="EPSG:4326")
+noise = ak.CSV(
+    "noise",
+    url="/data/noise_manhattan_clean.csv",
+    geometry=ak.latlng("latitude", "longitude", coordinate_format="EPSG:4326"),
+)
+
+spec = ak.Spec(
+    data=[neighborhoods, noise],
+    transforms=[
+        ak.SpatialJoin(
+            root=neighborhoods,
+            join=noise,
+            group_by=[ak.collect("date")],
+        )
+    ],
+    views=[
+        ak.EventSeries(
+            source=neighborhoods,
+            events="sjoin.collect.noise",
+            timestamp="date",
+            resolution="day",
+            reducer="count",
+            title="Daily noise complaints in Manhattan",
+            width=640,
+            height=380,
+            margins={"left": 56, "right": 24, "top": 50, "bottom": 96},
+        )
+    ],
+)
+spec.widget()
+`
+
+const tableCode = `
+import { AutkPlot } from '@urban-toolkit/autk-plot';
+
+const geojson = await fetch('/data/mnt_neighs_proj.geojson').then((res) => res.json());
+
+new AutkPlot(plot, {
+  type: 'table',
+  collection: geojson,
+  attributes: { axis: ['ntaname', 'shape_area', 'shape_leng'] },
+  labels: {
+    axis: ['Neighborhood', 'Area', 'Perimeter'],
+    title: 'Neighborhoods sorted by area',
+  },
+  transform: {
+    preset: 'sort',
+    options: { column: 'shape_area', direction: 'desc' },
+  },
+  width: plot.clientWidth || 640,
+  height: 380,
+});
 `
 
 const tableGrammar = `{
@@ -143,7 +225,11 @@ const tableGrammar = `{
     dataRef: 'neighborhoods',
     mark: 'table',
     axis: ['ntaname', 'shape_area', 'shape_leng'],
-    width: 600,
+    axisLabels: ['Neighborhood', 'Area', 'Perimeter'],
+    transform: { preset: 'sort', options: { column: 'shape_area', direction: 'desc' } },
+    title: 'Neighborhoods sorted by area',
+    width: 640,
+    height: 380,
   },
 }`
 
@@ -154,28 +240,112 @@ neighborhoods = ak.GeoJSON("neighborhoods", url="/data/mnt_neighs.geojson", coor
 spec = ak.Spec(
     data=[neighborhoods],
     views=[
-        ak.Table(source=neighborhoods, columns=["ntaname", "shape_area", "shape_leng"], width=600)
+        ak.Table(
+            source=neighborhoods,
+            columns=["ntaname", "shape_area", "shape_leng"],
+            sort={"column": "shape_area", "direction": "desc"},
+            width=640,
+            height=380,
+        )
+    ],
+)
+spec.widget()
+`
+
+const heatCode = `
+import { AutkPlot } from '@urban-toolkit/autk-plot';
+
+const geojson = await fetch('/data/mnt_neighs_proj.geojson').then((res) => res.json());
+
+new AutkPlot(plot, {
+  type: 'heatmatrix',
+  collection: geojson,
+  attributes: { axis: ['shape_leng', 'shape_area'], color: '@transform' },
+  labels: {
+    axis: ['Perimeter', 'Area'],
+    title: '2D density of neighborhood metrics',
+  },
+  transform: {
+    preset: 'binning-2d',
+    options: { binsX: 12, binsY: 12, reducer: 'count' },
+  },
+  width: plot.clientWidth || 640,
+  height: 380,
+  margins: { left: 64, right: 30, top: 50, bottom: 64 },
+});
+`
+
+const heatGrammar = `{
+  data: [
+    {
+      type: 'geojson',
+      geojsonFileUrl: '/data/mnt_neighs.geojson',
+      outputTableName: 'neighborhoods',
+      coordinateFormat: 'EPSG:4326',
+    },
+  ],
+  plot: {
+    dataRef: 'neighborhoods',
+    mark: 'heatmatrix',
+    axis: ['shape_leng', 'shape_area'],
+    axisLabels: ['Perimeter', 'Area'],
+    color: '@transform',
+    transform: { preset: 'binning-2d', options: { binsX: 12, binsY: 12, reducer: 'count' } },
+    title: '2D density of neighborhood metrics',
+    width: 640,
+    height: 380,
+  },
+}`
+
+const heatPython = `import pyautark as ak
+
+neighborhoods = ak.GeoJSON("neighborhoods", url="/data/mnt_neighs.geojson", coordinate_format="EPSG:4326")
+
+spec = ak.Spec(
+    data=[neighborhoods],
+    views=[
+        ak.Heatmatrix(
+            source=neighborhoods,
+            x="shape_leng",
+            y="shape_area",
+            bins_x=12,
+            bins_y=12,
+            reducer="count",
+            title="2D density of neighborhood metrics",
+            width=640,
+            height=380,
+        )
     ],
 )
 spec.widget()
 `
 </script>
 
+<style scoped>
+.package-page :is(p, li, .custom-block p, .custom-block li, h1, h2, h3, h4, h5, h6) {
+  text-align: justify;
+}
+</style>
+
+<div class="package-page">
+
 # Transformations
 
-`AutkPlot` can pre-process a `FeatureCollection` before rendering through the `transform` config. Transforms let you bin, sort, aggregate arrays, and reduce time series without leaving the charting API.
-
-This page shows the chart types that are most useful with a transform: bar charts, line charts, tables, and heat matrices. Scatter plots and parallel coordinates, which work directly on the input GeoJSON, are covered in the [Overview](./).
+Plots can pre-process a collection before rendering through a `transform` step. Transforms bin numeric attributes, sort rows, bucket timestamped event arrays, and reduce time series without mutating the source dataset, while keeping provenance links intact so selections map back to source features.
 
 ## The `@transform` placeholder
 
-Most presets require you to mark where the computed result should appear:
+Most presets write a derived value into a channel marked with `'@transform'`:
 
-- For `binning-1d`, put `'@transform'` in `attributes.axis[1]`.
-- For `binning-2d`, put `'@transform'` in `attributes.color`.
-- For `binning-events` and `reduce-series`, put `'@transform'` in `attributes.axis[1]`.
+- For `binning-1d`, `binning-events`, and `reduce-series`, place `'@transform'` in the second axis slot.
+- For `binning-2d`, place `'@transform'` in the `color` channel.
+- `sort` reorders existing rows and does not use `'@transform'`.
 
-`sort` is the exception: it reorders the original rows and does not use `'@transform'`.
+<ApiOnly mode="python">
+
+In `pyautark`, high-level builders (`ak.Histogram`, `ak.EventSeries`, `ak.Timeseries`, `ak.Heatmatrix`, and `ak.Table(..., sort=...)`) generate the underlying `transform` and `'@transform'` bindings automatically.
+
+</ApiOnly>
 
 ## Transform presets
 
@@ -194,68 +364,54 @@ Most presets require you to mark where the computed result should appear:
 | `hierarchy` | Build a parent/child tree | none | Treemap, sunburst |
 | `fold` | Reshape several columns into long rows | `color` | Stacked bar, area chart |
 
-All twelve presets are registered through the same public API as user-defined transforms, and `registered` runs one you added yourself. See [Extending autk-plot](./extending).
+All twelve presets are registered through the same public API as user-defined transforms. See [Extending autk-plot](./extending).
 
 ## Bar chart
 
-A bar chart expects a categorical first axis and a numeric second axis. Pair it with `binning-1d` to turn a numeric attribute into a histogram: each bar becomes an area range, and the height shows how many features fall inside it.
+Pair a bar chart with `binning-1d` to turn a numeric attribute into a histogram where each bar represents a range and its height shows how many features fall inside it.
 
 <ClientOnly>
-  <CodePlayground :code="barCode" :grammar-spec="barGrammar" :python-code="barPython" out="dom" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 420 }]" />
+  <CodePlayground :code="barCode" :grammar-spec="barGrammar" :python-code="barPython" out="dom" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 400 }]" />
 </ClientOnly>
-
-::: tip Sorted bars
-Use the `sort` transform with `attributes: { axis: ['cdta2020', 'shape_area'] }` when you want to rank categorical bars by value instead of binning a numeric attribute.
-:::
 
 ## Line chart
 
-Line charts connect sequential numeric values. The example below loads a pre-aggregated file where each feature holds a `series` array of daily noise-complaint counts, then uses `reduce-series` to render the line.
+Line charts connect sequential numeric values over time. The example below collects noise complaint dates per neighborhood via a spatial join and buckets them by day with `binning-events`.
 
 <ClientOnly>
-  <CodePlayground :code="lineCode" out="dom" :auto-run="true" :render-canvas="false" :mounts="[{ name: 'plot', height: 420 }]" />
+  <CodePlayground :code="lineCode" :grammar-spec="lineGrammar" :python-code="linePython" out="dom" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 400 }]" />
 </ClientOnly>
 
-::: tip From raw events to a series
-If you start from raw event rows, use `binning-events` to bucket them into a daily series. If you already aggregated the data, store it as a `series` array and use `reduce-series` as shown here.
+::: tip From raw events vs pre-aggregated series
+Use `binning-events` when each feature holds raw event objects with timestamps. If your data is already aggregated into `{ timestamp, value }` series arrays, use `reduce-series` instead.
 :::
 
 ## Table
 
-The table chart displays raw feature properties. Adding a `sort` transform orders the rows by any column, which is often more useful than the original GeoJSON order.
+Tables display raw feature properties and pair naturally with `sort` to rank records by any numeric or text column.
 
 <ClientOnly>
-  <CodePlayground :code="tableCode" :grammar-spec="tableGrammar" :python-code="tablePython" out="dom" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 420 }]" />
+  <CodePlayground :code="tableCode" :grammar-spec="tableGrammar" :python-code="tablePython" out="dom" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 400 }]" />
 </ClientOnly>
 
 ## Heat matrix
 
-A heat matrix requires `binning-2d`. Two numeric attributes define the grid, and the reducer determines the color of each cell.
+A heat matrix pairs two numeric attributes with `binning-2d`, coloring each grid cell by the configured reducer.
 
 <ClientOnly>
-  <CodePlayground :code="heatCode" out="dom" :auto-run="true" :render-canvas="false" :mounts="[{ name: 'plot', height: 420 }]" />
+  <CodePlayground :code="heatCode" :grammar-spec="heatGrammar" :python-code="heatPython" out="dom" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 400 }]" />
 </ClientOnly>
 
 ## Reducers and resolutions
 
-Supported reducers are `count`, `sum`, `avg`, `min`, and `max`. For `binning-events`, `resolution` can be `hour`, `day`, `weekday`, `monthday`, `month`, or `year` (default: `month`). `weekday` groups by day of the week, and `monthday` groups by day of the month, rather than by a complete calendar date. `week`, `minute`, and `second` are not supported.
+Supported reducers are `count`, `sum`, `avg`, `min`, and `max`. For `binning-events`, `resolution` accepts `hour`, `day`, `weekday`, `monthday`, `month` (default), or `year`. `weekday` groups by day of the week and `monthday` groups by day of the month rather than a calendar date.
 
-`binning-1d` keeps empty numeric ranges (value `0`, no ids), so a histogram does not skip gaps. An internal edge belongs to the bin it opens, and the maximum belongs to the final bin. Missing and non-finite numeric values go into an `unknown` bin after the numeric ranges, and bins stay readable as fractions of a feature when a selection covers part of a bin.
-
-Axis labels use SI prefixes from one up and decimals under one, so `0.5` does not become `500m`. Set `ticks.x.format` or `ticks.y.format` only when you want a different convention.
+`binning-1d` preserves empty numeric ranges (value `0`) so histograms do not skip gaps. Missing or non-finite values go into a trailing `unknown` bin.
 
 ::: tip Transform results are ephemeral
-The original `collection` is not modified. The transform produces an internal derived table used only for rendering, plus the provenance relations that let a selection travel between aggregated and raw views. Call `updateCollection` if you need to change the source data.
+The original collection is never modified. Transforms produce an internal derived table plus provenance relations so selections travel accurately between aggregated marks and raw features.
 :::
 
-## Reducing several series independently
+Continue to [Interactivity](./interactivity) to wire clicks, brushes, hovers, and linked selections.
 
-For a line chart, add `attributes.series` alongside the array field, for example `attributes: { axis: ['monthly'], series: 'scenario' }`, and keep `transform: { preset: 'reduce-series', options: { reducer: 'avg' } }`. Each group is reduced separately on a shared bucket axis; missing buckets break paths rather than becoming zero. `scales.x.domain` can fix the bucket order or reserve absent buckets. Other transforms are not supported in series mode.
-
-See [Grouped line charts](./series-and-annotations#grouped-line-charts) for a runnable example with a missing month and a series-point annotation.
-
-## Next steps
-
-- [Overview](./) — scatter plots and parallel coordinates, plus a linked map + plot example.
-- [Interactivity](./interactivity) — add click and brush events.
-- [`PlotTransformConfig`](../api/autk-plot/type-aliases/PlotTransformConfig.md) — full API reference.
+</div>
