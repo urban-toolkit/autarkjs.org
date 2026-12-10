@@ -1,0 +1,1 @@
+import"./catalog-BTymJV2f.js";import{r as a}from"./transform-8GiivfSg.js";import{T as o}from"./tiles-example-CkT3kMj3.js";import"./autk-map-1qYgQP0z.js";async function n(){const r=document.querySelector("canvas");if(!r)throw new Error("No canvas found");await new o().run(r)}a(n,!0);

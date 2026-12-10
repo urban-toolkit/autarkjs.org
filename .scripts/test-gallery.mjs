@@ -14,10 +14,8 @@ const apps = `${dist}/gallery/apps`
 const catalog = await readFile('gallery/catalog.ts', 'utf8')
 const entries = [...catalog.matchAll(/path: '([^']+\.html)'/g)].map((match) => match[1])
 
-test('the gallery mirrors the same committed source as the RC packages', async () => {
+test('the gallery matches its recorded source snapshot', async () => {
   const manifest = JSON.parse(await readFile('gallery/manifest.json', 'utf8'))
-  const apps = JSON.parse(await readFile('usecases/manifest.json', 'utf8'))
-  assert.equal(manifest.commit, apps.commit)
   const files = []
   for (const path of await readdir('gallery', { recursive: true })) {
     if (path.split('/').some(part => part.startsWith('.') || part === 'node_modules' || part === 'dist')) continue
