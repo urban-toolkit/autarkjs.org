@@ -31,11 +31,11 @@ const chart = new AutkPlot(plot, {
   labels: { axis: ['District', 'Trips'], title: 'Before and after' },
   width: 'auto',
   height: 380,
-  scales: { x: { domain: ['North', 'South', 'East'] }, y: { domain: [0, 200] } },
+  scales: { x: { domain: ['North', 'South'] }, y: { domain: [0, 200] } },
   style: {
     colorMap: {
       type: 'categorical',
-      colors: ['#087e78', '#875194'],
+      colors: ['#2563eb', '#d97706'],
       domainSpec: { type: ColorMapDomainStrategy.USER, params: ['Before', 'After'] },
     },
   },
@@ -66,6 +66,7 @@ const collection = {
       scenario: 'Proposal',
       monthly: [
         { timestamp: '2025-01', value: 14 },
+        { timestamp: '2025-02', value: 18 },
         { timestamp: '2025-03', value: 24 },
       ],
     },
@@ -77,7 +78,7 @@ const chart = new AutkPlot(plot, {
   collection,
   attributes: { axis: ['monthly'], series: 'scenario' },
   transform: { preset: 'reduce-series', options: { reducer: 'avg' } },
-  labels: { axis: ['Month', 'Value'], title: 'Compare scenarios, preserving gaps' },
+  labels: { axis: ['Month', 'Value'], title: 'Compare scenarios' },
   width: 'auto',
   height: 380,
   scales: { x: { domain: ['2025-01', '2025-02', '2025-03'] }, y: { domain: [0, 30] } },
@@ -113,7 +114,7 @@ Set `attributes.series` to a property containing nonempty string keys. Scatter, 
   <CodePlayground :code="barsCode" out="both" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 400 }]" />
 </ClientOnly>
 
-Grouped bars need at most one finite, nonnegative value per `(category, series)` pair. Missing pairs leave empty slots; duplicate pairs raise an error. The example above reserves an empty `East` category with a [manual domain](./#manual-scale-domains).
+Grouped bars need at most one finite, nonnegative value per `(category, series)` pair. Missing pairs leave empty slots; duplicate pairs raise an error. Use a [manual domain](./#manual-scale-domains) only when a fixed display domain is needed.
 
 For scatterplots use `attributes: { axis: ['distance', 'fare'], series: 'dayType' }`; for bubbles also provide the size field in `attributes.axis[2]`.
 
@@ -129,7 +130,7 @@ Use `attributes.series` with `transform: { preset: 'reduce-series' }` to reduce 
   <CodePlayground :code="linesCode" out="both" :auto-run="false" :render-canvas="false" :mounts="[{ name: 'plot', height: 400 }]" />
 </ClientOnly>
 
-A missing bucket breaks the path and its linked highlight rather than inserting a zero. In this example the `Proposal` path has a gap in February. Click a point or brush horizontally to inspect the source feature indices and [`shares`](./interactivity#series-aware-linked-selections) in the console.
+Each scenario in this example provides an observation for every displayed month, so both paths are continuous and directly comparable. A missing bucket breaks a path and its linked highlight rather than inserting a zero. Click a point or brush horizontally to inspect the source feature indices and [`shares`](./interactivity#series-aware-linked-selections) in the console.
 
 See [Annotations](./annotations) to overlay fixed and statistical reference marks on grouped charts, and [Extending](./extending#series-and-reference-marks) for registered-chart hooks.
 
