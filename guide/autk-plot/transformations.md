@@ -87,11 +87,10 @@ await db.loadCsv({
   geometryColumns: { latColumnName: 'latitude', longColumnName: 'longitude' },
   sourceCrs: 'EPSG:4326',
 });
-await db.spatialJoin({
+await db.spatialQuery({
   tableRootName: 'neighborhoods',
   tableJoinName: 'noise',
-  spatialPredicate: 'INTERSECT',
-  groupBy: [{ selectColumns: [{ columnName: 'date', aggregateFn: 'collect' }] }],
+  groupBy: [{ column: 'date', aggregateFn: 'collect' }],
 });
 
 const joined = await db.getLayer('neighborhoods');

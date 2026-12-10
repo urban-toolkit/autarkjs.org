@@ -6,17 +6,18 @@ outline: deep
 
 <script setup>
 const layoutCode = `
-import { AutkMap } from '@urban-toolkit/autk-map';
-import { AutkPlot } from '@urban-toolkit/autk-plot';
+import { AutkMap, MapEvent } from '@urban-toolkit/autk-map';
+import { AutkPlot, PlotEvent } from '@urban-toolkit/autk-plot';
 
 const collection = await fetch('/data/mnt_neighs_proj.geojson').then((r) => r.json());
 
 const map = new AutkMap(canvas);
 await map.init();
 map.loadCollection('neighborhoods', { collection, type: 'polygons' });
+map.updateRenderInfo('neighborhoods', { isClick: true });
 map.draw();
 
-new AutkPlot(plot, {
+const chart = new AutkPlot(plot, {
   type: 'barchart',
   collection,
   attributes: { axis: ['shape_area', '@transform'] },
@@ -25,6 +26,15 @@ new AutkPlot(plot, {
   width: plot.clientWidth || 640,
   height: 320,
   margins: { left: 56, right: 20, top: 44, bottom: 64 },
+  events: [PlotEvent.CLICK],
+});
+
+map.events.on(MapEvent.CLICK, ({ selection }) => {
+  chart.setSelection(selection);
+});
+
+chart.events.on(PlotEvent.CLICK, ({ selection }) => {
+  map.setSelection('neighborhoods', selection);
 });
 `
 
@@ -115,6 +125,8 @@ Real urban analytics applications rarely stop at a single map. Autark lets you c
     :mounts="[{ name: 'plot', height: 340 }]"
   />
 </ClientOnly>
+
+Click a neighborhood or an area-range bar to highlight the matching features in both views.
 
 <ApiOnly mode="js">
 
