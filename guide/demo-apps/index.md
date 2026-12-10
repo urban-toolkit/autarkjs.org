@@ -2,6 +2,8 @@
 title: Demo Apps
 aside: true
 outline: false
+prev: false
+next: false
 ---
 
 # Demo Apps

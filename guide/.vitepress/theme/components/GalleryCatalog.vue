@@ -113,7 +113,10 @@ const allSections = sections.map(section => ({
 
 const catalog = computed(() => {
   if (props.demoApps) {
-    return [{ id: 'full-applications', cards: demoApps }]
+    return [{
+      id: 'full-applications',
+      cards: [...demoApps].sort((a, b) => Number(Boolean(b.paper)) - Number(Boolean(a.paper))),
+    }]
   }
   const mode = apiMode.value
   return allSections
