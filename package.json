@@ -69,6 +69,7 @@
     "@urban-toolkit/autk-grammar": "5.7.0",
     "@urban-toolkit/autk-map": "5.0.0",
     "@urban-toolkit/autk-plot": "5.0.0",
-    "highlight.js": "^11.12.0"
+    "highlight.js": "^11.12.0",
+    "suncalc": "^2.1.4"
   }
 }

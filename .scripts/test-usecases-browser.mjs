@@ -8,7 +8,7 @@ const browser = await chromium.launch({
   args: ['--enable-unsafe-webgpu'],
 })
 try {
-  for (const app of ['provenance', 'urbane', 'niteroi', 'shadows']) {
+  for (const app of ['provenance', 'urbane', 'niteroi', 'pulse', 'shadows']) {
     const page = await browser.newPage({ viewport: { width: 1440, height: 960 } })
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
@@ -73,15 +73,17 @@ try {
       await page.mouse.up()
       await page.locator('#linePlotBody .autkMark').first().waitFor()
     }
+    if (app === 'pulse') {
+      assert.equal(await page.locator('#mapCanvas0, #mapCanvas1').count(), 2)
+      await page.locator('#resolutionTabs button').first().click()
+      assert.ok(await page.locator('#rankHostHour .autkMark').count() > 0, 'Pulse Monitor draws rank data')
+    }
     if (app === 'shadows') {
-      await page.locator('#monthSelect').selectOption({ index: 1 })
-      const overlay = page.locator('#histogramBody rect.overlay').first()
-      await overlay.scrollIntoViewIfNeeded()
-      const box = await overlay.boundingBox()
-      await page.mouse.move(box.x + box.width * 0.2, box.y + box.height / 2)
-      await page.mouse.down()
-      await page.mouse.move(box.x + box.width * 0.6, box.y + box.height / 2, { steps: 8 })
-      await page.mouse.up()
+      await page.locator('#modeArea').click()
+      await page.locator('#inspectorDrawer[data-open="true"]').waitFor()
+      assert.equal(await page.locator('#areaView').isVisible(), true)
+      await page.locator('#modeScenario').click()
+      assert.equal(await page.locator('#scenarioView').isVisible(), true)
     }
     assert.equal(await page.locator('#interaction-error').count(), 0, `${app}: no interaction failures`)
     assert.deepEqual(errors, [], `${app}: no browser exceptions`)

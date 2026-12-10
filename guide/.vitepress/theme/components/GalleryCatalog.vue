@@ -7,35 +7,85 @@
       </template>
 
       <div class="gallery-catalog-grid" :class="{ 'gallery-catalog-grid--single-column': props.demoApps }">
-        <a
-          v-for="example in section.cards"
-          :key="example.href"
-          :href="example.href"
-          class="gallery-catalog-card"
-          :title="example.title"
-        >
-          <span class="gallery-catalog-image">
-            <img
-              :src="example.img"
-              :alt="example.title"
-              loading="lazy"
-              @error="hideImage"
-            />
-          </span>
-
-          <span class="gallery-catalog-body">
-            <span class="gallery-catalog-title">{{ example.title }}</span>
-            <span class="gallery-catalog-text">{{ example.description }}</span>
-            <span class="gallery-catalog-tags">
-              <span
-                v-for="module in example.modules"
-                :key="module"
-                class="gallery-catalog-tag"
-                :style="{ '--module-color': modules[module].color }"
-              >{{ module }}</span>
+        <template v-if="props.demoApps">
+          <article
+            v-for="example in section.cards"
+            :key="example.href"
+            class="gallery-catalog-card gallery-catalog-card--demo"
+          >
+            <span class="gallery-catalog-image">
+              <img
+                :src="example.img"
+                :alt="example.title"
+                loading="lazy"
+                @error="hideImage"
+              />
             </span>
-          </span>
-        </a>
+
+            <div class="gallery-catalog-body">
+              <div class="gallery-catalog-header">
+                <a :href="example.href" class="gallery-catalog-title gallery-catalog-title-link" :title="example.title">
+                  {{ example.title }}
+                </a>
+                <a
+                  v-if="example.paper"
+                  :href="example.paper.href"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="gallery-catalog-paper"
+                  :title="`Read original paper: ${example.paper.citation}`"
+                >
+                  <svg class="gallery-catalog-paper-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+                    <path fill="currentColor" d="M3.5 1.75A1.75 1.75 0 0 1 5.25 0h5.586c.464 0 .909.184 1.237.513l2.414 2.414c.329.328.513.773.513 1.237v10.086A1.75 1.75 0 0 1 13.25 16h-8A1.75 1.75 0 0 1 3.5 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h8a.25.25 0 0 0 .25-.25V4.5h-2.75A1.25 1.25 0 0 1 9.5 3.25V1.5Zm5.75.56V3.25c0 .138.112.25.25.25h1.19ZM6.25 7.25a.75.75 0 0 0 0 1.5h5.5a.75.75 0 0 0 0-1.5Zm0 3a.75.75 0 0 0 0 1.5h3.5a.75.75 0 0 0 0-1.5Z"/>
+                  </svg>
+                  <span>{{ example.paper.citation }}</span>
+                  <span class="gallery-catalog-paper-arrow" aria-hidden="true">↗</span>
+                </a>
+              </div>
+              <p class="gallery-catalog-text">{{ example.description }}</p>
+              <span class="gallery-catalog-tags">
+                <span
+                  v-for="module in example.modules"
+                  :key="module"
+                  class="gallery-catalog-tag"
+                  :style="{ '--module-color': modules[module].color }"
+                >{{ module }}</span>
+              </span>
+            </div>
+          </article>
+        </template>
+
+        <template v-else>
+          <a
+            v-for="example in section.cards"
+            :key="example.href"
+            :href="example.href"
+            class="gallery-catalog-card"
+            :title="example.title"
+          >
+            <span class="gallery-catalog-image">
+              <img
+                :src="example.img"
+                :alt="example.title"
+                loading="lazy"
+                @error="hideImage"
+              />
+            </span>
+
+            <span class="gallery-catalog-body">
+              <span class="gallery-catalog-title">{{ example.title }}</span>
+              <span class="gallery-catalog-text">{{ example.description }}</span>
+              <span class="gallery-catalog-tags">
+                <span
+                  v-for="module in example.modules"
+                  :key="module"
+                  class="gallery-catalog-tag"
+                  :style="{ '--module-color': modules[module].color }"
+                >{{ module }}</span>
+              </span>
+            </span>
+          </a>
+        </template>
       </div>
     </section>
   </div>
@@ -109,20 +159,99 @@ function hideImage(event: Event) {
 }
 
 .gallery-catalog-grid--single-column .gallery-catalog-card {
+  position: relative;
   flex-direction: row;
   align-items: center;
-  padding-left: 12px;
+  padding: 12px;
+  gap: 16px;
 }
 
 .gallery-catalog-grid--single-column .gallery-catalog-image {
-  flex: 0 0 clamp(88px, 30%, 192px);
+  flex: 0 0 clamp(120px, 30%, 220px);
   overflow: hidden;
   border-radius: 8px;
 }
 
 .gallery-catalog-grid--single-column .gallery-catalog-body {
+  flex: 1 1 auto;
   min-width: 0;
-  padding: 12px;
+  padding: 4px 4px 4px 0;
+  gap: 8px;
+}
+
+.gallery-catalog-grid--single-column .gallery-catalog-text {
+  margin: 0;
+  -webkit-line-clamp: 3;
+}
+
+.gallery-catalog-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.gallery-catalog-title-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.gallery-catalog-title-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.gallery-catalog-paper {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-2);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: border-color 0.2s, color 0.2s, background-color 0.2s;
+}
+
+.gallery-catalog-paper:hover {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+}
+
+.gallery-catalog-paper-icon {
+  flex: 0 0 auto;
+  opacity: 0.85;
+}
+
+.gallery-catalog-paper-arrow {
+  font-size: 0.72rem;
+  opacity: 0.75;
+}
+
+@media (max-width: 640px) {
+  .gallery-catalog-grid--single-column .gallery-catalog-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .gallery-catalog-grid--single-column .gallery-catalog-image {
+    flex: none;
+    width: 100%;
+  }
+
+  .gallery-catalog-grid--single-column .gallery-catalog-body {
+    padding: 4px 2px;
+  }
 }
 
 .gallery-catalog-card {

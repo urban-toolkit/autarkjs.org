@@ -8,8 +8,8 @@ const dist = resolve('guide/.vitepress/dist')
 
 test('app source and datasets match the pinned upstream snapshot', async () => {
   const manifest = JSON.parse(await readFile('usecases/manifest.json', 'utf8'))
-  const gallery = JSON.parse(await readFile('gallery/manifest.json', 'utf8'))
-  assert.equal(manifest.commit, gallery.commit)
+  assert.match(manifest.commit, /^[a-f0-9]{40}$/)
+  assert.equal(manifest.source, `https://github.com/urban-toolkit/autark/tree/${manifest.commit}/usecases`)
   const files = []
   for (const directory of ['src', 'public']) {
     for (const path of await readdir(`usecases/${directory}`, { recursive: true })) {
@@ -23,7 +23,7 @@ test('app source and datasets match the pinned upstream snapshot', async () => {
   assert.equal(hash.digest('hex'), manifest.filesSha256)
 })
 
-for (const [slug, application] of [['urbane', 'urbane'], ['shadows', 'shadows'], ['heat', 'niteroi'], ['provenance', 'provenance']]) {
+for (const [slug, application] of [['urbane', 'urbane'], ['pulse', 'urban-pulse'], ['shadows', 'shadows'], ['heat', 'niteroi'], ['provenance', 'provenance']]) {
   test(`${slug} publishes a navigation-only wrapper and a bundled application`, async () => {
     const wrapper = await readFile(`${dist}/usecases/live/${slug}.html`, 'utf8')
     assert.match(wrapper, /live-case-page/)
@@ -46,8 +46,9 @@ test('local DuckDB workers and WASM are available beside the app bundles', async
 })
 
 test('every vendored dataset is published unchanged', async () => {
-  for (const file of await readdir('usecases/public/data')) {
-    if (file.startsWith('.')) continue
+  for (const file of await readdir('usecases/public/data', { recursive: true })) {
+    if (file.split('/').some(part => part.startsWith('.'))) continue
+    if (!(await stat(`usecases/public/data/${file}`)).isFile()) continue
     const source = await readFile(`usecases/public/data/${file}`)
     const published = await readFile(`${dist}/usecases/apps/data/${file}`)
     assert.deepEqual(published, source, file)
@@ -79,11 +80,14 @@ test('Demo Apps uses Gallery-style cards linking to the existing live URLs', asy
   assert.doesNotMatch(demo, /Full applications/)
   assert.doesNotMatch(demo, /Open a full-screen workspace/)
   assert.doesNotMatch(demo, /class="gallery-catalog-description"/)
-  for (const title of ['Linked Views', 'Development Explorer']) assert.ok(demo.includes(title), title)
-  for (const slug of ['urbane', 'shadows', 'heat', 'provenance']) {
-    const card = new RegExp(`href="/usecases/live/${slug}\\.html" class="gallery-catalog-card"`)
-    assert.match(demo, card, slug)
-    assert.doesNotMatch(gallery, card, 'app cards belong to Demo Apps')
+  for (const title of ['Linked Views', 'Urbane', 'Urban Pulse', 'Shadow Profiler']) assert.ok(demo.includes(title), title)
+  for (const slug of ['urbane', 'pulse', 'shadows', 'heat', 'provenance']) {
+    const link = new RegExp(`href="/usecases/live/${slug}\\.html" class="gallery-catalog-title gallery-catalog-title-link"`)
+    assert.match(demo, link, slug)
+    assert.doesNotMatch(gallery, link, 'app cards belong to Demo Apps')
   }
+  assert.ok(demo.includes('https://ieeexplore.ieee.org/abstract/document/7347636'), 'Urbane paper link')
+  assert.ok(demo.includes('https://ieeexplore.ieee.org/abstract/document/7539380'), 'Urban Pulse paper link')
+  assert.ok(demo.includes('https://ieeexplore.ieee.org/document/8283638'), 'Shadow Profiler paper link')
   assert.doesNotMatch(demo, /href="\/gallery\/examples\/d01(?:\.html)?" class="gallery-catalog-card"/)
 })

@@ -1,12 +1,11 @@
 # Site demo apps
 
 Source and datasets are mirrored from committed Autark `main` at
-`739ac1e2d0e058fd8d5ae019628a92656b952b26`, built against the published 5.0.0
+`b3d63af79d0865026473062a5d1499f1072a326b`, built against the published 5.0.0
 packages. No uncommitted upstream changes are included. `vite.config.ts` adapts
-the build for the site; app sources otherwise remain upstream copies except for
-Niteroi stylesheet whitespace, removing Urbane's own masthead (the site wrapper
-already provides navigation), and the app titles shown by the site. The manifest
-records these site adaptations and verifies the mirrored source/data hash.
+the build for the site; app sources and datasets otherwise remain upstream
+copies. The manifest records these site adaptations and verifies the mirrored
+source/data hash.
 
 ## Build
 
@@ -21,12 +20,16 @@ npm run preview
 No sibling checkout is required. `npm run dev` also builds these apps; after
 editing their source, rerun `npm run usecases:build`.
 
-Four apps are published under `guide/public/usecases/apps/` with navigation-only
+Five apps are published under `guide/public/usecases/apps/` with navigation-only
 VitePress wrappers:
 
 - `/usecases/live/urbane.html` — Manhattan indicators, CSV imports, development
   scenarios, outward-view impact and road sky-exposure impact.
-- `/usecases/live/shadows.html` — Chicago building shadows on road segments.
+- `/usecases/live/pulse.html` — cross-city rhythms, pulse beats, similarity
+  search, and event-density heatmaps for New York City and San Francisco.
+- `/usecases/live/shadows.html` — Shadow Profiler, an interactive implementation
+  of [Shadow Accrual Maps](https://ieeexplore.ieee.org/document/8283638) for
+  city-scale shadow accumulation and scenario comparison in Manhattan.
 - `/usecases/live/heat.html` — the upstream Niteroi temperature-regression app;
   the public `heat` alias is preserved.
 - `/usecases/live/provenance.html` — 24 linked charts, partial selection
@@ -42,11 +45,14 @@ Use a WebGPU-capable browser on localhost or HTTPS. Initial OSM parsing and GPU
 analysis can take several minutes. Check actual interactions, not only whether
 bundles and datasets exist:
 
-- Development Explorer (Urbane): indicator activation/weight/inversion, CSV import and coverage,
+- Urbane: indicator activation/weight/inversion, CSV import and coverage,
   neighborhood/building drill-down, proposal edits, both impact analyses,
   existing/proposed/difference views and result-driven highlights.
-- Shadows/Heat: selection, brushing, month/year/thematic controls and numerical
-  outputs after the topology-aware compute migration.
+- Urban Pulse: resolution changes, map-driven similarity search, beat filtering,
+  and event-density heatmaps across both cities.
+- Shadow Profiler/Heat: selection, brushing, temporal and thematic controls,
+  scenario comparison, and numerical outputs after the topology-aware compute
+  migration.
 - Linked Views (Provenance): cross-chart partial selections, reducer/filter changes, and both
   custom-code labs.
 

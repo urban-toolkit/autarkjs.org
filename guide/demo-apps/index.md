@@ -6,7 +6,7 @@ outline: false
 
 # Demo Apps
 
-Explore cities through end-to-end applications built with Autark. Inspect linked-chart provenance, compare urban heat and building shadows, or explore Manhattan indicators and hypothetical development impacts.
+Explore cities through end-to-end applications built with Autark. Inspect linked-chart provenance, compare cross-city urban rhythms, analyze urban heat and building shadows, or explore Manhattan indicators and hypothetical development impacts.
 
 <GalleryCatalog demo-apps />
 
