@@ -1,4 +1,5 @@
 ---
+apis: [js]
 package: autk-plot
 title: Extending
 ---
@@ -129,14 +130,6 @@ console.log('binning-1d contract:', { ok: transformReport.ok, checks: transformR
 <div class="package-page">
 
 # Extending autk-plot
-
-<ApiOnly :mode="['grammar', 'python']">
-
-:::info autk-grammar and pyautark support
-Registering custom D3 charts (`registerPlot`) and transforms (`registerTransform`) is currently available in `autark` and will be added to `autk-grammar` and `pyautark` in a future release.
-:::
-
-</ApiOnly>
 
 All 24 built-in plots and 12 built-in transforms are registered through the same public functions available to your code, and executed by the same engine. Call `registeredPlot('barchart')` or `registeredTransform('fold')` to inspect any frozen built-in definition as a reference implementation.
 
