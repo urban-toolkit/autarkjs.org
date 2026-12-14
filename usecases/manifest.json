@@ -1,13 +1,14 @@
 {
   "source": "https://github.com/urban-toolkit/autark/tree/b3d63af79d0865026473062a5d1499f1072a326b/usecases",
   "commit": "b3d63af79d0865026473062a5d1499f1072a326b",
-  "filesSha256": "6e3b123de9b5d5638a717393d8097b7ef11d0df17eaa7ebcd483bd5225a5c068",
+  "filesSha256": "8995541367be829030305ab75370a0b50ad3218b762dd851e7e051dfb0ffd261",
   "filesSha256Algorithm": "SHA-256 of sorted relative paths + NUL + file bytes + NUL under src/ and public/, excluding hidden files",
   "modified": [
     "vite.config.ts",
     "README.md",
     "manifest.json",
     "src/niteroi/main.css (trailing whitespace removed)",
-    "src/shared/autark-logo.svg (line endings normalized)"
+    "src/shared/autark-logo.svg (line endings normalized)",
+    "src/shadows/ (synced from ../autark/usecases/src/shadows)"
   ]
 }

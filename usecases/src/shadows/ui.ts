@@ -86,7 +86,9 @@ export function initUi(app: ShadowsApp): void {
     // Display range sliders (in top-right Display popover)
     const displayMin = document.querySelector<HTMLInputElement>('#displayMin')!;
     const displayMax = document.querySelector<HTMLInputElement>('#displayMax')!;
+    const displayMinCaption = document.querySelector<HTMLElement>('#displayMinCaption')!;
     const displayMinLabel = document.querySelector<HTMLElement>('#displayMinLabel')!;
+    const displayMaxCaption = document.querySelector<HTMLElement>('#displayMaxCaption')!;
     const displayMaxLabel = document.querySelector<HTMLElement>('#displayMaxLabel')!;
 
     // Area view controls (inside Inspector)
@@ -125,7 +127,15 @@ export function initUi(app: ShadowsApp): void {
     const weightsGrid = document.querySelector<HTMLElement>('#monthlyWeightsGrid')!;
 
     const charts = new ShadowAnalysisCharts(areaHost, scoreHost);
+    /** The running computation, which Cancel aborts. Only one runs at a time: setBusy disables every run button. */
     let controller: AbortController | undefined;
+    /** Ends a run, unless another has taken over meanwhile. */
+    const finish = (run: AbortController) => {
+        if (controller !== run) return;
+        setBusy(false);
+        controller = undefined;
+    };
+    const STALE = 'The buildings changed during the run; run it again.';
     let currentMode: WorkspaceMode = 'explore';
 
     const MODE_HINTS: Record<WorkspaceMode, string> = {
@@ -143,6 +153,7 @@ export function initUi(app: ShadowsApp): void {
         compute.disabled = busy;
         runMonthly.disabled = busy;
         compareScenario.disabled = busy;
+        runAttribution.disabled = busy;
         computeBanner.hidden = !busy;
         computeBannerText.textContent = text;
         cancel.disabled = !busy;
@@ -166,6 +177,12 @@ export function initUi(app: ShadowsApp): void {
 
         areaView.hidden = mode !== 'area';
         scenarioView.hidden = mode !== 'scenario';
+        if (mode !== 'scenario') syncRangeBounds();
+        else {
+            // Back in Impact, the sliders scale the comparison again, not the City preview.
+            const chosen = app.getScenarioDisplayRange();
+            if (chosen && lastDiff) syncImpactRangeBounds(lastDiff, chosen);
+        }
 
         if (mode === 'explore') {
             const hasOverlay = app.setAreaMaskActive(false);
@@ -220,7 +237,7 @@ export function initUi(app: ShadowsApp): void {
         'season-summer': { date: '2024-06-21', days: 90 },
         'season-autumn': { date: '2024-09-22', days: 90 },
         'season-winter': { date: '2024-12-21', days: 90 },
-        'full-year': { date: '2024-01-01', days: 365 },
+        'full-year': { date: '2024-01-01', days: 366 }, // 2024 is a leap year
     };
     const WINDOW_PRESETS: Record<string, { clock: string; hours: number }> = {
         morning: { clock: '08:00', hours: 4 },
@@ -240,8 +257,31 @@ export function initUi(app: ShadowsApp): void {
         displayMax.step = '5';
         displayMin.value = '0';
         displayMax.value = String(upper);
-        displayMinLabel.textContent = '0m';
-        displayMaxLabel.textContent = `${upper}m`;
+        displayMinCaption.textContent = 'Min';
+        displayMinLabel.textContent = '0 min';
+        displayMaxCaption.textContent = 'Max';
+        displayMaxLabel.textContent = `${upper} min`;
+    };
+
+    /** The comparison on the map, whose scale the sliders show in Impact. */
+    let lastDiff: ScenarioDiffMetrics | undefined;
+    /** Point the sliders at a comparison's scale: its own maxima, or the scale already chosen for it. */
+    const syncImpactRangeBounds = (diff: ScenarioDiffMetrics, chosen?: { removedMax: number; addedMax: number }) => {
+        lastDiff = diff;
+        const removedMax = chosen ? Math.round(chosen.removedMax) : Math.max(1, Math.ceil(Math.max(diff.maxRemoved, 15)));
+        const addedMax = chosen ? Math.round(chosen.addedMax) : Math.max(1, Math.ceil(Math.max(diff.maxAdded, 15)));
+        displayMin.min = '1';
+        displayMin.max = String(Math.max(60, removedMax * 2));
+        displayMin.step = '1';
+        displayMin.value = String(removedMax);
+        displayMax.min = '1';
+        displayMax.max = String(Math.max(60, addedMax * 2));
+        displayMax.step = '1';
+        displayMax.value = String(addedMax);
+        displayMinCaption.textContent = 'Blue max';
+        displayMinLabel.textContent = `${removedMax} min`;
+        displayMaxCaption.textContent = 'Red max';
+        displayMaxLabel.textContent = `${addedMax} min`;
     };
     syncRangeBounds();
 
@@ -257,7 +297,7 @@ export function initUi(app: ShadowsApp): void {
         if (!spec) return;
         startTime.value = spec.clock;
         hours.value = String(spec.hours);
-        syncRangeBounds();
+        if (currentMode !== 'scenario') syncRangeBounds();
     });
 
     startDate.addEventListener('change', () => { periodPreset.value = 'custom'; });
@@ -265,7 +305,7 @@ export function initUi(app: ShadowsApp): void {
     startTime.addEventListener('change', () => { windowPreset.value = 'custom'; });
     hours.addEventListener('change', () => {
         windowPreset.value = 'custom';
-        syncRangeBounds();
+        if (currentMode !== 'scenario') syncRangeBounds();
     });
 
     metricButtons.forEach((btn) => {
@@ -277,11 +317,19 @@ export function initUi(app: ShadowsApp): void {
     });
 
     const onRangeInput = () => {
+        if (currentMode === 'scenario') {
+            const removedMax = Math.max(1, Number(displayMin.value));
+            const addedMax = Math.max(1, Number(displayMax.value));
+            displayMinLabel.textContent = `${removedMax} min`;
+            displayMaxLabel.textContent = `${addedMax} min`;
+            app.setScenarioDisplayRange(removedMax, addedMax);
+            return;
+        }
         const lo = Number(displayMin.value);
         const hi = Math.max(lo, Number(displayMax.value));
         if (hi !== Number(displayMax.value)) displayMax.value = String(hi);
-        displayMinLabel.textContent = `${lo}m`;
-        displayMaxLabel.textContent = `${hi}m`;
+        displayMinLabel.textContent = `${lo} min`;
+        displayMaxLabel.textContent = `${hi} min`;
         app.setDisplayRange(lo, hi);
     };
     displayMin.addEventListener('input', onRangeInput);
@@ -399,8 +447,7 @@ export function initUi(app: ShadowsApp): void {
     };
 
     runAttribution.addEventListener('click', async () => {
-        runAttribution.disabled = true;
-        controller = new AbortController();
+        const run = controller = new AbortController();
         setBusy(true, 'Analyzing shadow contributors…');
         clearError();
         try {
@@ -408,24 +455,27 @@ export function initUi(app: ShadowsApp): void {
             const numDays = Number(days.value);
             const rule = attributionRule.value === 'nearest' ? 'nearest' : 'overlap' as AttributionRule;
             const res = await app.computeRoiAttribution(getLocalDateTime(), hrs, numDays, rule, {
-                signal: controller.signal,
+                signal: run.signal,
                 onProgress: (c, t) => {
                     computeBannerText.textContent = `Contributors: ${c}/${t} sun directions…`;
                 },
                 onPhase: (msg) => { computeBannerText.textContent = msg; },
             });
+            if (!res) {
+                status.textContent = STALE;
+                return;
+            }
             renderAttribution(res);
+            displayPopover.hidden = true;
             status.textContent = `${res.contributions.length} buildings contribute to ${formatArea(res.unionShadowedAreaM2)} union shadow.`;
         } catch (error) {
-            if (controller.signal.aborted) status.textContent = 'Analysis canceled.';
+            if (run.signal.aborted) status.textContent = 'Analysis canceled.';
             else {
                 status.textContent = error instanceof Error ? error.message : String(error);
                 reportError(error);
             }
         } finally {
-            runAttribution.disabled = false;
-            setBusy(false);
-            controller = undefined;
+            finish(run);
         }
     });
 
@@ -440,7 +490,7 @@ export function initUi(app: ShadowsApp): void {
             },
             { label: 'Added shadow', value: `+${formatArea(diff.addedAreaM2)}`, tone: 'loss' },
             { label: 'Removed shadow', value: `−${formatArea(diff.removedAreaM2)}`, tone: 'gain' },
-            { label: '>30m / >60m', value: `${formatArea(diff.affectedOver30MinM2)} / ${formatArea(diff.affectedOver60MinM2)}` },
+            { label: '>30 / >60 min/day', value: `${formatArea(diff.affectedOver30MinM2)} / ${formatArea(diff.affectedOver60MinM2)}` },
         ]);
     };
 
@@ -501,14 +551,14 @@ export function initUi(app: ShadowsApp): void {
 
     // Primary shadow run
     compute.addEventListener('click', async () => {
-        controller = new AbortController();
+        const run = controller = new AbortController();
         setBusy(true, 'Computing citywide GPU shadows…');
         clearError();
         try {
             if (!startDate.value || !startTime.value) throw new Error('Choose a local start date and time.');
             syncRangeBounds();
             const options = {
-                signal: controller.signal,
+                signal: run.signal,
                 onProgress: (completed: number, total: number) => {
                     computeBannerText.textContent = `GPU shadow: ${completed}/${total} samples…`;
                 },
@@ -521,22 +571,21 @@ export function initUi(app: ShadowsApp): void {
                 metric.value === 'continuous' ? 'continuous' : 'gross',
                 options,
             );
-            if (result) status.textContent = result;
+            status.textContent = result ?? STALE;
         } catch (error) {
-            if (controller.signal.aborted) status.textContent = 'Calculation canceled.';
+            if (run.signal.aborted) status.textContent = 'Calculation canceled.';
             else {
                 status.textContent = error instanceof Error ? error.message : String(error);
                 reportError(error);
             }
         } finally {
-            setBusy(false);
-            controller = undefined;
+            finish(run);
         }
     });
 
     // Scenario comparison
     compareScenario.addEventListener('click', async () => {
-        controller = new AbortController();
+        const run = controller = new AbortController();
         setBusy(true, 'Comparing proposed vs baseline…');
         clearError();
         try {
@@ -544,7 +593,7 @@ export function initUi(app: ShadowsApp): void {
             const hrs = Number(hours.value);
             const numDays = Number(days.value);
             const diff = await app.compareScenario(getLocalDateTime(), hrs, numDays, mode, {
-                signal: controller.signal,
+                signal: run.signal,
                 onProgress: (stage, c, t) => {
                     computeBannerText.textContent = `Scenario (${stage}): ${c}/${t} samples…`;
                 },
@@ -552,45 +601,45 @@ export function initUi(app: ShadowsApp): void {
             });
             if (diff) {
                 renderScenarioDiff(diff);
-                displayPopover.hidden = true;
-                scenarioStatus.textContent = 'Red = added shadow · Blue = removed shadow.';
-            }
+                syncImpactRangeBounds(diff);
+                displayPopover.hidden = false;
+                scenarioStatus.textContent = 'Red = added shadow · Blue = removed shadow. Use the color range sliders to scale each independently.';
+            } else scenarioStatus.textContent = STALE;
         } catch (error) {
-            if (controller.signal.aborted) scenarioStatus.textContent = 'Comparison canceled.';
+            if (run.signal.aborted) scenarioStatus.textContent = 'Comparison canceled.';
             else {
                 scenarioStatus.textContent = error instanceof Error ? error.message : String(error);
                 reportError(error);
             }
         } finally {
-            setBusy(false);
-            controller = undefined;
+            finish(run);
         }
     });
 
     // 12-month profile
     runMonthly.addEventListener('click', async () => {
-        controller = new AbortController();
+        const run = controller = new AbortController();
         setBusy(true, 'Computing 12-month profile…');
         clearError();
         try {
             const year = Number((startDate.value || '2024-06-21').slice(0, 4)) || 2024;
             const clock = startTime.value || '08:00';
             const hrs = Math.max(1, Math.min(24, Number(hours.value) || 8));
-            await app.computeMonthlyProfile(year, clock, hrs, {
-                signal: controller.signal,
+            const profile = await app.computeMonthlyProfile(year, clock, hrs, {
+                signal: run.signal,
                 onProgress: (m, total) => {
                     computeBannerText.textContent = `Monthly profile: month ${m}/${total}…`;
                 },
             });
+            if (!profile) monthlyStatus.textContent = STALE;
         } catch (error) {
-            if (controller.signal.aborted) monthlyStatus.textContent = 'Monthly profile canceled.';
+            if (run.signal.aborted) monthlyStatus.textContent = 'Monthly profile canceled.';
             else {
                 monthlyStatus.textContent = error instanceof Error ? error.message : String(error);
                 reportError(error);
             }
         } finally {
-            setBusy(false);
-            controller = undefined;
+            finish(run);
         }
     });
 }
