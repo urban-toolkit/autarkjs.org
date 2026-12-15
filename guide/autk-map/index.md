@@ -254,7 +254,7 @@ In `autk-grammar`, both workspace and source coordinate systems use `coordinateF
 In `pyautark`, pass `coordinate_format` on `ak.GeoJSON`, `ak.CSV`, `ak.JSON`, or `ak.GeoTIFF` sources when the input is not in `EPSG:4326`. `ak.GeoJSON.from_geopandas()` reprojects GeoDataFrames to `EPSG:4326` automatically.
 
 :::info pyautark support
-Custom workspace CRS overrides are not yet exposed on `ak.Spec`; `pyautark` maps currently render in the default `EPSG:3395` workspace projection.
+[Python preview](/pyautark/#preview-examples) · Configure the storage CRS on `ak.Spec` with `workspaces=[ak.Workspace("EPSG:4326", 1e-7)]`. Source coordinate formats describe the input independently.
 :::
 
 </ApiOnly>
@@ -290,7 +290,7 @@ Set `showUi: false` on a `map` entry to hide the floating layer menu and legend.
 <ApiOnly mode="python">
 
 :::info pyautark support
-Hiding the floating map UI via `showUi` is not yet exposed on `ak.Map` and will be added in a future release. Widget cleanup is handled automatically when a Jupyter output cell or desktop window closes.
+[Python preview](/pyautark/#preview-examples) · Use `ak.Map(layers=layers, show_ui=False)` to hide all controls. For a menu without a legend, use `show_ui={"menu": True, "legend": False}`.
 :::
 
 </ApiOnly>

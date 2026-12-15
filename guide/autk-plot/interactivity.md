@@ -510,7 +510,7 @@ Set `selection: [0, 3, 7]` on a plot to highlight those feature indices on initi
 <ApiOnly mode="python">
 
 :::info Initial selection support
-Declarative initial `selection` indices are currently available in `autark` and `autk-grammar` and will be added to `pyautark` in a future release.
+[Python preview](/pyautark/#preview-examples) · Pass `selected=[0, 3]` to highlight rows at startup. Use `selection=ak.point("pick")` to name the click interaction.
 :::
 
 Inside Jupyter, brushed and clicked selections sync back to Python on `w.selections`, keyed by the selection handle's name:

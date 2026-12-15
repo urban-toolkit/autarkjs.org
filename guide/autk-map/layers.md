@@ -501,7 +501,7 @@ map.loadCollection('imagery', {
 <ApiOnly :mode="['grammar', 'python']">
 
 :::info Multi-band RGB support
-True-color 3-band RGB rasters are currently supported in `autark` and will be exposed in `autk-grammar` and `pyautark` in a future release.
+[Python preview](/pyautark/#preview-examples) · The preview supports RGB bands and categorical color decoding. See the [Lisbon raster example](https://github.com/urban-toolkit/pyautark/blob/9261e2052e88743be2fe176fb385e203a43da1b5/examples/python/lisbon_raster.py) for `rgb_bands` and `rgb_palette`.
 :::
 
 </ApiOnly>

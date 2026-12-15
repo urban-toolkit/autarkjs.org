@@ -166,7 +166,7 @@ In `autk-grammar`, both workspace and source coordinate systems use `coordinateF
 In `pyautark`, pass `coordinate_format` on `ak.GeoJSON`, `ak.CSV`, `ak.JSON`, or `ak.GeoTIFF` sources when the input is not in `EPSG:4326`. `ak.GeoJSON.from_geopandas()` reprojects geometries to `EPSG:4326` automatically before serializing the spec.
 
 :::info pyautark support
-Custom workspace CRS and `precisionGrid` overrides are not yet exposed on `ak.Spec`; workspaces in `pyautark` currently use the default `EPSG:3395` projection.
+[Python preview](/pyautark/#preview-examples) · The playground names a workspace and sets the input CRS. Its storage CRS remains EPSG:3395. In the preview, add `workspaces=[ak.Workspace("EPSG:4326", 1e-7, name="geographic")]` to `ak.Spec` to match the JavaScript storage CRS and precision grid. Grid units here are degrees.
 :::
 
 </ApiOnly>
