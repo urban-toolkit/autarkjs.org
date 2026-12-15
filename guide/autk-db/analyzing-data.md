@@ -577,17 +577,17 @@ With `buildHeatmap()`, setting `normalize: true` on a `groupBy` entry rescales t
 In `autk-grammar`, every `groupBy` entry requires `aggregateFn` and supports `count`, `sum`, `avg`, `min`, `max`, and `weighted` (`collect` is not valid on heatmaps). Omitting `groupBy` creates a single count band.
 
 :::info autk-grammar support
-Gaussian `smoothingSigma` is currently available in `autark` and will be added to `autk-grammar` in a future release.
+[Grammar PR #53](https://github.com/urban-toolkit/autk-grammar/pull/53) adds `smoothingSigma` in grid cells, applied after aggregation and normalization.
 :::
 
 </ApiOnly>
 
 <ApiOnly mode="python">
 
-In `pyautark`, `ak.Heatmap` accepts all aggregation helpers except `ak.collect()`. Passing `normalize=True` inside `ak.Heatmap`'s `group_by` is not supported and raises a validation error.
+In `pyautark`, `ak.Heatmap` accepts all aggregation helpers except `ak.collect()`. In 0.2.0, passing `normalize=True` inside `ak.Heatmap`'s `group_by` is unsupported and raises a validation error.
 
 :::info pyautark support
-Gaussian `smoothingSigma` is currently available in `autark` and will be added to `pyautark` in a future release.
+[Python preview](/pyautark/#preview-examples) · Use `group_by=[ak.count(normalize=True)]` and `smoothing_sigma=1.5` on `ak.Heatmap`. Sigma is measured in cells. Omit it to compare the unsmoothed band.
 :::
 
 </ApiOnly>
@@ -659,7 +659,7 @@ With `{ type: 'sql' }`, the query result is always saved as a new table named `o
 <ApiOnly mode="python">
 
 :::info pyautark support
-Raw SQL transforms are not yet exposed in `pyautark` and will be added in a future release.
+[Python preview](/pyautark/#preview-examples) · Use `ak.Sql("ranked", "SELECT * FROM stations ORDER BY trips DESC")` in `transforms`. A subsequent plot can read `"ranked"`. See the [workspace query](/pyautark/#query-a-named-workspace).
 :::
 
 </ApiOnly>

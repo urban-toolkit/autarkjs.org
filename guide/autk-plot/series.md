@@ -104,6 +104,8 @@ for (const event of [PlotEvent.CLICK, PlotEvent.BRUSH_X]) {
 
 # Series
 
+[Python preview](/pyautark/#preview-examples) · Pass `group_by="period"` to `ak.Barchart` to group bars, or `group_by="scenario"` to `ak.Timeseries` to separate monthly series. The [Python example](https://github.com/urban-toolkit/pyautark/blob/9261e2052e88743be2fe176fb385e203a43da1b5/examples/python/plot_options.py) combines grouped bars with fixed domains.
+
 Compare groups on shared scales with `attributes.series`. A series is an encoding on the existing collection rather than a second dataset, so source-feature selection and provenance stay intact across linked views.
 
 ## Grouped bars, scatterplots, and bubbles

@@ -196,7 +196,7 @@ In `autk-grammar`, declare `{ type: 'update', dataRef, strategy, ... }` in the s
 <ApiOnly mode="python">
 
 :::info pyautark support
-Table mutation transforms (`update` and `drop`) are not yet exposed in `pyautark`. In Jupyter, pass a new `ak.Spec` when data changes or update reactive widget traits such as `w.hidden` and `w.picked` without rebuilding the map.
+[Python preview](/pyautark/#preview-examples) · Use `ak.Update(table, "update", rows=rows, id_column="id")` to change matching rows, `ak.Update(table, "replace", rows=rows)` to replace a plain table or `ak.Drop(table)` to remove it. Operations run in spec order.
 :::
 
 </ApiOnly>

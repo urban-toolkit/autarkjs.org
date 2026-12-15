@@ -380,7 +380,7 @@ With a local PBF extract, the streaming reader selects matching nodes, ways, and
 <ApiOnly mode="grammar">
 
 :::info autk-grammar support
-In `autk-grammar`, `tagSets` is currently accepted only for Overpass API sources and cannot be combined with `pbfFileUrl`. Local PBF tag-set support will follow in a future release.
+Grammar 5.7.0 accepts `tagSets` only with Overpass. [Grammar PR #53](https://github.com/urban-toolkit/autk-grammar/pull/53) also accepts `pbfFileUrl`.
 :::
 
 </ApiOnly>
@@ -388,7 +388,7 @@ In `autk-grammar`, `tagSets` is currently accepted only for Overpass API sources
 <ApiOnly mode="python">
 
 :::info pyautark support
-Custom OSM `tagSets` are not yet exposed in `pyautark`'s `ak.OSM` helper and will be added in a future release.
+[Python preview](/pyautark/#preview-examples) · Pass `tag_sets=[ak.TagSet("cafes", "points", ["amenity=cafe"])]` to `ak.OSM` for either Overpass or a local PBF. The extract must include the matching nodes.
 :::
 
 </ApiOnly>

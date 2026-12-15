@@ -407,7 +407,7 @@ Set `color` with `colorMapInterpolator` (any `interpolate*` scheme, defaulting t
 <ApiOnly mode="python">
 
 :::info pyautark support
-`ak.Scatterplot(..., color="field_name")` colors points using the default palette. Custom plot color ramps, explicit domains, and D3 tick format strings are currently available in `autark` and `autk-grammar` and will be added to `pyautark` in a future release.
+[Python preview](/pyautark/#preview-examples) · Use `color` to choose the data field and `scale` to configure its palette and domain. Use `tick_formats` for D3 format strings and `axis_labels` for titles.
 :::
 
 </ApiOnly>
@@ -441,7 +441,7 @@ Plots infer axis domains from the data by default. Override specific channels wi
 <ApiOnly :mode="['grammar', 'python']">
 
 :::info autk-grammar and pyautark support
-Manual axis scale domains (`scales`) are currently available in `autark` and will be added to `autk-grammar` and `pyautark` in a future release.
+[Python preview](/pyautark/#preview-examples) · Pass `scales={"x": [0, 10], "y": [0, 50]}` to `ak.Scatterplot` to compare plots on fixed axes. See [linked plots](/pyautark/#link-two-plots-directly).
 :::
 
 </ApiOnly>
@@ -459,7 +459,7 @@ Pre-transform filtering keeps only source features matching one or more conditio
 <ApiOnly :mode="['grammar', 'python']">
 
 :::info autk-grammar and pyautark support
-Declarative `filter` and `topK` options on plots are currently available in `autark` and will be added to `autk-grammar` and `pyautark` in a future release. In `autk-grammar`, you can filter or limit rows up front with a `sql` data source.
+[Python preview](/pyautark/#preview-examples) · Use `filter={"attribute": "amount", "op": ">", "value": 0}` on a bar chart to exclude nonpositive amounts. Add `top_k={"k": 5, "others": "Rest"}` to group the remaining categories after the first five.
 :::
 
 </ApiOnly>

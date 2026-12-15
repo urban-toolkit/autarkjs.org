@@ -74,6 +74,8 @@ scatter.setAnnotations([
 
 # Annotations
 
+[Python preview](/pyautark/#preview-examples) · The [linked scatterplot](/pyautark/#link-two-plots-directly) uses `annotations` to fit a line. Add `{"id": "center", "type": "point", "x": "mean", "y": "mean"}` to the same list to mark the centroid.
+
 Add reference lines, bands, points, and statistical summaries to scatter, bubble, bar, and line charts with `chart.setAnnotations(list)`. Reference marks do not extend automatic domains, select data, or contribute to provenance.
 
 ## Fixed reference marks
