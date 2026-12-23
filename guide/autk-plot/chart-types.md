@@ -269,7 +269,7 @@ A donut chart compares parts of a whole from a categorical label and a nonnegati
 <ApiOnly :mode="['grammar', 'python']">
 
 :::info autk-grammar and pyautark support
-`bubble`, `hexbin`, `density`, `donut`, and the remaining extended marks are currently available in `autark` and will be added to `autk-grammar` and `pyautark` in a future release.
+[Python preview](/pyautark/#preview-examples) · The preview adds `bubble`, `hexbin`, `boxplot`, `density`, `pie` and `donut`. See the [Python chart examples](https://github.com/urban-toolkit/pyautark/blob/v0.3.0a1/examples/python/chart_families.py).
 :::
 
 </ApiOnly>

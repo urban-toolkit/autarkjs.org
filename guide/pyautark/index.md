@@ -40,6 +40,69 @@ pip install "pyautark[validation]"  # Validate specs against the UrbanSpec JSON 
 pip install "pyautark[desktop]"     # Native desktop window (pywebview)
 ```
 
+## Preview examples
+
+The embedded playgrounds use pyautark 0.2.0 and grammar 5.7.0. Examples marked
+**preview** require [pyautark 0.3.0a1](https://github.com/urban-toolkit/pyautark/releases/tag/v0.3.0a1),
+an alpha release whose new names may still change. A plain `pip install pyautark` installs 0.2.0.
+To try the examples in Jupyter, install the alpha in a separate environment and restart the kernel.
+
+```sh
+python -m pip install "pyautark[widget,validation]==0.3.0a1"
+```
+
+For a guided introduction, try the [six preview notebooks](https://github.com/ctsilva/pyautark-tutorial/tree/preview/grammar-parity) using this same version.
+
+### Query a named workspace
+
+Which station recorded the most trips? Correct one reading before ranking the stations.
+The query, update and table all use the same workspace. The result should put East first with 18 trips.
+
+```python
+import pyautark as ak
+
+stations = ak.JSON("stations", workspace="nyc", values=[
+    {"station": "West", "trips": 12}, {"station": "East", "trips": 8},
+])
+correction = ak.Update(stations, "update", id_column="station", workspace="nyc",
+                       rows=[{"station": "East", "trips": 18}])
+ranking = ak.Sql("ranking", "SELECT station, trips FROM stations ORDER BY trips DESC",
+                 workspace="nyc")
+spec = ak.Spec(
+    workspaces=[ak.Workspace("EPSG:3395", 0.01, name="nyc")],
+    data=[stations], transforms=[correction, ranking],
+    views=[ak.Table("ranking", columns=["station", "trips"], workspace="nyc", height=200)],
+)
+spec.validate()
+spec.widget(height="240px")
+```
+
+### Link two plots directly
+
+Brush the scatterplot to filter the histogram. Both plots use the same rows.
+The line shows the linear fit across visits and spending.
+
+```python
+import pyautark as ak
+
+sales = ak.JSON("sales", values=[
+    {"visits": n, "amount": a}
+    for n, a in enumerate([3, 9, 7, 18, 13, 24, 21, 32, 36, 29], start=1)
+])
+brush = ak.interval("visits")
+points = ak.Scatterplot(sales, "visits", "amount", selection=brush,
+                        scales={"x": [0, 11], "y": [0, 40]}, height=300,
+                        annotations=[{"id": "fit", "type": "line", "fit": "linear"}])
+amounts = ak.Histogram(sales, x="amount", bins=5, name="amounts", height=250)
+spec = ak.Spec(data=[sales], views=[points, amounts],
+               links=[ak.Link(brush, amounts, action="filter")])
+spec.validate()
+spec.widget()
+```
+
+The alpha also changes camera zoom to match `AutkMap.setView`. Check existing zoom
+values when migrating. For a flat map that should frame its layers, try `ak.Camera(fit_bounds=True)`.
+
 ## Quick start
 
 Build a spec with Python objects, then display it in a Jupyter notebook (`spec.widget()`), open a native window (`spec.window()`), or export standalone HTML (`spec.save_html()`):
@@ -128,7 +191,7 @@ Every data source takes a table `name` (serialized as `outputTableName`) and an 
 | `ak.CSV` | `name`, `url` or `values`, `delimiter`, `geometry=ak.latlng(lat, lon)` or `ak.wkt(column)`, `workspace`. |
 | `ak.JSON` | `name`, `url` or `values`, optional `geometry=ak.latlng(...)` or `ak.wkt(...)`, `workspace`. |
 | `ak.OSM` | `name`, `geocode_area` + `area` (or `bbox=(west, south, east, north)`), `layers` (`surface`, `parks`, `water`, `roads`, `buildings`), optional `source="pbf"` + `pbf_file_url`, `workspace`. |
-| `ak.GeoTIFF` | `name`, `url`, `coordinate_format`, `max_raster_cells`, `resample_method`, `workspace`. |
+| `ak.GeoTIFF` | `name`, `url`, `coordinate_format`, `max_pixels`, `resample_method`, `workspace`. |
 
 ### DataFrames and GeoPandas
 
@@ -157,7 +220,7 @@ See the [OSM Layers in Two Workspaces](/pyautark/examples/osm-layers-workspaces)
 Spatial operations are passed in `transforms=[...]` and serialize into the UrbanSpec's `data` array:
 
 - **`ak.SpatialJoin(root, join, near=..., group_by=[...])`** aggregates features from `join` onto `root` using helpers like `ak.count()`, `ak.sum(col)`, `ak.avg(col)`, `ak.min(col)`, `ak.max(col)`, and `ak.collect(col)`. Joined fields are stored under `properties.sjoin.<fn>.<table>`.
-- **`ak.Heatmap(source, output, grid=(rows, cols), near=..., group_by=[...])`** aggregates point or polygon features into a grid raster table.
+- **`ak.Heatmap(source, output, grid=ak.HeatmapGrid(rows, columns), near=..., group_by=[...])`** aggregates point or polygon features into a grid raster table.
 
 ```python
 join = ak.SpatialJoin(
@@ -227,7 +290,7 @@ See the [Map Layers](/pyautark/examples/simple-geojson-map) examples.
 | `ak.EventSeries` | Temporal event binning over collected timestamps |
 | `ak.Timeseries` | Time-series line chart |
 
-Attach an interactive selection (`ak.interval("name")` for brushing or `ak.selection("name")` for clicking) to a plot and connect it to a map layer with `ak.Link`:
+Attach an interactive selection (`ak.interval("name")` for brushing or `ak.point("name")` for clicking or `ak.multi("name")` for multiple selections) to a plot and connect it to a map layer with `ak.Link`:
 
 ```python
 brush = ak.interval("tree_count_brush")

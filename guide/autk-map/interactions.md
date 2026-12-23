@@ -340,7 +340,7 @@ Pass initial component indices directly on a `map.layerRefs` entry via `pickedCo
 <ApiOnly mode="python">
 
 :::info pyautark support
-Initial `pickedComps` and `skippedComps` arrays are currently available in `autark` and `autk-grammar` and will be added to `pyautark` in a future release.
+[Python preview](/pyautark/#preview-examples) · Use `ak.Layer(source, pick=True, picked=[0, 3], skipped=[5])` to start with two highlighted features and one hidden feature. These are zero-based indices into the loaded collection.
 :::
 
 </ApiOnly>

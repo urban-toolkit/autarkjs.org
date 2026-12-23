@@ -116,7 +116,7 @@ map.draw();
 <ApiOnly :mode="['grammar', 'python']">
 
 :::info Availability
-The native region editor and `RegionDrawer` are currently available in `autark` only and will be added to `autk-grammar` and `pyautark` in a future release. Today, `autk-grammar` supports feature picking (`isPick: true`), `pickedComps`, and `links`, while `pyautark` supports `ak.Link()` and Jupyter widget traits (`w.pick`, `w.picked`, `w.hidden`).
+[Python preview](/pyautark/#preview-examples) · The preview supports editable regions and directed flows. In Python, pass `regions=[region]` and `show_ui={"selection": True}` to `ak.Map`, where `region` is an `ak.NamedRegion` with a closed longitude/latitude ring. Use JavaScript for direct `RegionDrawer` event handling.
 :::
 
 </ApiOnly>

@@ -133,7 +133,7 @@ Load an elevation GeoTIFF into DuckDB alongside your vector context, then bind t
 <ApiOnly mode="python">
 
 :::info pyautark support
-3D terrain (fixed rasters and streamed elevation tiles) is not yet exposed on `ak.Map` and will be added in a future release.
+[Python preview](/pyautark/#preview-examples) · Set `terrain=ak.Terrain(elevation, band="band_1")` on `ak.Map` for a local elevation raster, or `terrain=ak.TerrainTiles()` to stream AWS Terrarium tiles.
 :::
 
 </ApiOnly>
@@ -171,7 +171,7 @@ Instead of a local GeoTIFF, terrain can stream elevation tiles from a provider a
 <ApiOnly mode="grammar">
 
 :::info autk-grammar support
-Streamed elevation tile sources (`TERRAIN_TILE_SOURCES`) are currently available in `autark` and will be added to `autk-grammar` in a future release.
+Grammar 5.7.4 adds streaming Terrarium elevation tiles.
 :::
 
 </ApiOnly>

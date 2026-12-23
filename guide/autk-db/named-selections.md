@@ -107,7 +107,7 @@ console.log(rows.slice(0, 3));
 <ApiOnly mode="python">
 
 :::info pyautark support
-`NamedSelection` and `selectionSql()` are currently available in `autark` and will be exposed in `pyautark` in a future release. Today, `pyautark` wires interactive selections through `ak.point()`, `ak.interval()`, `ak.Link()`, and widget attributes such as `w.selections` and `w.picked`.
+[Python preview](/pyautark/#preview-examples) · Use `ak.NamedRegion` and `ak.NamedFlow` for map editing and `ak.FlowData` to filter trip endpoints. For arbitrary SQL generated from a live selection, use JavaScript’s `selectionSql()`.
 :::
 
 </ApiOnly>
