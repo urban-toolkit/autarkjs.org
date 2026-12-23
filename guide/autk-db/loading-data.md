@@ -380,7 +380,7 @@ With a local PBF extract, the streaming reader selects matching nodes, ways, and
 <ApiOnly mode="grammar">
 
 :::info autk-grammar support
-Grammar 5.7.0 accepts `tagSets` only with Overpass. [Grammar PR #53](https://github.com/urban-toolkit/autk-grammar/pull/53) also accepts `pbfFileUrl`.
+Grammar 5.7.0 accepts `tagSets` only with Overpass. Grammar 5.7.4 and later also accept them with `pbfFileUrl`.
 :::
 
 </ApiOnly>

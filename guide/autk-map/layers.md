@@ -501,7 +501,7 @@ map.loadCollection('imagery', {
 <ApiOnly :mode="['grammar', 'python']">
 
 :::info Multi-band RGB support
-[Python preview](/pyautark/#preview-examples) · The preview supports RGB bands and categorical color decoding. See the [Lisbon raster example](https://github.com/urban-toolkit/pyautark/blob/9261e2052e88743be2fe176fb385e203a43da1b5/examples/python/lisbon_raster.py) for `rgb_bands` and `rgb_palette`.
+[Python preview](/pyautark/#preview-examples) · The preview supports RGB bands and categorical color decoding. See the [Lisbon raster example](https://github.com/urban-toolkit/pyautark/blob/v0.3.0a1/examples/python/lisbon_raster.py) for `rgb_bands` and `rgb_palette`.
 :::
 
 </ApiOnly>

@@ -309,7 +309,7 @@ In `autk-grammar`, set `writeBack: true` on the compute pass and `after: 'comput
 <ApiOnly mode="python">
 
 :::info pyautark support
-[Python preview](/pyautark/#preview-examples) · Set `write_back=True` on the compute pass and `after="compute"` on the downstream `ak.Sql`, `ak.SpatialJoin` or `ak.Heatmap`. For example, [rank neighborhoods by compactness](https://github.com/urban-toolkit/pyautark/blob/9261e2052e88743be2fe176fb385e203a43da1b5/examples/python/write_back_sql.py) after writing GPU results to the database.
+[Python preview](/pyautark/#preview-examples) · Set `write_back=True` on the compute pass and `after="compute"` on the downstream `ak.Sql`, `ak.SpatialJoin` or `ak.Heatmap`. For example, [rank neighborhoods by compactness](https://github.com/urban-toolkit/pyautark/blob/v0.3.0a1/examples/python/write_back_sql.py) after writing GPU results to the database.
 :::
 
 </ApiOnly>

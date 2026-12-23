@@ -43,15 +43,15 @@ pip install "pyautark[desktop]"     # Native desktop window (pywebview)
 ## Preview examples
 
 The embedded playgrounds use pyautark 0.2.0 and grammar 5.7.0. Examples marked
-**preview** require [pyautark PR #11](https://github.com/urban-toolkit/pyautark/pull/11)
-with the adapter from [grammar PR #53](https://github.com/urban-toolkit/autk-grammar/pull/53).
-To try them in Jupyter, install the pinned build in a separate environment and restart the kernel.
+**preview** require [pyautark 0.3.0a1](https://github.com/urban-toolkit/pyautark/releases/tag/v0.3.0a1),
+an alpha release whose new names may still change. A plain `pip install pyautark` installs 0.2.0.
+To try the examples in Jupyter, install the alpha in a separate environment and restart the kernel.
 
 ```sh
-python -m pip install "pyautark[widget,validation] @ git+https://github.com/urban-toolkit/pyautark.git@9261e2052e88743be2fe176fb385e203a43da1b5#subdirectory=python"
+python -m pip install "pyautark[widget,validation]==0.3.0a1"
 ```
 
-For a guided introduction, try the [six preview notebooks](https://github.com/ctsilva/pyautark-tutorial/tree/preview/grammar-parity) using this same build.
+For a guided introduction, try the [six preview notebooks](https://github.com/ctsilva/pyautark-tutorial/tree/preview/grammar-parity) using this same version.
 
 ### Query a named workspace
 
@@ -100,7 +100,7 @@ spec.validate()
 spec.widget()
 ```
 
-The preview also changes camera zoom to match `AutkMap.setView`. Check existing zoom
+The alpha also changes camera zoom to match `AutkMap.setView`. Check existing zoom
 values when migrating. For a flat map that should frame its layers, try `ak.Camera(fit_bounds=True)`.
 
 ## Quick start

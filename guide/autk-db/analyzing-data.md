@@ -577,7 +577,7 @@ With `buildHeatmap()`, setting `normalize: true` on a `groupBy` entry rescales t
 In `autk-grammar`, every `groupBy` entry requires `aggregateFn` and supports `count`, `sum`, `avg`, `min`, `max`, and `weighted` (`collect` is not valid on heatmaps). Omitting `groupBy` creates a single count band.
 
 :::info autk-grammar support
-[Grammar PR #53](https://github.com/urban-toolkit/autk-grammar/pull/53) adds `smoothingSigma` in grid cells, applied after aggregation and normalization.
+Grammar 5.7.4 adds `smoothingSigma` in grid cells, applied after aggregation and normalization.
 :::
 
 </ApiOnly>

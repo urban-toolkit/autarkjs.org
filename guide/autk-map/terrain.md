@@ -171,7 +171,7 @@ Instead of a local GeoTIFF, terrain can stream elevation tiles from a provider a
 <ApiOnly mode="grammar">
 
 :::info autk-grammar support
-[Grammar PR #53](https://github.com/urban-toolkit/autk-grammar/pull/53) adds streaming Terrarium elevation tiles.
+Grammar 5.7.4 adds streaming Terrarium elevation tiles.
 :::
 
 </ApiOnly>
